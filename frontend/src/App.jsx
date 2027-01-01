@@ -388,7 +388,7 @@ function App() {
             </Suspense>
             </RouteErrorBoundary>
             {/* Doubt Board launcher & tour: shown to active students */}
-            {user?.role === 'student' && user?.isActive && !doubtDismissed && location.pathname !== '/student/doubt' && (
+            {user?.role === 'student' && user?.isActive && !doubtDismissed && location.pathname !== '/student/doubt' && (location.pathname !== '/student' || forceDoubtBoard) && (
                 <ForcedDoubtOverlay onClose={() => setDoubtDismissed(true)} />
             )}
         </PinLockScreen>

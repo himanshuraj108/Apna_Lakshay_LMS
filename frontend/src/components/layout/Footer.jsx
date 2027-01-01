@@ -62,7 +62,7 @@ const Footer = () => {
                 </p>
 
                 {/* Visitor Counter */}
-                {visitorCount !== null && (
+                {Number.isFinite(visitorCount) && (
                     <div className="flex items-center justify-center mb-4">
                         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold"
                             style={{

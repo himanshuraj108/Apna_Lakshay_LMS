@@ -1,0 +1,44 @@
+.al-ui {
+    --ink: #11131e;
+    --muted: #575b67;
+    --accent: #fb530e;
+    --link: #c43c06;
+    --line: #d9dae0;
+    --radius: clamp(12px, 1vw, 18px);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    color: var(--ink);
+    letter-spacing: -.02em;
+    -webkit-font-smoothing: antialiased;
+}
+.al-ui :is(a, button, input, select, summary):focus-visible {
+    outline: 3px solid #31658c;
+    outline-offset: 3px;
+}
+.al-ui button:disabled { cursor: wait; opacity: .65; }
+.al-ui svg.lucide { flex-shrink: 0; width: 1.35em; height: 1.35em; stroke-width: 1.85; }
+.al-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    white-space: nowrap;
+    font-weight: 900;
+    letter-spacing: -.055em;
+    line-height: 1;
+}
+.al-brand svg { width: 1.9em; color: var(--accent); }
+.al-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65em;
+    border-radius: .55em;
+    background: var(--accent);
+    color: #fff;
+    padding: .72em 1.1em;
+    font-weight: 800;
+    line-height: 1.25;
+    transition: background-color .16s;
+}
+.al-button:hover { background: #dc4205; }
+.al-button.al-dark { background: #232b39; }
+.al-button.al-dark:hover { background: #10141f; }
