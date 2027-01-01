@@ -1,26 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DashboardSkeleton } from '../../components/ui/SkeletonLoader';
 import IDCard from '../../components/dashboard/IDCard';
-import api, { BASE_URL, getDeterministicAvatar } from '../../utils/api';
+import api from '../../utils/api';
 import {
-    IoBedOutline, IoCalendarOutline, IoCashOutline,
-    IoBookOutline, IoNotificationsOutline, IoPersonOutline,
-    IoIdCardOutline, IoScan, IoCloseCircle,
-    IoChatbubblesOutline, IoHelpCircleOutline,
-    IoNewspaper, IoArrowForward,
-    IoFlashOutline, IoSparklesOutline, IoLockClosedOutline, IoGiftOutline,
-    IoLibraryOutline, IoAlertCircleOutline, IoTimeOutline, IoDocumentTextOutline,
-    IoLocation, IoLogInOutline, IoLogOutOutline, IoTimerOutline, IoInformationCircleOutline, IoSyncOutline, IoSwapHorizontalOutline,
-    IoLogOutOutline as IoLogoutIcon, IoChevronForward, IoGridOutline, IoMapOutline,
-    IoMenuOutline, IoCloseOutline, IoKeypadOutline,
-    IoCameraOutline, IoCameraReverseOutline, IoAddOutline, IoCheckmarkCircleOutline,
-    IoCheckmarkDoneOutline, IoCheckmarkOutline,
-    IoLanguageOutline, IoWallet,
-    IoTrophyOutline, IoDesktopOutline, IoPlayCircleOutline, IoSadOutline
+    IoCalendarOutline, IoCashOutline, IoBookOutline, IoNotificationsOutline, IoPersonOutline,
+    IoIdCardOutline, IoCloseCircle, IoChatbubblesOutline, IoHelpCircleOutline, IoNewspaper,
+    IoArrowForward, IoFlashOutline, IoSparklesOutline, IoLockClosedOutline, IoGiftOutline,
+    IoAlertCircleOutline, IoTimeOutline, IoDocumentTextOutline, IoLocation, IoLogInOutline,
+    IoLogOutOutline, IoTimerOutline, IoInformationCircleOutline, IoGridOutline, IoCloseOutline,
+    IoCheckmarkCircleOutline, IoCheckmarkDoneOutline, IoCheckmarkOutline, IoLanguageOutline, IoTrophyOutline,
+    IoDesktopOutline, IoPlayCircleOutline, IoSadOutline,
 } from 'react-icons/io5';
 import AttendanceScanner from '../../components/student/AttendanceScanner';
 import HelpSupportModal from '../../components/student/HelpSupportModal';
@@ -29,16 +22,12 @@ import RequestFeedbackModal from '../../components/student/RequestFeedbackModal'
 import LmsGuideSection from '../../components/student/LmsGuideSection';
 import NewspaperModal from '../../components/student/NewspaperModal';
 import InactiveScreen from '../../components/student/InactiveScreen';
-import AccessDeniedPending from '../../pages/public/AccessDeniedPending';
 import Footer from '../../components/layout/Footer';
 import FormattedQuizText from '../../components/common/QuizTextFormatter';
-import { useLenis } from '../../hooks/useLenis';
-import { useGsapReveal, useGsapCountUp } from '../../hooks/useGsapReveal';
-import '@fontsource/dm-sans/400.css';
-import '@fontsource/dm-sans/500.css';
-import '@fontsource/dm-sans/700.css';
-import '@fontsource/dm-sans/800.css';
-
+import PortalShell, { views } from '../../components/portal/PortalShell';
+import LearningHub from '../../components/portal/LearningHub';
+import Overview from '../../components/portal/Overview';
+import { formatDesks } from '../../components/portal/desks';
 
 const EXAM_TARGET_NAMES = {
     'ssc_cgl': 'SSC CGL',
@@ -112,251 +101,6 @@ const playSuccessBeep = () => {
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
 };
 
-/* ─── Premium Warm Design System CSS ───────────────────────────── */
-const DASH_STYLE = `
-/* ── Font ── */
-* { font-family: 'DM Sans', 'Inter', 'Segoe UI', sans-serif; }
-
-/* ── Keyframes ── */
-@keyframes orb1{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(40px,-60px) scale(1.1);}66%{transform:translate(-30px,20px) scale(0.9);}}
-@keyframes orb2{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(-40px,30px) scale(1.08);}66%{transform:translate(20px,-30px) scale(0.92);}}
-@keyframes orb3{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(25px,40px) scale(1.05);}}
-@keyframes shimmer-name{0%{background-position:200% center;}100%{background-position:-200% center;}}
-@keyframes shimmer-ltr{0%{background-position:0% center;}100%{background-position:-200% center;}}
-@keyframes refMiniTicker{0%{transform:translate3d(0,0,0);}100%{transform:translate3d(-50%,0,0);}}
-@keyframes card-shimmer-bg{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
-@keyframes holo-rotate{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
-@keyframes ticker-sweep{0%{transform:translate3d(0,0,0);}100%{transform:translate3d(-50%,0,0);}}
-
-/* ── Utility classes ── */
-.shimmer-text{background:linear-gradient(90deg,#a78bfa,#60a5fa,#34d399,#60a5fa,#a78bfa);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.animate-ref-mini-ticker{display:inline-flex;white-space:nowrap;animation:refMiniTicker 24s linear infinite;}
-.animate-ref-mini-ticker:hover{animation-play-state:paused;}
-
-/* ── Warm ambient blobs (subtle — 6% opacity max) ── */
-.dash-blob{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
-.dash-blob-1{width:600px;height:600px;top:-150px;left:-180px;background:radial-gradient(circle,rgba(249,115,22,0.06) 0%,transparent 70%);animation:orb1 22s ease-in-out infinite;}
-.dash-blob-2{width:450px;height:450px;top:20%;right:-120px;background:radial-gradient(circle,rgba(251,146,60,0.04) 0%,transparent 70%);animation:orb2 28s ease-in-out infinite;}
-.dash-blob-3{width:380px;height:380px;bottom:20%;left:5%;background:radial-gradient(circle,rgba(253,186,116,0.05) 0%,transparent 70%);animation:orb3 32s ease-in-out infinite;}
-.dash-blob-4{width:300px;height:300px;top:60%;right:15%;background:radial-gradient(circle,rgba(249,115,22,0.04) 0%,transparent 70%);animation:orb2 26s ease-in-out infinite reverse;}
-
-/* ── Premium warm service card ── */
-.warm-card{background:#ffffff;border:1.5px solid #EDE8E0;border-radius:18px;transition:border-color 0.2s,box-shadow 0.2s,transform 0.18s;}
-.warm-card:hover{border-color:#E2B08A;box-shadow:0 8px 32px -6px rgba(249,115,22,0.14);transform:translateY(-2px);}
-.warm-card-accent-top::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:var(--accent,#F97316);}
-
-/* ── GSAP reveal helper ── */
-.gsap-reveal{opacity:0;transform:translateY(36px);}
-
-/* ── Flip card styles (preserved) ── */
-.rank-card-container{perspective:1500px;width:100%;max-width:340px;cursor:pointer;}
-.rank-card-inner{width:100%;position:relative;transform-style:preserve-3d;transition:transform 0.8s cubic-bezier(0.175,0.885,0.32,1.275);}
-.rank-card-container.flipped .rank-card-inner{transform:rotateY(180deg);}
-.rank-card-front{position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;z-index:2;}
-.rank-card-back{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);border-radius:14px;overflow:hidden;z-index:1;}
-.premium-metallic-card{background:linear-gradient(135deg,#ff6a00 0%,#ff8c00 25%,#ffa500 50%,#ff6a00 75%,#e85d00 100%);background-size:200% 200%;animation:card-shimmer-bg 4s ease-in-out infinite;border:1.5px solid rgba(255,255,255,0.45);box-shadow:0 8px 32px -4px rgba(255,106,0,0.55),0 0 0 1px rgba(255,200,100,0.2),inset 0 1px 2px rgba(255,255,255,0.55),inset 0 -1px 2px rgba(180,60,0,0.3);}
-.premium-back-card{background:linear-gradient(135deg,#1a0a00 0%,#2d1200 40%,#1a0a00 100%);border:1.5px solid rgba(255,140,0,0.35);box-shadow:0 8px 32px -4px rgba(255,106,0,0.4),inset 0 1px 2px rgba(255,255,255,0.08);}
-.premium-card-glow{position:absolute;top:-20%;right:-20%;width:320px;height:320px;background:radial-gradient(circle,rgba(236,72,153,0.15) 0%,rgba(99,102,241,0.15) 50%,transparent 100%);border-radius:50%;pointer-events:none;filter:blur(40px);}
-.premium-card-glow-2{position:absolute;bottom:-20%;left:-20%;width:320px;height:320px;background:radial-gradient(circle,rgba(245,158,11,0.12) 0%,rgba(217,70,239,0.1) 60%,transparent 100%);border-radius:50%;pointer-events:none;filter:blur(40px);}
-.premium-card-chip{width:28px;height:20px;background:linear-gradient(135deg,#fffbeb 0%,#f59e0b 50%,#b45309 100%);border-radius:4px;position:relative;box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),0 1px 3px rgba(0,0,0,0.35);border:1px solid rgba(180,83,9,0.4);overflow:hidden;}
-.premium-card-chip::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(90deg,transparent 50%,rgba(0,0,0,0.15) 50%),linear-gradient(transparent 50%,rgba(0,0,0,0.15) 50%);background-size:5px 5px;}
-.premium-card-hologram{width:24px;height:24px;border-radius:50%;background:linear-gradient(45deg,#ff007f,#7f00ff,#00f0ff,#ffef00,#ff007f);background-size:300% 300%;animation:holo-rotate 6s linear infinite;opacity:0.75;mix-blend-mode:color-dodge;border:1px solid rgba(255,255,255,0.3);box-shadow:0 0 12px rgba(0,240,255,0.4);}
-.premium-card-pattern{position:absolute;inset:0;background:radial-gradient(circle at 10% 20%,rgba(255,255,255,0.03) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(245,158,11,0.03) 0%,transparent 40%),repeating-linear-gradient(45deg,rgba(255,255,255,0.01) 0px,rgba(255,255,255,0.01) 1px,transparent 1px,transparent 10px);pointer-events:none;}
-.premium-card-overlay-line{position:absolute;inset:0;background:linear-gradient(to right,transparent,rgba(255,255,255,0) 30%,rgba(255,255,255,0.12) 50%,rgba(255,255,255,0) 70%,transparent);transform:skewX(-25deg) translateX(-100%);transition:transform 1.5s cubic-bezier(0.19,1,0.22,1);pointer-events:none;}
-.rank-card-container:hover .premium-card-overlay-line{transform:skewX(-25deg) translateX(280%);}
-.premium-card-magnetic-stripe{height:28px;background:linear-gradient(to bottom,#1e1e1e,#0a0a0a);width:100%;margin-top:10px;box-shadow:inset 0 2px 4px rgba(0,0,0,0.8);}
-.premium-card-signature-panel{height:24px;background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 6px,#e2e8f0 6px,#e2e8f0 12px);border-radius:3px;flex-grow:1;display:flex;align-items:center;padding-left:8px;color:#1e293b;font-family:'Dancing Script','Caveat','Courier New',cursive,serif;font-size:11px;font-weight:bold;letter-spacing:0.5px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.15);}
-.premium-card-cvv{background:#ffffff;color:#0f172a;padding:0 7px;height:24px;display:flex;align-items:center;font-weight:800;font-style:italic;font-family:monospace;font-size:10px;border-radius:3px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.25);border:1px solid #cbd5e1;}
-.rank-card-back-content::-webkit-scrollbar{width:4px;}
-.rank-card-back-content::-webkit-scrollbar-track{background:rgba(255,255,255,0.02);}
-.rank-card-back-content::-webkit-scrollbar-thumb{background:rgba(251,191,36,0.25);border-radius:2px;}
-.rank-card-back-content::-webkit-scrollbar-thumb:hover{background:rgba(251,191,36,0.45);}
-`;
-
-
-/* ─── No-Camera SVG icon: black camera + red diagonal slash ─── */
-const NoCameraIcon = ({ size = 32 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ display: 'block' }}>
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="#111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-        <circle cx="12" cy="13" r="4" stroke="#111" strokeWidth="2" fill="none"/>
-        {/* Bold red slash top-left → bottom-right */}
-        <line x1="3" y1="3" x2="21" y2="21" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round"/>
-    </svg>
-);
-
-/* ─── Speed Dial FAB — expands to Camera / No-Camera sub-buttons ─── */
-const SpeedDialFAB = ({ loading, onCamera, onManual, manualEnabled, qrLocked, qrWindowText }) => {
-    const [open, setOpen] = useState(false);
-    const [hiddenByDoubt, setHiddenByDoubt] = useState(!!window.__doubtBoardOpen);
-
-    useEffect(() => {
-        const handler = () => setHiddenByDoubt(!!window.__doubtBoardOpen);
-        window.addEventListener('doubtboard-toggle', handler);
-        return () => window.removeEventListener('doubtboard-toggle', handler);
-    }, []);
-
-    if (hiddenByDoubt) return null;
-
-    const toggle = () => { if (!loading) setOpen(o => !o); };
-    const doCamera = () => { if (qrLocked) return; setOpen(false); onCamera(); };
-    const doManual = () => { setOpen(false); onManual(); };
-
-    const subBtns = [
-        manualEnabled && {
-            key: 'manual',
-            icon: <NoCameraIcon size={32} />,
-            label: 'Without Camera',
-            labelClass: 'font-black text-rose-600',
-            bgBtn: '#ffffff',
-            shadow: 'rgba(239,68,68,0.2)',
-            onClick: doManual,
-        },
-        {
-            key: 'camera',
-            icon: <IoCameraOutline size={32} color="#111" />,
-            label: 'With Camera',
-            labelClass: `font-black ${qrLocked ? 'text-gray-400' : 'text-emerald-600'}`,
-            bgBtn: '#ffffff',
-            shadow: qrLocked ? 'rgba(0,0,0,0.08)' : 'rgba(34,197,94,0.2)',
-            onClick: doCamera,
-        },
-    ].filter(Boolean);
-
-    return (
-        <>
-            {/* ── Centered sub-button overlay ── */}
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        key="fab-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.18 }}
-                        className="fixed inset-0 z-[855] flex flex-col items-end justify-end pb-24 pr-5 gap-3.5"
-                        style={{ pointerEvents: 'none' }}
-                    >
-                        {subBtns.map((btn, i) => (
-                            <motion.div
-                                key={btn.key}
-                                initial={{ opacity: 0, scale: 0.8, x: 20, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.8, x: 20, y: 20 }}
-                                transition={{ type: 'spring', stiffness: 400, damping: 25, delay: i * 0.05 }}
-                                className="flex items-center gap-4 cursor-pointer bg-white rounded-2xl p-3.5 w-[240px]"
-                                style={{
-                                    pointerEvents: 'auto',
-                                    boxShadow: `0 12px 30px ${btn.shadow}, 0 0 0 1px rgba(0,0,0,0.03)`,
-                                    opacity: btn.key === 'camera' && qrLocked ? 0.72 : 1,
-                                }}
-                                whileHover={btn.key === 'camera' && qrLocked ? {} : { scale: 1.03, x: -5 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={btn.onClick}
-                            >
-                                {/* Icon box */}
-                                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 relative overflow-hidden"
-                                    style={{ background: btn.bgBtn, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }}>
-                                    {btn.key === 'camera'
-                                        ? (qrLocked
-                                            ? <IoLockClosedOutline size={26} color="#9ca3af" />
-                                            : <IoCameraOutline size={28} color="#111" />)
-                                        : <NoCameraIcon size={28} />
-                                    }
-                                    {btn.key === 'manual' && (
-                                        <div className="absolute inset-0 pointer-events-none rounded-xl" style={{ border: '2px solid rgba(239,68,68,0.2)' }} />
-                                    )}
-                                </div>
-
-                                {/* Text */}
-                                <div className="flex-1 text-left">
-                                    <span className={`text-[15px] ${btn.labelClass}`}>
-                                        {btn.key === 'camera' && qrLocked ? 'QR Locked' : btn.label}
-                                    </span>
-                                    <p className="text-[11px] text-gray-500 font-medium mt-0.5 tracking-wide">
-                                        {btn.key === 'camera'
-                                            ? (qrLocked ? (qrWindowText || 'Outside allowed window') : 'Scan QR Code')
-                                            : 'Enter manually'}
-                                    </p>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ── Main FAB — premium pill ── */}
-            <div className="fixed bottom-6 right-4 z-[850] attendance-fab-root">
-                <motion.button
-                    initial={{ opacity: 0, y: 20, scale: 0.85 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.35 }}
-                    whileHover={!loading && !open ? { scale: 1.04, y: -2 } : {}}
-                    whileTap={!loading ? { scale: 0.95 } : {}}
-                    onClick={toggle}
-                    disabled={loading}
-                    className="relative flex items-center overflow-hidden disabled:opacity-70 disabled:cursor-not-allowed"
-                    style={{
-                        borderRadius: open ? '50%' : '100px',
-                        padding: open ? '14px' : '12px 22px 12px 14px',
-                        gap: '10px',
-                        background: loading
-                            ? 'linear-gradient(135deg,#78716c,#57534e)'
-                            : open
-                            ? 'linear-gradient(135deg,#dc2626,#b91c1c)'
-                            : 'linear-gradient(135deg,#16a34a 0%,#15803d 50%,#166534 100%)',
-                        boxShadow: open
-                            ? '0 8px 24px rgba(220,38,38,0.5)'
-                            : loading
-                            ? 'none'
-                            : '0 8px 28px rgba(22,163,74,0.5), 0 2px 8px rgba(22,163,74,0.3), inset 0 1px 0 rgba(255,255,255,0.2)',
-                        border: 'none',
-                        transition: 'all 0.3s cubic-bezier(0.34,1.56,0.64,1)',
-                        color: '#fff',
-                        fontWeight: 700,
-                    }}
-                >
-
-                    {open ? (
-                        <motion.div key="close-icon" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                            <IoCloseOutline size={22} />
-                        </motion.div>
-                    ) : (
-                        <>
-                            {/* Icon box */}
-                            <div className="relative w-8 h-8 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.25)' }}>
-                                {loading
-                                    ? <IoTimeOutline size={17} className="animate-spin" />
-                                    : <IoScan size={17} />
-                                }
-                            </div>
-                            {/* Label */}
-                            <span className="text-[14px] font-extrabold tracking-wide relative" style={{ letterSpacing: '0.01em' }}>
-                                {loading ? 'Checking…' : 'Mark Attendance'}
-                            </span>
-                        </>
-                    )}
-                </motion.button>
-            </div>
-
-            {/* Backdrop — clean subtle dismiss overlay without blur */}
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        key="fab-backdrop"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.15 }}
-                        className="fixed inset-0 z-[840]"
-                        style={{ background: 'rgba(0, 0, 0, 0.15)' }}
-                        onClick={() => setOpen(false)}
-                    />
-                )}
-            </AnimatePresence>
-        </>
-    );
-};
-
 /* ─── Location Prompt Modal ─────────────────────────────────────────── */
 const LocationPromptModal = ({ onClose, onEnable, enabling }) => (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
@@ -373,7 +117,7 @@ const LocationPromptModal = ({ onClose, onEnable, enabling }) => (
             </div>
             <button onClick={onEnable} disabled={enabling}
                 className={`w-full py-3 mb-2.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all ${enabling ? 'bg-gray-600 opacity-70 cursor-not-allowed' : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-90 shadow-lg shadow-emerald-500/25'}`}>
-                {enabling ? <><IoTimeOutline size={16} className="animate-spin" />Requestingâ€¦</> : <><IoLocation size={16} />Enable Location</>}
+                {enabling ? <><IoTimeOutline size={16} className="animate-spin" />Requesting…</> : <><IoLocation size={16} />Enable Location</>}
             </button>
             <button onClick={onClose} className="w-full py-2.5 text-sm text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-all font-medium">Dismiss</button>
         </motion.div>
@@ -463,47 +207,13 @@ const AttendanceResultCard = ({ result, onClose, forceDoubtBoard }) => {
    ══════════════════════════════════════════════════════════════════════ */
 const CACHE_TTL = 3 * 60 * 1000; // 3 minutes in ms
 const _cache = {};
-const isFresh = (key) => _cache[key] && (Date.now() - _cache[key].ts < CACHE_TTL);
-const setCache = (key, data) => { _cache[key] = { data, ts: Date.now() }; };
 const bustCache = (...keys) => { keys.forEach(k => { delete _cache[k]; }); };
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   MAIN DASHBOARD
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
-const getScoreColor = (score) => {
-    const s = parseFloat(score);
-    if (isNaN(s)) return { text: 'text-white', bg: 'bg-white/10', border: 'border-white/10', badgeBg: 'rgba(255,255,255,0.1)', badgeText: 'text-white', badgeBorder: 'border-white/20' };
-    if (s >= 75) {
-        return {
-            text: 'text-emerald-400',
-            bg: 'bg-emerald-500/10',
-            border: 'border-emerald-500/20',
-            badgeBg: 'rgba(16,185,129,0.2)',
-            badgeText: 'text-emerald-300',
-            badgeBorder: 'border-emerald-500/35'
-        };
-    } else if (s >= 50) {
-        return {
-            text: 'text-amber-400',
-            bg: 'bg-amber-500/10',
-            border: 'border-amber-500/20',
-            badgeBg: 'rgba(245,158,11,0.2)',
-            badgeText: 'text-amber-300',
-            badgeBorder: 'border-amber-500/35'
-        };
-    } else {
-        return {
-            text: 'text-rose-400',
-            bg: 'bg-rose-500/10',
-            border: 'border-rose-500/20',
-            badgeBg: 'rgba(239,68,68,0.2)',
-            badgeText: 'text-rose-300',
-            badgeBorder: 'border-rose-500/35'
-        };
-    }
-};
-
 const StudentDashboard = () => {
+    const { logout, user, forceDoubtBoard, updateUser } = useAuth();
+    const owner = [user?.id || user?._id, user?.examTarget].join(':');
+    const isFresh = key => _cache[key]?.owner === owner && Date.now() - _cache[key].ts < CACHE_TTL;
+    const setCache = (key, data) => { _cache[key] = { owner, data, ts: Date.now() }; };
     const [dashboardData, setDashboardData]           = useState(() => isFresh('dashboard') ? _cache.dashboard.data : null);
     const [loading, setLoading]                       = useState(() => !isFresh('dashboard'));
     const [showIDCard, setShowIDCard]                 = useState(false);
@@ -514,11 +224,8 @@ const StudentDashboard = () => {
     const [showNewspaper, setShowNewspaper]           = useState(false);
     const [scanMessage, setScanMessage]               = useState(null);
     const [attendanceResult, setAttendanceResult]     = useState(null);
-    const [attendanceMarkedToday, setAttendanceMarkedToday] = useState(false);
     const [showLocationPrompt, setShowLocationPrompt] = useState(false);
     const [loadingScanner, setLoadingScanner]         = useState(false);
-    const [pinEntryOpen, setPinEntryOpen]             = useState(false);
-    const [hasPin, setHasPin]                         = useState(false);
     const [pendingFeedback, setPendingFeedback]       = useState(null);
     const [enablingLocation, setEnablingLocation]     = useState(false);
     const [cardConfig, setCardConfig]                 = useState(null);
@@ -533,10 +240,8 @@ const StudentDashboard = () => {
     const [pinLoading, setPinLoading]                 = useState(false);
     const [pinError, setPinError]                     = useState('');
     const [directMarkLoading, setDirectMarkLoading]   = useState(false);
-    const { logout, user, forceDoubtBoard, updateUser } = useAuth();
-    const { t, language, setLanguage } = useLanguage();
+    const { t, language } = useLanguage();
     const isActive = user?.isActive;
-    const hasSeat = dashboardData?.seat || (dashboardData?.tempAssignments?.length > 0);
     const isWaiting = user?.studentType === 'waitingList'
         || dashboardData?.studentType === 'waitingList'
         || dashboardData?.user?.studentType === 'waitingList';
@@ -564,10 +269,11 @@ const StudentDashboard = () => {
     const navigate = useNavigate();
 
     // Engagement & Gamification States
-    const [activeLeftTab, setActiveLeftTab]           = useState('actions');
+
+    const [params] = useSearchParams();
+    const view = Object.hasOwn(views, params.get('view')) ? params.get('view') : 'overview';
+    const [quizUnavailable, setQuizUnavailable] = useState(false);
     const [streakStats, setStreakStats]               = useState(null);
-    const [coinBalance, setCoinBalance]               = useState(null);
-    const [isCardFlipped, setIsCardFlipped]           = useState(false);
     const [leaderboard, setLeaderboard]               = useState([]);
     const [leaderboardSortBy, setLeaderboardSortBy]   = useState('xp');
     const [dailyQuiz, setDailyQuiz]                   = useState(null);
@@ -576,7 +282,7 @@ const StudentDashboard = () => {
     const quizCompletedRef                            = useRef(null);
     const [showQuizModal, setShowQuizModal]           = useState(false);
     const [showQuizResultModal, setShowQuizResultModal] = useState(false);
-    const [showSolutionsBelow, setShowSolutionsBelow] = useState(true);
+    const [showSolutionsBelow, setShowSolutionsBelow] = useState(false);
     const [showReferralModal, setShowReferralModal]   = useState(false);
     const [activeUpdate, setActiveUpdate]             = useState(null);
     const [showUpdateModal, setShowUpdateModal]       = useState(false);
@@ -795,17 +501,6 @@ const StudentDashboard = () => {
 
     const SETTINGS_KEY = 'lms_location_required';
     const getLocationRequired = () => { try { const c = localStorage.getItem(SETTINGS_KEY); if (c !== null) return c === 'true'; } catch (_) { } return true; };
-    const loadSettingsCache = async () => {
-        if (isFresh('settings')) return; // already cached by fetchPinStatus
-        try {
-            const res = await api.get('/public/settings');
-            if (res.data.success) {
-                localStorage.setItem(SETTINGS_KEY, String(res.data.settings.locationAttendance !== false));
-                setCache('settings', res.data.settings);
-            }
-        } catch (_) { }
-    };
-
     const fetchCardConfig = async () => {
         if (isFresh('cardConfig')) {
             setCardConfig(_cache.cardConfig.data);
@@ -826,6 +521,7 @@ const StudentDashboard = () => {
             setDailyQuizAttempted(d.dailyQuizAttempted);
             setDailyQuizAttempt(d.dailyQuizAttempt);
             setAiInsight(d.aiInsight || null);
+            setQuizUnavailable(!d.dailyQuiz);
             return;
         }
 
@@ -855,6 +551,8 @@ const StudentDashboard = () => {
             }
         } catch (e) {
             console.error('Error fetching daily quiz:', e);
+        } finally {
+            setQuizUnavailable(!dailyQuiz);
         }
 
         // Fetch AI Insight of the Day (readiness score) — non-critical, silent fail
@@ -866,13 +564,7 @@ const StudentDashboard = () => {
             }
         } catch (_) { /* non-critical */ }
 
-        setCache('engagement', { streakStats, dailyQuiz, dailyQuizAttempted, dailyQuizAttempt, aiInsight });
-
-        // Fetch wallet balance for the coin chip (non-critical)
-        try {
-            const walletRes = await api.get('/student/wallet');
-            if (walletRes.data.success) setCoinBalance(walletRes.data.wallet.coinBalance);
-        } catch (_) { /* silent */ }
+        if (dailyQuiz) setCache('engagement', { streakStats, dailyQuiz, dailyQuizAttempted, dailyQuizAttempt, aiInsight });
 
     };
 
@@ -900,6 +592,16 @@ const StudentDashboard = () => {
             console.error('Error fetching latest active update:', e);
         }
     };
+
+    useEffect(() => {
+        if (view === 'leaderboard' && isActive) fetchLeaderboard(leaderboardSortBy);
+    }, [view, leaderboardSortBy, isActive]);
+
+    useEffect(() => {
+        if (showSolutionsBelow && dailyQuizAttempted) {
+            quizCompletedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, [showSolutionsBelow, dailyQuizAttempted, view]);
 
     useEffect(() => {
         // Always bust dashboard cache on mount so fee reminder is always fresh
@@ -981,14 +683,12 @@ const StudentDashboard = () => {
             }
             if (data?.flexibleEntry !== undefined) setFlexibleEntry(!!data.flexibleEntry);
             const isMarked = !!data?.attendance?.markedToday;
-            setAttendanceMarkedToday(isMarked);
             if (isMarked) {
                 localStorage.setItem('attendance_marked_date', new Date().toDateString());
             } else {
                 localStorage.removeItem('attendance_marked_date');
             }
             setCache('dashboard', data);
-            fetchEngagementData();
         } catch (e) { 
             console.error(e); 
         } finally { 
@@ -1054,8 +754,6 @@ const StudentDashboard = () => {
 
     const handleLogout = () => { logout(); };
 
-    // ── Premium smooth scroll ──────────────────────────────────────────
-    useLenis(!showScanner);
 
     const getLocation = () => new Promise((resolve, reject) => {
         if (!navigator.geolocation) { reject(new Error('Geolocation not supported.')); return; }
@@ -1094,7 +792,6 @@ const StudentDashboard = () => {
         const isNew = data.type !== 'already_marked';
         if (isNew) playSuccessBeep();
         localStorage.setItem('attendance_marked_date', new Date().toDateString());
-        setAttendanceMarkedToday(true);
         setAttendanceResult({
             type: data.type,
             attendance: data.attendance,
@@ -1118,23 +815,6 @@ const StudentDashboard = () => {
             }
         } catch (e) { setScanMessage({ type: 'error', text: e.response?.data?.message || 'Scan failed' }); setTimeout(() => setScanMessage(null), 6000); }
     };
-    const handleQuickAttendance = async () => {
-        if (attendanceTimeCheck.locked) {
-            setScanMessage({ type: 'error', text: attendanceTimeCheck.windowText });
-            setTimeout(() => setScanMessage(null), 6000);
-            return;
-        }
-        try {
-            const isLocationRequired = getLocationRequired();
-            let coords = {};
-            if (isLocationRequired) { try { coords = await getLocation(); } catch (e) { setScanMessage({ type: 'error', text: e.message }); setTimeout(() => setScanMessage(null), 6000); return; } }
-            const res = await api.post('/student/attendance/mark-self', coords);
-            if (res.data.success) {
-                markAttendanceSuccess(res.data);
-            }
-        } catch (e) { setScanMessage({ type: 'error', text: e.response?.data?.message || 'Attendance failed' }); setTimeout(() => setScanMessage(null), 6000); }
-    };
-
     const handlePinAttendance = async () => {
         if (attendanceTimeCheck.locked) {
             setPinError(attendanceTimeCheck.windowText);
@@ -1178,11 +858,6 @@ const StudentDashboard = () => {
         // Always open the modal — PIN input shown conditionally inside
         setShowPinModal(true); setPinError(''); setPinValue('');
     };
-
-    const attPct    = dashboardData?.attendance?.percentage || 0;
-    const attColor  = attPct >= 75 ? '#22c55e' : attPct >= 50 ? '#f59e0b' : '#ef4444';
-    const initials  = (user?.name || 'S').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    const today     = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
     // ── Attendance time-window check (IST: Asia/Kolkata) ────────────────────
     // Hard Rule: 9:00 PM (21:00) to 6:00 AM (06:00) IST is ALWAYS locked.
@@ -1238,30 +913,12 @@ const StudentDashboard = () => {
     })();
 
 
-    /* â”€â”€ Loading state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-    if (loading) return (
-        <div className="relative min-h-screen" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter','Segoe UI',sans-serif" }}>
-            <style>{DASH_STYLE}</style>
-            {/* Subtle warm blobs */}
-            <div className="dash-blob dash-blob-1" />
-            <div className="dash-blob dash-blob-2" />
-            <div className="dash-blob dash-blob-3" />
-            <div className="dash-blob dash-blob-4" />
-            {/* Subtle dot grid */}
-            <div className="fixed inset-0 pointer-events-none z-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.06) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-            <div className="relative z-10"><DashboardSkeleton /></div>
-            {!showScanner && <SpeedDialFAB loading={loadingScanner} onCamera={handleOpenScanner} onManual={handleWithoutCamera} manualEnabled={manualMarkEnabled} qrLocked={attendanceTimeCheck.locked} qrWindowText={attendanceTimeCheck.windowText} />}
-            {showScanner && <AttendanceScanner onScanSuccess={handleQrScan} onClose={() => setShowScanner(false)} />}
-        </div>
-    );
-
-
+    if (loading) return <DashboardSkeleton />;
     /* -- Inactive guard -- blocks all dashboard access -- */
     if (!isActive) {
         return <InactiveScreen user={user} onLogout={handleLogout} />;
     }
 
-    /* â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     // ── Dynamic section visibility ──────────────────────────────────────────────
     const visibleAiCards = (() => {
         if (!showAITools) return [];
@@ -1320,27 +977,31 @@ const StudentDashboard = () => {
             .sort((a, b) => (a._order ?? 99) - (b._order ?? 99));
     })();
 
+
+    const actions = Object.fromEntries(visibleQaCards.map(card => [card.id, card]));
+    const desks = formatDesks(dashboardData, isWaiting, isWalkin, flexShift, fmt12h);
+    const needsTarget = !user.examTarget || user.examTarget === 'generic';
+    const challenge = {
+        title: needsTarget ? 'General aptitude' : EXAM_TARGET_NAMES[user.examTarget] || 'Daily quiz',
+        description: dailyQuizAttempted
+            ? `Score ${dailyQuizAttempt?.score ?? 0}/5 · +${dailyQuizAttempt?.xpAwarded ?? 0} XP`
+            : dailyQuiz ? '5 questions · Up to 70 XP' : quizUnavailable ? 'Challenge unavailable' : 'Loading challenge…',
+        label: !dailyQuiz ? 'Try again' : dailyQuizAttempted ? 'Review answers' : needsTarget ? 'Choose exam' : 'Start challenge',
+        action: dailyQuiz ? () => {
+            if (!dailyQuizAttempted && needsTarget) {
+                navigate('/student/profile?focus=examTarget');
+                return;
+            }
+            setQuizAnswers(dailyQuizAttempt?.answers || Array(5).fill(null));
+            setCurrentQuizQuestionIndex(0);
+            setQuizError('');
+            if (dailyQuizAttempted) setShowQuizModal(true);
+            else setShowQuizLangModal(true);
+        } : quizUnavailable ? () => { setQuizUnavailable(false); fetchEngagementData(); } : null,
+    };
+
     return (
-        <div
-            className="relative min-h-screen overflow-x-hidden"
-            style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter','Segoe UI',sans-serif" }}
-        >
-            <style>{DASH_STYLE}</style>
-
-            {/* ── Subtle warm ambient blobs ── */}
-            <div className="dash-blob dash-blob-1" />
-            <div className="dash-blob dash-blob-2" />
-            <div className="dash-blob dash-blob-3" />
-            <div className="dash-blob dash-blob-4" />
-
-            {/* ── Warm dot grid texture ── */}
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-            </div>
-
-            {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-                  MODALS
-               â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        <div className="min-h-screen bg-[#f8f8f9]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
             <AnimatePresence>
                 {showIDCard && <IDCard student={{
                     ...user,
@@ -2439,418 +2100,81 @@ const StudentDashboard = () => {
             </AnimatePresence>
 
             <HelpSupportModal isOpen={showSupportModal} onClose={() => setShowSupportModal(false)} />
+            {view === 'support' && pendingFeedback && actions.support && (
+                <RequestFeedbackModal request={pendingFeedback} onClose={() => { setPendingFeedback(null); bustCache('feedback'); }} />
+            )}
             <RequestHistoryModal isOpen={showHistoryModal} onClose={() => setShowHistoryModal(false)} />
+            {showLocationPrompt && (
+                <LocationPromptModal onClose={() => setShowLocationPrompt(false)}
+                    onEnable={handleEnableLocation} enabling={enablingLocation} />
+            )}
             {showScanner && <AttendanceScanner onScanSuccess={handleQrScan} onClose={() => setShowScanner(false)} />}
 
             {/* Error toast */}
             <AnimatePresence>
                 {scanMessage && (
                     <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }}
-                        className="fixed top-6 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md bg-red-500/10 border-red-500/20 text-red-400 text-sm font-medium">
+                        className="fixed top-6 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md bg-red-50 border-red-200 text-red-800 text-sm font-medium">
                         <IoCloseCircle size={20} />{scanMessage.text}
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* ── TOP NAVBAR — Clean warm white sticky ── */}
-            <motion.header
-                className="sticky top-0 z-40"
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
-                style={{
-                    background: 'rgba(247,243,236,0.92)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    borderBottom: '1.5px solid #EDE8E0',
-                    boxShadow: '0 2px 16px rgba(180,120,60,0.06)',
-                }}
-            >
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-                    {/* Brand */}
-                    <div className="flex items-center gap-2.5 select-none">
-                        <img
-                            src="/app-icon-192.png"
-                            alt="Apna Lakshay"
-                            className="w-7 h-7 rounded-lg object-contain shadow-sm shrink-0"
-                        />
-                        <span className="font-black text-base tracking-tight" style={{
-                            background: 'linear-gradient(90deg, #ea580c 0%, #f97316 15%, #fb923c 35%, #f97316 65%, #ea580c 100%)',
-                            backgroundSize: '300% auto',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backgroundClip: 'text',
-                            animation: 'shimmer-ltr 2.2s linear infinite',
-                        }}>Apna Lakshay</span>
-                    </div>
 
-                    {/* Nav right */}
-                    <div className="flex items-center gap-2">
-                        {/* Notification bell */}
-                        <Link to="/student/notifications"
-                            className="relative flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200"
-                            style={{ background: '#FFF5EE', border: '1.5px solid #EDE8E0' }}
-                            onMouseEnter={e => { e.currentTarget.style.background = '#FEEBD8'; e.currentTarget.style.borderColor = '#F97316'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = '#FFF5EE'; e.currentTarget.style.borderColor = '#EDE8E0'; }}>
-                            <IoNotificationsOutline size={18} style={{ color: '#92400E' }} />
-                            {dashboardData?.unreadNotifications > 1 && (
-                                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style={{ background: '#22c55e', boxShadow: '0 0 4px rgba(34,197,94,0.5)' }} />
-                            )}
-                        </Link>
-
-                        {/* Profile pill */}
-                        <Link to="/student/profile"
-                            className="flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl transition-all duration-200"
-                            style={{ background: '#FFF5EE', border: '1.5px solid #EDE8E0' }}
-                            onMouseEnter={e => { e.currentTarget.style.background = '#FEEBD8'; e.currentTarget.style.borderColor = '#F97316'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = '#FFF5EE'; e.currentTarget.style.borderColor = '#EDE8E0'; }}>
-                            <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 overflow-hidden" style={{ border: '1.5px solid rgba(249,115,22,0.35)' }}>
-                                <img
-                                    src={(() => {
-                                        const img = (!user?.profileImage || user.profileImage === '/uploads/avatars/avatar1.svg')
-                                            ? getDeterministicAvatar(user?._id || user?.id, user?.gender)
-                                            : user.profileImage;
-                                        return img.startsWith('http') ? img : `${BASE_URL}${img}`;
-                                    })()}
-                                    alt={user.name}
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <span className="text-[12px] font-bold hidden sm:block" style={{ color: '#78350F' }}>{user?.name?.split(' ')[0]}</span>
-                        </Link>
-                    </div>
-                </div>
-            </motion.header>
-
-
-            {/* ─────────────────────────────────────────────────────────────
-                  PAGE BODY
-               ───────────────────────────────────────────────────────────── */}
-            <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-32">
-
-                {/* -- ACTIVE / UPCOMING OFFICIAL HOLIDAY CLOSURE BANNER -- */}
-                {activeHolidaysList.length > 0 && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-4 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative overflow-hidden"
-                        style={{
-                            background: 'linear-gradient(135deg, #FFFBEB 0%, #FFF7ED 100%)',
-                            border: '1.5px solid #FDE68A',
-                            boxShadow: '0 4px 18px rgba(245,158,11,0.10)',
-                        }}
-                    >
-                        <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500 text-white shadow-xs">
-                                <IoCalendarOutline size={20} />
-                            </div>
-                            <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900">
-                                        {activeTodayHoliday ? "Today's Holiday Notice" : 'Upcoming Holiday Notice'}
-                                    </span>
-                                    <span className="text-sm font-black text-gray-900 truncate">
-                                        {(activeTodayHoliday || activeHolidaysList[0]).name}
-                                    </span>
-                                </div>
-                                <p className="text-xs font-semibold text-amber-900/90 mt-0.5">
-                                    {(() => {
-                                        const primary = activeTodayHoliday || activeHolidaysList[0];
-                                        const formattedActiveDates = activeHolidaysList
-                                            .slice(0, 3)
-                                            .map(h => new Date(h.date).toLocaleDateString('en-IN', {
-                                                timeZone: 'Asia/Kolkata',
-                                                weekday: 'short',
-                                                day: 'numeric',
-                                                month: 'short'
-                                            }))
-                                            .join(' & ');
-                                        const moreSuffix = activeHolidaysList.length > 3 ? ` (+${activeHolidaysList.length - 3} more)` : '';
-                                        const timingLabel = primary.isPartial
-                                            ? `Library non-functional from ${fmt12h(primary.startTime)} to ${fmt12h(primary.endTime)}`
-                                            : 'Full Day Library Closure';
-                                        return `${formattedActiveDates}${moreSuffix} · ${timingLabel} · Attendance % Protected`;
-                                    })()}
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => setForceShowHolidayModal(true)}
-                            className="shrink-0 self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-black text-amber-900 bg-white hover:bg-amber-50 border border-amber-300 transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
-                        >
-                            <IoInformationCircleOutline size={15} />
-                            <span>Holiday Details</span>
+            <PortalShell user={user} view={view} actions={actions} unread={dashboardData?.unreadNotifications || 0}
+                onLogout={handleLogout}>
+                {view === 'overview' && <>
+                    {activeHolidaysList.length > 0 && (
+                        <button className="al-notice" onClick={() => setForceShowHolidayModal(true)}>
+                            <IoCalendarOutline /> {activeTodayHoliday ? 'Today' : 'Upcoming holiday'} · {(activeTodayHoliday || activeHolidaysList[0]).name}
+                            <strong>View notice →</strong>
                         </button>
-                    </motion.div>
-                )}
-
-                {/* -- DYNAMIC DASHBOARD UPDATE TICKER -- */}
-                {activeUpdate && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, type: 'spring', stiffness: 180 }}
-                        className="mb-5 overflow-hidden rounded-2xl flex items-center gap-0"
-                        style={{
-                            background: 'linear-gradient(135deg, #fff7ed 0%, #ffffff 60%, #fff7ed 100%)',
-                            border: '1.5px solid #fed7aa',
-                            boxShadow: '0 2px 16px rgba(249,115,22,0.10)',
-                        }}
-                    >
-                        {/* Left accent stripe */}
-                        <div style={{ width: '4px', alignSelf: 'stretch', background: 'linear-gradient(180deg, #f97316, #ea580c)', borderRadius: '12px 0 0 12px', flexShrink: 0 }} />
-
-                        <div className="flex items-center gap-3 flex-1 min-w-0 px-3 py-2.5">
-                            {/* Badge */}
-                            <div className="flex items-center gap-1.5 shrink-0">
-                                {/* Pulsing live dot */}
-                                <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: '#f97316' }} />
-                                    <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: '#f97316' }} />
-                                </span>
-                                <span
-                                    className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg"
-                                    style={{ background: '#f97316', color: '#ffffff', letterSpacing: '0.14em' }}
-                                >
-                                    {language === 'hi' ? 'अपडेट' : 'UPDATE'}
-                                </span>
-                            </div>
-
-                            {/* Divider */}
-                            <div style={{ width: '1px', height: '18px', background: '#fed7aa', flexShrink: 0 }} />
-
-                            {/* Scrolling ticker */}
-                            <div className="relative flex-1 overflow-hidden h-5 flex items-center min-w-0">
-                                <div className="absolute left-0 top-0 bottom-0 w-4 z-10 pointer-events-none" style={{ background: 'linear-gradient(90deg,#fff7ed,transparent)' }} />
-                                <div className="absolute right-0 top-0 bottom-0 w-4 z-10 pointer-events-none" style={{ background: 'linear-gradient(270deg,#fff7ed,transparent)' }} />
-                                <div className="animate-ref-mini-ticker text-[11px] font-semibold select-none whitespace-nowrap flex gap-16" style={{ color: '#7c3a04' }}>
-                                    <span>{language === 'hi' ? activeUpdate.tickerHi : activeUpdate.tickerEn}</span>
-                                    <span>{language === 'hi' ? activeUpdate.tickerHi : activeUpdate.tickerEn}</span>
+                    )}
+                    {dashboardData ? (
+                        <Overview name={user.name} data={dashboardData} today={todayISTStr} minutes={nowISTMins}
+                            desks={desks} resources={visibleLearningCards} planner={actions.planner} challenge={challenge}
+                            streak={streakStats?.currentStreak} onHolidays={isHolidayListVisibleOnDashboard
+                                ? () => setShowUpcomingHolidayListModal(true) : null}
+                            attendance={{
+                                loading: loadingScanner, onCamera: handleOpenScanner, onManual: handleWithoutCamera,
+                                manualEnabled: manualMarkEnabled,
+                                windowText: attendanceTimeCheck.locked ? attendanceTimeCheck.windowText : '',
+                            }}>
+                            {(isWaiting || isWalkin) && (
+                                <div className="al-notice">
+                                    {isWaiting ? 'Waiting for a vacancy' : hasOccupiedFlexToday
+                                        ? 'Checked in · Seat ' + occupiedFlexSeat.number : 'No desk occupied today'}
+                                    {isWalkin && (hasOccupiedFlexToday
+                                        ? <button disabled={releasingFlexDesk} onClick={handleReleaseFlexDesk}>Release desk</button>
+                                        : <button onClick={handleOpenOccupyModal}>Occupy a desk</button>)}
+                                    <Link to="/student/find-seat">Find a seat →</Link>
                                 </div>
-                            </div>
-
-                            {/* View button */}
-                            <button
-                                onClick={() => {
-                                    setModalLang(language);
-                                    setShowUpdateModal(true);
-                                }}
-                                className="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-black text-white transition-all active:scale-95 hover:opacity-90"
-                                style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)', boxShadow: '0 2px 10px rgba(249,115,22,0.30)' }}
-                            >
-                                {language === 'hi' ? 'देखें' : 'View'}
-                                <IoArrowForward size={10} />
-                            </button>
+                            )}
+                        </Overview>
+                    ) : (
+                        <div role="alert" className="al-notice">
+                            Could not load your dashboard.
+                            <button onClick={() => fetchDashboardData(true)}>Try again</button>
                         </div>
-                    </motion.div>
-                )}
-
-                {/* -- HERO GREETING BAR ------------------------------------------ */}
-                <motion.div
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, type: 'spring', stiffness: 160 }}
-                    className="mb-5 flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl overflow-hidden relative"
-                    style={{
-                        background: '#FFFFFF',
-                        border: '1.5px solid #EDE8E0',
-                        boxShadow: '0 4px 24px rgba(180,120,60,0.07)',
-                    }}
-                >
-                    {/* Warm orange left accent */}
-                    <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl" style={{ background: 'linear-gradient(180deg,#F97316,#FB923C,transparent)' }} />
-
-                    <div className="flex items-center gap-3 relative pl-2">
-                        <div className="relative shrink-0">
-                            <div className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center shadow-md" style={{ border: '2px solid #FDDCAE' }}>
-                                <img
-                                    src={(() => {
-                                        const img = (!user?.profileImage || user.profileImage === '/uploads/avatars/avatar1.svg')
-                                            ? getDeterministicAvatar(user?._id || user?.id, user?.gender)
-                                            : user.profileImage;
-                                        return img.startsWith('http') ? img : `${BASE_URL}${img}`;
-                                    })()}
-                                    alt={user.name}
-                                    className="w-full h-full object-cover"
-                                />
+                    )}
+                    {activeUpdate && (
+                        <button className="al-notice" onClick={() => { setModalLang(language); setShowUpdateModal(true); }}>
+                            <IoNotificationsOutline />
+                            {language === 'hi' ? activeUpdate.tickerHi : activeUpdate.tickerEn}
+                            <strong>{language === 'hi' ? 'देखें' : 'View update'} →</strong>
+                        </button>
+                    )}
+                    {dailyQuizAttempted && (
+                        <section ref={quizCompletedRef} className="al-card p-4 scroll-mt-24">
+                            <div className="al-row flex-wrap gap-3">
+                                <button className="font-bold" onClick={() => setShowSolutionsBelow(value => !value)}>
+                                    {showSolutionsBelow ? 'Hide solutions' : 'View solutions'}
+                                </button>
+                                <select aria-label="Solution language" value={quizLang} onChange={e => handleSetQuizLang(e.target.value)}>
+                                    <option value="en">English</option>
+                                    <option value="hi">हिन्दी</option>
+                                </select>
                             </div>
-                            {isActive && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" style={{ boxShadow: '0 0 6px rgba(52,211,153,0.8)' }} />}
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-sm" style={{ color: '#1A1A1A' }}>Hi, {user?.name?.split(' ')[0]}</span>
-                            </div>
-                            <span className="text-[11px] font-medium" style={{ color: '#9B7B5A' }}>{today}</span>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 relative">
-                        {isActive
-                            ? <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', color: '#059669' }}><span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />{t('Active')}</span>
-                            : <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}>{t('Inactive')}</span>}
-                        {referralEnabled && (
-                            <Link to="/student/wallet">
-                                <motion.span whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.93 }}
-                                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer"
-                                    style={{ background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.18)', color: '#6366f1' }}>
-                                    <IoWallet size={11} />Wallet
-                                </motion.span>
-                            </Link>
-                        )}
-                    </div>
-                </motion.div>
-
-
-                {/* ── WhatsApp Group Banner ── */}
-                {import.meta.env.VITE_WHATSAPP_GROUP_URL && showWhatsAppGroup && (
-                    <motion.a
-                        href={import.meta.env.VITE_WHATSAPP_GROUP_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1, type: 'spring', stiffness: 140 }}
-                        whileHover={{ y: -2, scale: 1.01 }}
-                        whileTap={{ scale: 0.97 }}
-                        className="relative mb-5 flex items-center gap-3 rounded-2xl px-4 py-3 overflow-hidden cursor-pointer"
-                        style={{
-                            background: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 60%, #d1fae5 100%)',
-                            border: '1.5px solid #86efac',
-                            boxShadow: '0 4px 18px rgba(34,197,94,0.18)',
-                            textDecoration: 'none',
-                        }}
-                    >
-                        {/* icon */}
-                        <div className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center shadow-md" style={{ background: 'linear-gradient(135deg, #25D366, #128C7E)' }}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                            </svg>
-                        </div>
-                        {/* text */}
-                        <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-black text-green-900">Join our WhatsApp Group</p>
-                            <p className="text-[11px] text-green-700 font-medium mt-0.5">Stay updated with notices &amp; announcements</p>
-                        </div>
-                        {/* arrow */}
-                        <div className="flex items-center gap-2 shrink-0">
-                            <span className="w-2 h-2 rounded-full bg-green-500" />
-                            <div className="w-7 h-7 rounded-xl bg-white/60 flex items-center justify-center" style={{ border: '1px solid rgba(34,197,94,0.35)' }}>
-                                <IoArrowForward size={13} className="text-green-700" />
-                            </div>
-                        </div>
-                    </motion.a>
-                )}
-
-                {/* -- DAILY CHALLENGE -- */}
-                <AnimatePresence mode="wait">
-                {dailyQuiz && (
-                    dailyQuizAttempted ? (
-                        <motion.div
-                            key="challenge-completed-top"
-                            ref={quizCompletedRef}
-                            initial={{ opacity: 0, y: -16, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -16, scale: 0.97 }}
-                            transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-                            className="mb-6 rounded-2xl overflow-hidden shadow-lg border"
-                            style={{
-                                background: 'linear-gradient(135deg, #064e3b 0%, #065f46 45%, #047857 75%, #059669 100%)',
-                                borderColor: 'rgba(52, 211, 153, 0.4)',
-                                boxShadow: '0 8px 32px rgba(5, 150, 105, 0.25)'
-                            }}
-                        >
-                            {/* Top badge row */}
-                            <div className="px-5 pt-4 pb-0 flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-white">
-                                        <IoCheckmarkCircleOutline size={13} className="text-emerald-300" />
-                                        Today's Challenge Completed
-                                    </span>
-                                    <span className="text-[10px] font-semibold text-emerald-200">
-                                        Date: {dailyQuiz.date}
-                                    </span>
-                                </div>
-                                {/* Language Switcher Pill */}
-                                <div className="inline-flex p-0.5 rounded-xl bg-black/25 border border-white/20">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSetQuizLang('en')}
-                                        className={`px-3 py-1 rounded-lg text-[10px] font-black transition-all ${
-                                            quizLang === 'en'
-                                                ? 'bg-white text-emerald-950 shadow-sm'
-                                                : 'text-emerald-100 hover:text-white'
-                                        }`}
-                                    >
-                                        English
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSetQuizLang('hi')}
-                                        className={`px-3 py-1 rounded-lg text-[10px] font-black transition-all ${
-                                            quizLang === 'hi'
-                                                ? 'bg-white text-emerald-950 shadow-sm'
-                                                : 'text-emerald-100 hover:text-white'
-                                        }`}
-                                    >
-                                        हिंदी
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Main Stats Row */}
-                            <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-md shrink-0 bg-white/15 border border-white/25">
-                                        <IoSparklesOutline size={22} className="text-emerald-200" />
-                                    </div>
-                                    <div>
-                                        <h2 className="font-black text-base text-white">
-                                            Daily Challenge Solutions & Score
-                                        </h2>
-                                        <p className="text-[11px] font-semibold text-emerald-200">
-                                            Target: {user?.examTarget && user.examTarget !== 'generic' ? (EXAM_TARGET_NAMES[user.examTarget] || user.examTarget) : 'General Aptitude'} • Streak Kept Alive
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Score & XP Badges & Action Buttons */}
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <div className="px-3.5 py-1.5 rounded-xl flex items-center gap-2 bg-white/15 border border-white/20 text-white">
-                                        <div className="text-center">
-                                            <div className="text-[9px] uppercase font-bold text-emerald-200">Score</div>
-                                            <div className="text-sm font-black text-white">{dailyQuizAttempt?.score ?? 0}/5</div>
-                                        </div>
-                                        <div className="h-6 w-px bg-white/20" />
-                                        <div className="text-center">
-                                            <div className="text-[9px] uppercase font-bold text-amber-300">XP Earned</div>
-                                            <div className="text-sm font-black text-amber-200">+{dailyQuizAttempt?.xpAwarded ?? 0}</div>
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowSolutionsBelow(prev => !prev)}
-                                        className="px-4 py-2 rounded-xl text-xs font-black bg-white text-emerald-900 hover:bg-emerald-50 transition-all shadow-md active:scale-95 flex items-center gap-1.5"
-                                    >
-                                        <IoDocumentTextOutline size={15} />
-                                        {showSolutionsBelow ? 'Hide Solutions' : 'View Solutions'}
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setQuizAnswers(dailyQuizAttempt?.answers || [null, null, null, null, null]);
-                                            setCurrentQuizQuestionIndex(0);
-                                            setShowQuizModal(true);
-                                        }}
-                                        className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-800/80 hover:bg-emerald-800 text-white border border-emerald-400/40 transition-all active:scale-95 flex items-center gap-1.5"
-                                    >
-                                        <IoSparklesOutline size={14} />
-                                        Review Mode
-                                    </button>
-                                </div>
-                            </div>
-
                             {/* Questions & Solutions List */}
                             {showSolutionsBelow && (
                                 <div className="p-4 sm:p-5 bg-white text-gray-900 space-y-4">
@@ -2974,846 +2298,103 @@ const StudentDashboard = () => {
                                     })}
                                 </div>
                             )}
-                        </motion.div>
-                    ) : (
-                        <motion.div
-                            key="challenge-top"
-                            initial={{ opacity: 0, y: -16, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -16, scale: 0.97 }}
-                            transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-                            className="mb-5"
-                        >
-                            <div className="rounded-2xl overflow-hidden relative"
-                                style={{ background: 'linear-gradient(135deg,#7c2d12 0%,#c2410c 40%,#ea580c 70%,#f97316 100%)', boxShadow: '0 8px 32px rgba(249,115,22,0.35)', border: '1.5px solid rgba(249,115,22,0.4)' }}>
-                                {/* Top badge strip */}
-                                <div className="px-5 pt-4 pb-0 flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full"
-                                        style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', color: '#fff' }}>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-300" />{t("Today's Task")}
-                                    </span>
-                                    <span className="text-[9px] font-semibold" style={{ color: 'rgba(255,255,255,0.65)' }}>{t("Complete before midnight")}</span>
-                                </div>
-                                {/* Main row */}
-                                <div className="px-5 py-3.5 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
-                                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                                        <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg shrink-0"
-                                            style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)' }}>
-                                            <IoSparklesOutline size={18} className="text-white" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h2 className="font-black text-sm text-white truncate">{t("Daily Challenge")}</h2>
-                                            <p className="text-[10px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.7)' }}>5 {t("questions")} • Up to +70 {t("XP")}</p>
-                                        </div>
-                                    </div>
-                                    <span className="text-[9px] font-black px-2.5 py-1 rounded-full shrink-0"
-                                        style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', color: '#fff' }}>
-                                        {user?.examTarget && user.examTarget !== 'generic' ? (EXAM_TARGET_NAMES[user.examTarget] || t(user.examTarget)) : t('Select Target')}
-                                    </span>
-                                </div>
-                                {/* Rewards + CTA */}
-                                <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                    <div className="flex items-center gap-4">
-                                        {[{val: `+50 ${t('XP')}`, sub: t('base reward')}, {val: `+20 ${t('Bonus')}`, sub: t('if 5/5')}, {val: t('Streak'), sub: t('kept alive')}].map((r, i) => (
-                                            <div key={i} className="flex flex-col items-center text-center">
-                                                <span className="text-sm font-black text-white whitespace-nowrap">{r.val}</span>
-                                                <span className="text-[9px] whitespace-nowrap" style={{ color: 'rgba(255,255,255,0.6)' }}>{r.sub}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <button
-                                        onClick={() => {
-                                            if (!user?.examTarget || user.examTarget === 'generic') { navigate('/student/profile?focus=examTarget'); return; }
-                                            setQuizAnswers([null, null, null, null, null]);
-                                            setCurrentQuizQuestionIndex(0);
-                                            setQuizError('');
-                                            setShowQuizLangModal(true);
-                                        }}
-                                        className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-extrabold text-sm transition-all hover:opacity-95 active:scale-95 shrink-0 self-stretch sm:self-auto"
-                                        style={{ background: 'rgba(255,255,255,0.95)', color: '#c2410c', boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}
-                                    >
-                                        <IoFlashOutline size={15} className="animate-bounce" />
-                                        {t("Start Challenge")}
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )
-                )}
-                </AnimatePresence>
 
-                {/* ── WAITING LIST STATUS BANNER ── */}
-                {isWaiting && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 p-4 sm:p-5 rounded-2xl relative overflow-hidden"
-                        style={{
-                            background: 'linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #7c3aed 100%)',
-                            boxShadow: '0 8px 30px rgba(109, 40, 217, 0.25)',
-                            border: '1.5px solid rgba(139, 92, 246, 0.4)'
-                        }}
-                    >
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"
-                                    style={{ background: 'rgba(255, 255, 255, 0.16)', border: '1px solid rgba(255, 255, 255, 0.25)' }}>
-                                    <IoTimeOutline size={24} className="text-white" />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
-                                            Waiting List Queue
-                                        </h3>
-                                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
-                                            In Queue · Awaiting Vacancy
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-purple-100 font-medium mt-0.5">
-                                        {user?.flexShift?.label || (user?.flexShift?.startTime ? `Demanded Shift: ${user.flexShift.startTime}–${user.flexShift.endTime}` : 'General Waiting List')}
-                                        {' · '}
-                                        Desk allocation is in progress. You have full access to study tools, notes, and library books.
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2 self-stretch sm:self-auto shrink-0">
-                                <Link to="/student/find-seat" className="flex-1 sm:flex-none">
-                                    <button className="w-full flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs bg-white text-purple-900 shadow-sm hover:bg-purple-50 transition-all cursor-pointer">
-                                        <IoDesktopOutline size={15} />
-                                        <span>Find a Seat</span>
-                                    </button>
-                                </Link>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* ── FLEXIBLE SEATING: OCCUPIED DESK BANNER ── */}
-                {isWalkin && !isWaiting && hasOccupiedFlexToday && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 p-4 sm:p-5 rounded-2xl relative overflow-hidden"
-                        style={{
-                            background: 'linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%)',
-                            boxShadow: '0 8px 30px rgba(4, 120, 87, 0.25)',
-                            border: '1.5px solid rgba(52, 211, 153, 0.4)'
-                        }}
-                    >
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"
-                                    style={{ background: 'rgba(255, 255, 255, 0.16)', border: '1px solid rgba(255, 255, 255, 0.25)' }}>
-                                    <IoDesktopOutline size={24} className="text-white" />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
-                                            Today's Desk: Seat {occupiedFlexSeat.number}
-                                        </h3>
-                                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 flex items-center gap-1.5">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                                            Occupied & Checked In
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-emerald-100 font-medium mt-0.5">
-                                        {occupiedFlexSeat.room ? `Room ${occupiedFlexSeat.room}` : 'General Room'}
-                                        {occupiedFlexSeat.floor ? ` · ${occupiedFlexSeat.floor}` : ''}
-                                        {' · '}
-                                        Shift: {fmt12h(occupiedFlexSeat.startTime || flexShift?.startTime)}–{fmt12h(occupiedFlexSeat.endTime || flexShift?.endTime)}
-                                        {occupiedFlexSeat.checkedInAt && ` · Logged at ${new Date(occupiedFlexSeat.checkedInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2 self-stretch sm:self-auto shrink-0">
-                                <button
-                                    onClick={handleReleaseFlexDesk}
-                                    disabled={releasingFlexDesk}
-                                    className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-rose-50 text-rose-700 shadow-sm hover:bg-rose-100 transition-all cursor-pointer disabled:opacity-50"
-                                >
-                                    <IoLogOutOutline size={15} />
-                                    <span>{releasingFlexDesk ? 'Releasing...' : 'Release Desk'}</span>
-                                </button>
-                                <Link to="/student/find-seat" className="flex-1 sm:flex-none">
-                                    <button className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs bg-white text-emerald-900 shadow-sm hover:bg-emerald-50 transition-all cursor-pointer">
-                                        <IoDesktopOutline size={15} />
-                                        <span>Find a Seat</span>
-                                    </button>
-                                </Link>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* ── FLEXIBLE SEATING: NO DESK OCCUPIED TODAY BANNER ── */}
-                {isWalkin && !isWaiting && !hasOccupiedFlexToday && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 p-4 sm:p-5 rounded-2xl relative overflow-hidden"
-                        style={{
-                            background: 'linear-gradient(135deg, #c2410c 0%, #ea580c 50%, #f97316 100%)',
-                            boxShadow: '0 8px 30px rgba(234, 88, 12, 0.25)',
-                            border: '1.5px solid rgba(251, 146, 60, 0.4)'
-                        }}
-                    >
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"
-                                    style={{ background: 'rgba(255, 255, 255, 0.16)', border: '1px solid rgba(255, 255, 255, 0.25)' }}>
-                                    <IoGridOutline size={24} className="text-white" />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
-                                            Flexible Seating — Open Desk Available
-                                        </h3>
-                                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
-                                            Flex Scholar
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-orange-100 font-medium mt-0.5">
-                                        {flexShift?.label || (flexShift?.startTime ? `Allowed Shift: ${fmt12h(flexShift.startTime)}–${fmt12h(flexShift.endTime)}` : 'Open Shift')}
-                                        {' · '}
-                                        No desk occupied yet for today. Pick any free desk or vacant student's desk with 1 click.
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2 self-stretch sm:self-auto shrink-0">
-                                <Link to="/student/find-seat" className="flex-1 sm:flex-none">
-                                    <button className="w-full flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs bg-white text-orange-900 shadow-sm hover:bg-orange-50 transition-all cursor-pointer">
-                                        <IoDesktopOutline size={15} />
-                                        <span>Find a Seat</span>
-                                    </button>
-                                </Link>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* -- STATS ROW (Seat, Attendance, Fee, Alerts) ─────────────── */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.12, duration: 0.5 }}
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
-                >
-                    {/* MY SEAT */}
-                    <Link to="/student/seat">
-                        <div className="group relative overflow-hidden rounded-2xl p-4 cursor-pointer h-full transition-all duration-300 hover:-translate-y-1"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 2px 12px rgba(180,120,60,0.06)' }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = isWaiting ? '#DDD6FE' : '#FDDCAE'; e.currentTarget.style.boxShadow = isWaiting ? '0 8px 28px rgba(124,58,237,0.12)' : '0 8px 28px rgba(249,115,22,0.11)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.borderColor = '#EDE8E0'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(180,120,60,0.06)'; }}>
-                            {/* Top accent bar */}
-                            <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
-                                style={{ background: isWaiting ? 'linear-gradient(90deg,#7C3AED,#A78BFA,transparent)' : (isWalkin && hasOccupiedFlexToday) ? 'linear-gradient(90deg,#10B981,#34D399,transparent)' : 'linear-gradient(90deg,#F97316,#FB923C,transparent)' }} />
-                            <div className="flex items-center gap-2 mb-3 mt-1">
-                                <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
-                                    style={{ background: isWaiting ? 'linear-gradient(135deg,#7C3AED,#5B21B6)' : (isWalkin && hasOccupiedFlexToday) ? 'linear-gradient(135deg,#059669,#10b981)' : 'linear-gradient(135deg,#F97316,#EA580C)' }}>
-                                    {isWaiting ? <IoTimeOutline size={15} className="text-white" /> : <IoDesktopOutline size={15} className="text-white" />}
-                                </div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: isWaiting ? '#5B21B6' : (isWalkin && hasOccupiedFlexToday) ? '#047857' : '#92400E' }}>
-                                    {isWaiting ? 'Desk Status' : (isWalkin && hasOccupiedFlexToday) ? 'Occupied Desk' : isWalkin ? 'Flexible Seating' : 'My Seat'}
-                                </span>
-                            </div>
-                            <div>
-                            {(() => {
-                                const displaySeats = [];
-                                if (dashboardData?.seat) {
-                                    const allShifts = dashboardData.seat.shifts || (dashboardData.seat.shift ? [{ name: dashboardData.seat.shift }] : []);
-                                    const seatNums = dashboardData.seat.seatNumbers || [dashboardData.seat.number];
-                                    if (seatNums.length > 1) {
-                                        // Split assignment: group shifts by seatNumber, one card per desk
-                                        seatNums.forEach((sn, i) => {
-                                            const deskShifts = allShifts.filter(m => m.seatNumber === sn || (!m.seatNumber && i === 0));
-                                            const label = dashboardData.seat.roomId ? `${dashboardData.seat.roomId} - ${sn}` : sn;
-                                            displaySeats.push({ isTemp: false, isWalkinClaim: Boolean(dashboardData.seat.isWalkinClaim || dashboardData?.todayWalkin), number: label, shifts: deskShifts.length > 0 ? deskShifts : allShifts });
-                                        });
-                                    } else {
-                                        displaySeats.push({
-                                            isTemp: Boolean(dashboardData.seat.isTemporary),
-                                            isWalkinClaim: Boolean(dashboardData.seat.isWalkinClaim || dashboardData?.todayWalkin),
-                                            number: dashboardData.seat.roomId ? `${dashboardData.seat.roomId} - ${dashboardData.seat.number}` : dashboardData.seat.number,
-                                            shifts: allShifts,
-                                        });
-                                    }
-                                }
-                                if (dashboardData?.tempAssignments?.length > 0) {
-                                    dashboardData.tempAssignments.forEach(s => {
-                                        const numStr = s.room ? `${s.room} - ${s.seatNumber}` : s.seatNumber || '?';
-                                        if (!displaySeats.some(d => d.number === numStr)) {
-                                            displaySeats.push({ isTemp: true, number: numStr, shifts: [{ name: s.shiftName, startTime: s.startTime, endTime: s.endTime }] });
-                                        }
-                                    });
-                                }
-                                if (displaySeats.length === 0) {
-                                    if (isWaiting) {
-                                        const flexShift = user?.flexShift || dashboardData?.flexShift || dashboardData?.user?.flexShift;
-                                        const shiftTimeStr = flexShift?.startTime && flexShift?.endTime
-                                            ? `${fmt12h(flexShift.startTime)} – ${fmt12h(flexShift.endTime)}`
-                                            : '';
-                                        return (
-                                            <div className="mt-1">
-                                                <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <p className="text-xl sm:text-2xl font-black leading-none" style={{ color: '#6D28D9' }}>
-                                                        Waiting List
-                                                    </p>
-                                                    <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 border border-purple-300">
-                                                        In Queue
-                                                    </span>
-                                                </div>
-                                                <p className="text-[11px] font-semibold" style={{ color: '#7C3AED' }}>
-                                                    {shiftTimeStr ? `${flexShift?.label ? `${flexShift.label} ` : ''}${shiftTimeStr} · Awaiting Vacancy` : 'Awaiting Desk Allotment'}
-                                                </p>
-                                            </div>
-                                        );
-                                    }
-                                    if (isWalkin) {
-                                        const flexShift = user?.flexShift || dashboardData?.flexShift || dashboardData?.user?.flexShift;
-                                        const shiftTimeStr = flexShift?.startTime && flexShift?.endTime
-                                            ? `${fmt12h(flexShift.startTime)} – ${fmt12h(flexShift.endTime)}`
-                                            : '';
-                                        return (
-                                            <div className="mt-1">
-                                                <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <p className="text-xl sm:text-2xl font-black leading-none" style={{ color: '#EA580C' }}>
-                                                        Flexible Desk
-                                                    </p>
-                                                    <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 border border-orange-300">
-                                                        Occupy Desk
-                                                    </span>
-                                                </div>
-                                                <p className="text-[11px] font-semibold" style={{ color: '#9B7B5A' }}>
-                                                    {shiftTimeStr ? `${shiftTimeStr} · Any Free Desk` : 'Open Seating · Any free desk'}
-                                                </p>
-                                            </div>
-                                        );
-                                    }
-                                    return (
-                                        <div className="mt-1">
-                                            <p className="text-2xl sm:text-3xl font-black mb-0.5 leading-none" style={{ color: '#C2410C' }}>--</p>
-                                            <p className="text-[11px] font-semibold" style={{ color: '#F97316' }}>Not Assigned</p>
-                                        </div>
-                                    );
-                                }
-                                return (
-                                    <div className="flex flex-col gap-2.5 mt-1">
-                                        {[...displaySeats].sort((a, b) => {
-                                            const aT = a.shifts?.[0]?.startTime || '99:99';
-                                            const bT = b.shifts?.[0]?.startTime || '99:99';
-                                            return aT.localeCompare(bT);
-                                        }).map((s, r) => (
-                                            <div key={r}>
-                                                <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                    <p className="text-2xl sm:text-3xl font-black truncate leading-none" style={{ color: s.isTemp ? '#dc2626' : s.isWalkinClaim ? '#059669' : '#1A1A1A' }} title={s.number}>
-                                                        {s.number}
-                                                    </p>
-                                                    {s.isTemp ? (
-                                                        <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-300 shadow-2xs">
-                                                            Temporary Desk
-                                                        </span>
-                                                    ) : s.isWalkinClaim ? (
-                                                        <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 border border-emerald-300 shadow-2xs">
-                                                            Occupied Today
-                                                        </span>
-                                                    ) : null}
-                                                </div>
-                                                <div className="flex flex-wrap gap-1 mt-1">
-                                                    {[...s.shifts].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || '')).map((m, g) => (
-                                                        <span key={g} className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full truncate max-w-full"
-                                                            style={{ background: s.isTemp ? 'rgba(239,68,68,0.08)' : s.isWalkinClaim ? 'rgba(16,185,129,0.08)' : 'rgba(249,115,22,0.08)', border: `1px solid ${s.isTemp ? 'rgba(239,68,68,0.2)' : s.isWalkinClaim ? 'rgba(16,185,129,0.25)' : 'rgba(249,115,22,0.2)'}`, color: s.isTemp ? '#dc2626' : s.isWalkinClaim ? '#059669' : '#EA580C' }}>
-                                                            {m.name}{m.startTime ? ` ${m.startTime}-${m.endTime}` : ''}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                );
-                            })()}
-                            </div>
-                        </div>
-                    </Link>
-
-
-                    {/* ATTENDANCE */}
-                    <Link to="/student/attendance">
-                        <div className="group relative rounded-2xl p-4 cursor-pointer h-full transition-all duration-300 hover:-translate-y-1"
-                            style={{ background: '#FFFFFF', border: `1.5px solid ${attPct >= 75 ? '#BBF7D0' : attPct >= 50 ? '#FDE68A' : '#FECACA'}`, boxShadow: '0 2px 12px rgba(180,120,60,0.06)' }}
-                            onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 8px 28px ${attPct >= 75 ? 'rgba(34,197,94,0.1)' : attPct >= 50 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)'}`; }}
-                            onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 2px 12px rgba(180,120,60,0.06)'; }}>
-                            <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl" style={{ background: attPct >= 75 ? 'linear-gradient(90deg,#10B981,#34D399,transparent)' : attPct >= 50 ? 'linear-gradient(90deg,#F59E0B,#FBB024,transparent)' : 'linear-gradient(90deg,#EF4444,#F87171,transparent)' }} />
-                            <div className="flex items-center justify-between gap-1.5 mb-3 mt-1">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
-                                        style={{ background: attPct >= 75 ? 'linear-gradient(135deg,#10b981,#34d399)' : attPct >= 50 ? 'linear-gradient(135deg,#f59e0b,#fbbf24)' : 'linear-gradient(135deg,#ef4444,#f87171)' }}>
-                                        <IoCalendarOutline size={15} className="text-white" />
-                                    </div>
-                                    <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: attPct >= 75 ? '#065F46' : attPct >= 50 ? '#92400E' : '#7F1D1D' }}>Attendance</span>
-                                </div>
-                                {isHolidayListVisibleOnDashboard && (
-                                    <button
-                                        type="button"
-                                        title="View Library Holiday List"
-                                        aria-label="View Library Holiday List"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            setShowUpcomingHolidayListModal(true);
-                                        }}
-                                        className="relative w-6 h-6 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 shrink-0"
-                                        style={{
-                                            background: '#FFFBEB',
-                                            border: '1.5px solid #F59E0B',
-                                            color: '#D97706',
-                                            boxShadow: '0 2px 6px rgba(245, 158, 11, 0.25)'
-                                        }}
-                                    >
-                                        <span className="absolute inset-0 rounded-full bg-amber-400/50 animate-ping pointer-events-none" />
-                                        <span className="relative text-[12px] font-black leading-none animate-pulse" style={{ fontFamily: 'Georgia, serif' }}>i</span>
-                                    </button>
-                                )}
-                            </div>
-                            <p className="text-2xl sm:text-3xl font-black mb-0.5 leading-none" style={{ color: '#1A1A1A' }}>{attPct}%</p>
-                            <p className="text-[11px] font-semibold mb-2" style={{ color: attPct >= 75 ? '#059669' : attPct >= 50 ? '#D97706' : '#DC2626' }}>
-                                {dashboardData?.attendance?.present || 0} / {dashboardData?.attendance?.total || 0} days
-                            </p>
-                            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: '#F0EDE8' }}>
-                                <div className="h-full rounded-full transition-all duration-700"
-                                    style={{ width: `${Math.min(attPct, 100)}%`, background: attPct >= 75 ? 'linear-gradient(90deg,#10b981,#34d399)' : attPct >= 50 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#ef4444,#f87171)' }} />
-                            </div>
-                        </div>
-                    </Link>
-
-                    {/* FEE STATUS */}
-                    <div onClick={() => navigate('/student/fees')}
-                        className="group rounded-2xl p-4 cursor-pointer h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-1"
-                        style={{ background: '#FFFFFF', border: `1.5px solid ${dashboardData?.fee?.status === 'paid' ? '#BBF7D0' : dashboardData?.fee?.status === 'overdue' ? '#FECACA' : '#FDE68A'}`, boxShadow: '0 2px 12px rgba(180,120,60,0.06)' }}
-                        onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 8px 28px rgba(180,120,60,0.1)'; }}
-                        onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 2px 12px rgba(180,120,60,0.06)'; }}>
-                        <div>
-                            <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl" style={{ background: dashboardData?.fee?.status === 'paid' ? 'linear-gradient(90deg,#10B981,#34D399,transparent)' : dashboardData?.fee?.status === 'overdue' ? 'linear-gradient(90deg,#EF4444,#F87171,transparent)' : 'linear-gradient(90deg,#F59E0B,#FBB024,transparent)' }} />
-                            <div className="flex items-center gap-2 mb-3 mt-1 relative">
-                                <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
-                                    style={{ background: dashboardData?.fee?.status === 'paid' ? 'linear-gradient(135deg,#10b981,#34d399)' : dashboardData?.fee?.status === 'overdue' ? 'linear-gradient(135deg,#ef4444,#f87171)' : 'linear-gradient(135deg,#f59e0b,#fbbf24)' }}>
-                                    <IoCashOutline size={15} className="text-white" />
-                                </div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: dashboardData?.fee?.status === 'paid' ? '#065F46' : dashboardData?.fee?.status === 'overdue' ? '#7F1D1D' : '#92400E' }}>Fee</span>
-                            </div>
-                            <p className="text-2xl sm:text-3xl font-black mb-1 leading-none" style={{ color: '#1A1A1A' }}>
-                                {dashboardData?.fee ? `₹${dashboardData.fee.status === 'partial' ? dashboardData.fee.outstanding ?? dashboardData.fee.amount : dashboardData.fee.amount}` : '--'}
-                            </p>
-                        </div>
-                        <div className="flex items-center justify-between mt-auto">
-                            {dashboardData?.fee?.status ? (
-                                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border w-fit ${dashboardData.fee.status === 'paid' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : dashboardData.fee.status === 'overdue' ? 'bg-red-50 border-red-200 text-red-600' : dashboardData.fee.status === 'partial' ? 'bg-orange-50 border-orange-200 text-orange-600' : 'bg-amber-50 border-amber-200 text-amber-600'}`}>
-                                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: dashboardData.fee.status === 'paid' ? '#34d399' : dashboardData.fee.status === 'overdue' ? '#f87171' : dashboardData.fee.status === 'partial' ? '#fb923c' : '#fbbf24' }}></span>
-                                    {dashboardData.fee.status.charAt(0).toUpperCase() + dashboardData.fee.status.slice(1)}
-                                </span>
-                            ) : (
-                                <p className="text-[11px] font-semibold text-amber-600">No record</p>
-                            )}
-                            {dashboardData?.fee?.status && dashboardData.fee.status !== 'paid' && dashboardData.onlinePaymentEnabled && (
-                                <button onClick={e => { e.stopPropagation(); navigate('/student/fees?pay=now'); }}
-                                    className="px-3 py-1 text-white text-[10px] font-bold rounded-lg hover:opacity-90 transition-opacity shadow-sm"
-                                    style={{ background: '#F97316' }}>Pay</button>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* ALERTS */}
-                    <Link to="/student/notifications">
-                        <div className="group relative overflow-hidden rounded-2xl p-4 cursor-pointer h-full transition-all duration-300 hover:-translate-y-1"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 2px 12px rgba(180,120,60,0.06)' }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#D8B4FE'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(139,92,246,0.1)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.borderColor = '#EDE8E0'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(180,120,60,0.06)'; }}>
-                            <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl" style={{ background: 'linear-gradient(90deg,#8B5CF6,#A78BFA,transparent)' }} />
-                            <div className="flex items-center gap-2 mb-3 mt-1 relative z-10">
-                                <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm" style={{ background: 'linear-gradient(135deg,#8b5cf6,#7c3aed)' }}>
-                                    <IoNotificationsOutline size={16} className="text-white" />
-                                </div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#5B21B6' }}>Alerts</span>
-                            </div>
-                            <div className="relative z-10">
-                                <p className="text-2xl sm:text-3xl font-black mb-0.5 leading-none" style={{ color: '#1A1A1A' }}>{dashboardData?.unreadNotifications || 0}</p>
-                                <p className="text-[11px] font-semibold" style={{ color: '#7C3AED' }}>{dashboardData?.unreadNotifications > 0 ? 'Unread' : 'All clear!'}</p>
-                            </div>
-                            {dashboardData?.unreadNotifications > 1 && (
-                                <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full"
-                                    style={{ background: '#22c55e', boxShadow: '0 0 6px rgba(34,197,94,0.6)' }} />
-                            )}
-                        </div>
-                    </Link>
-                </motion.div>
-
-
-
-                {/* -- AI INSIGHT OF THE DAY ── */}
-
-                {showAITools && visibleAiCards.length > 0 && aiInsight && (() => {
-                    const scoreColors = getScoreColor(aiInsight.score);
-                    return (
-                        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14, duration: 0.4 }} className="mb-4">
-                            <Link to="/student/ai/readiness-score">
-                                <div
-                                    className="rounded-2xl px-5 py-4 flex items-center justify-between gap-4 cursor-pointer group transition-all duration-200 relative overflow-hidden"
-                                    style={{
-                                        background: '#FFFFFF',
-                                        border: '1.5px solid #EDE8E0',
-                                        boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
-                                    }}
-                                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#F97316'; e.currentTarget.style.boxShadow = '0 8px 30px rgba(249,115,22,0.12)'; }}
-                                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#EDE8E0'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(180,120,60,0.07)'; }}
-                                >
-                                    {/* Left orange accent */}
-                                    <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl" style={{ background: 'linear-gradient(180deg,#6366F1,#818CF8,transparent)' }} />
-                                    <div className="flex items-center gap-3.5 pl-2">
-                                        <div className={`w-12 h-12 rounded-2xl ${scoreColors.bg} flex flex-col items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform border ${scoreColors.border}`}>
-                                            <span className={`text-lg font-black ${scoreColors.text} leading-none`}>{aiInsight.score}</span>
-                                            <span className="text-[8px] font-bold opacity-60 uppercase tracking-wide" style={{ color: '#6B7280' }}>/ 100</span>
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2 mb-0.5">
-                                                <span className="font-bold text-sm" style={{ color: '#1A1A1A' }}>AI Insight of the Day</span>
-                                                <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${scoreColors.badgeBg} ${scoreColors.badgeText} border ${scoreColors.badgeBorder}`}>{aiInsight.level}</span>
-                                            </div>
-                                            <p className="text-xs font-medium leading-snug line-clamp-1" style={{ color: '#6B6560' }}>{aiInsight.insight}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex-shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs border whitespace-nowrap transition-colors"
-                                        style={{ background: '#FFF5EE', border: '1.5px solid #EDE8E0', color: '#EA580C' }}
-                                        onMouseEnter={e => { e.currentTarget.style.background='#FEEBD8'; }}
-                                        onMouseLeave={e => { e.currentTarget.style.background='#FFF5EE'; }}>
-                                        Full Score →
-                                    </div>
-                                </div>
-                            </Link>
-                        </motion.div>
-                    );
-                })()}
-
-
-                {/* -- AI STUDY SUITE ─────────────────────────────────────── */}
-                {showAITools && visibleAiCards.length > 0 && (
-                    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.45 }} className="mb-5">
-                        <div className="rounded-2xl overflow-hidden" style={{ border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.06)' }}>
-                            {/* Header */}
-                            <div className="px-5 py-3.5 flex items-center justify-between" style={{ background: '#FFFFFF', borderBottom: '1.5px solid #EDE8E0' }}>
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-7 h-7 rounded-xl flex items-center justify-center shadow-sm" style={{ background: 'linear-gradient(135deg,#F97316,#EA580C)' }}>
-                                        <IoSparklesOutline size={14} className="text-white" />
-                                    </div>
-                                    <span className="text-sm font-bold tracking-wide" style={{ color: '#1A1A1A' }}>AI Study Suite</span>
-                                </div>
-                                <span className="text-[9px] font-bold px-2.5 py-1 rounded-full tracking-widest uppercase flex items-center gap-1" style={{ background: '#FFF5EE', border: '1.5px solid #FDDCAE', color: '#EA580C' }}>
-                                    <IoSparklesOutline size={10} /> AI POWERED
-                                </span>
-                            </div>
-
-                            {/* Cards grid */}
-                            <div className="p-4 grid grid-cols-3 gap-3" style={{ background: '#FFFAF5' }}>
-                                {visibleAiCards.map((item, i) => (
-                                    <Link key={item.id} to={item.link} className="block">
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: 0.18 + i * 0.06, type: 'spring', stiffness: 120 }}
-                                            whileHover={{ y: -3, transition: { duration: 0.15 } }}
-                                            className="relative flex flex-col justify-between overflow-hidden rounded-2xl cursor-pointer group bg-white"
-                                            style={{
-                                                border: `1.5px solid ${item.accentColor}25`,
-                                                padding: '14px 12px 14px',
-                                                minHeight: '108px',
-                                                boxShadow: `0 2px 8px ${item.accentColor}10`,
-                                                transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.15s',
-                                            }}
-                                            onMouseEnter={e => { e.currentTarget.style.borderColor = `${item.accentColor}55`; e.currentTarget.style.boxShadow = `0 8px 28px -4px ${item.accentColor}30`; }}
-                                            onMouseLeave={e => { e.currentTarget.style.borderColor = `${item.accentColor}25`; e.currentTarget.style.boxShadow = `0 2px 8px ${item.accentColor}10`; }}
-                                        >
-                                            {/* Top accent bar */}
-                                            <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
-                                                style={{ background: `linear-gradient(90deg, ${item.accentColor}, ${item.accentColor}60, transparent)` }} />
-                                            {/* Ghost watermark */}
-                                            <item.icon size={52} className="absolute -bottom-1 -right-1 opacity-[0.05] transition-opacity group-hover:opacity-[0.09] pointer-events-none" style={{ color: item.accentColor }} />
-                                            {/* NEW badge */}
-                                            {item._isNew && (
-                                                <span className="absolute top-2.5 right-2.5 text-[7px] font-black px-1.5 py-0.5 rounded-full tracking-wider"
-                                                    style={{ background: `${item.accentColor}20`, border: `1px solid ${item.accentColor}40`, color: item.accentColor }}>NEW</span>
-                                            )}
-                                            {/* Icon pill */}
-                                            <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2.5 shadow-md transition-transform duration-200 group-hover:scale-110"
-                                                style={{ background: `linear-gradient(135deg, ${item.accentColor}, ${item.accentColor}bb)` }}>
-                                                <item.icon size={17} className="text-white" />
-                                            </div>
-                                            {/* Text */}
-                                            <div className="mt-auto">
-                                                <p className="text-[12.5px] font-bold leading-snug text-gray-900">{item.label}</p>
-                                                <p className="text-[10px] mt-0.5 font-medium" style={{ color: `${item.accentColor}bb` }}>{item.desc}</p>
-                                            </div>
-                                        </motion.div>
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* -- TWO-COLUMN LAYOUT (actions + learning) ----------------------- */}
-                <div className={`grid grid-cols-1 ${visibleLearningCards.length > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-1'} gap-5`}>
-
-                    {/* LEFT: Quick Actions + Leaderboard panel */}
-                    <div className={`${visibleLearningCards.length > 0 ? 'lg:col-span-3' : 'lg:col-span-1'} flex flex-col gap-4`}>
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.18, duration: 0.45 }}
-                            className="w-full rounded-2xl overflow-hidden"
-                            style={{ border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.06)' }}
-                        >
-                            {/* Panel Header with tab switcher — warm white */}
-                            <div className="px-4 py-3 flex items-center justify-between relative" style={{ background: '#FFFFFF', borderBottom: '1.5px solid #EDE8E0' }}>
-                                <div className="flex gap-1 p-1 rounded-xl relative" style={{ background: '#F5F0EA' }}>
-                                    {visibleQaCards.length > 0 && (
-                                        <button
-                                            onClick={() => setActiveLeftTab('actions')}
-                                            className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-200"
-                                            style={activeLeftTab === 'actions'
-                                                ? { background: '#FFFFFF', color: '#EA580C', boxShadow: '0 2px 8px rgba(180,120,60,0.12)', border: '1px solid #FDDCAE' }
-                                                : { color: '#9B7B5A' }}
-                                        >Quick Actions</button>
-                                    )}
-                                    <button
-                                        onClick={() => { setActiveLeftTab('leaderboard'); fetchLeaderboard(leaderboardSortBy); }}
-                                        className="px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-200 flex items-center gap-1.5"
-                                        style={activeLeftTab === 'leaderboard'
-                                            ? { background: '#FFFFFF', color: '#EA580C', boxShadow: '0 2px 8px rgba(180,120,60,0.12)', border: '1px solid #FDDCAE' }
-                                            : { color: '#9B7B5A' }}
-                                    >
-                                        <IoTrophyOutline size={11} />
-                                        Leaderboard
-                                    </button>
-                                </div>
-                                {activeLeftTab === 'leaderboard' && (
-                                    <select
-                                        value={leaderboardSortBy}
-                                        onChange={(e) => { const val = e.target.value; setLeaderboardSortBy(val); fetchLeaderboard(val); }}
-                                        className="text-[11px] font-bold rounded-xl px-2.5 py-1 focus:outline-none"
-                                        style={{ background: '#FFF5EE', border: '1.5px solid #EDE8E0', color: '#EA580C' }}
-                                    >
-                                        <option value="xp">By XP</option>
-                                        <option value="streak">By Streak</option>
-                                        <option value="focus">By Focus</option>
-                                    </select>
-                                )}
-                            </div>
-
-
-                            {/* Panel body */}
-                            {activeLeftTab === 'actions' ? (
-                                <div className="p-4 grid grid-cols-3 gap-3" style={{ background: '#FFFAF5' }}>
-                                    {visibleQaCards.map((item, i) => {
-                                        const Card = (
-                                            <motion.div
-                                                key={i}
-                                                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: 0.18 + i * 0.05, type: 'spring', stiffness: 130 }}
-                                                whileHover={{ y: -3, transition: { duration: 0.15 } }}
-                                                onClick={item.action}
-                                                className="relative flex flex-col justify-between overflow-hidden rounded-2xl cursor-pointer group bg-white"
-                                                style={{
-                                                    border: `1.5px solid ${item.accentColor}22`,
-                                                    padding: '13px 12px 14px',
-                                                    minHeight: '106px',
-                                                    boxShadow: `0 2px 8px ${item.accentColor}08`,
-                                                    transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.15s',
-                                                }}
-                                                onMouseEnter={e => { e.currentTarget.style.borderColor = `${item.accentColor}55`; e.currentTarget.style.boxShadow = `0 8px 28px -4px ${item.accentColor}28`; }}
-                                                onMouseLeave={e => { e.currentTarget.style.borderColor = `${item.accentColor}22`; e.currentTarget.style.boxShadow = `0 2px 8px ${item.accentColor}08`; }}
-                                            >
-                                                {/* Top accent bar */}
-                                                <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
-                                                    style={{ background: `linear-gradient(90deg, ${item.accentColor}, ${item.accentColor}50, transparent)` }} />
-                                                {/* Ghost icon watermark */}
-                                                <item.icon size={50} className="absolute -bottom-1 -right-1 opacity-[0.05] group-hover:opacity-[0.09] transition-opacity pointer-events-none" style={{ color: item.accentColor }} />
-                                                {/* LIVE badge */}
-                                                {item.live && !item._isNew && (
-                                                    <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full"
-                                                        style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', color: '#ef4444' }}>
-                                                        <span className="w-1 h-1 rounded-full animate-pulse bg-red-500" />LIVE
-                                                    </span>
-                                                )}
-                                                {/* NEW badge */}
-                                                {item._isNew && (
-                                                    <span className="absolute top-2.5 right-2.5 text-[7px] font-black px-1.5 py-0.5 rounded-full"
-                                                        style={{ background: `${item.accentColor}20`, border: `1px solid ${item.accentColor}40`, color: item.accentColor }}>NEW</span>
-                                                )}
-                                                {/* Notification dot badge */}
-                                                {item.badge > 1 && (
-                                                    <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full animate-pulse"
-                                                        style={{ background: '#22c55e', boxShadow: '0 0 6px rgba(34,197,94,0.8)' }} />
-                                                )}
-                                                {/* Icon pill */}
-                                                <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 shadow-md transition-transform duration-200 group-hover:scale-110"
-                                                    style={{ background: `linear-gradient(135deg, ${item.accentColor}, ${item.accentColor}bb)` }}>
-                                                    <item.icon size={17} className="text-white" />
-                                                </div>
-                                                {/* Label */}
-                                                <div className="mt-auto">
-                                                    <p className="text-[12.5px] font-bold leading-snug text-gray-900">{item.label}</p>
-                                                    {item.desc && (
-                                                        <p className="text-[10px] mt-0.5 font-medium" style={{ color: `${item.accentColor}bb` }}>{item.desc}</p>
-                                                    )}
-                                                    {item.id === 'support' && item.badge > 0 && (
-                                                        <button onClick={e => { e.stopPropagation(); setShowHistoryModal(true); }}
-                                                            className="text-[9px] font-bold mt-0.5 underline" style={{ color: item.accentColor }}>
-                                                            View Status →
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </motion.div>
-                                        );
-                                        return item.link
-                                            ? <Link key={i} to={item.link} className="block">{Card}</Link>
-                                            : <div key={i}>{Card}</div>;
-                                    })}
-                                </div>
-                            ) : (
-                                /* Leaderboard */
-                                <div className="p-4" style={{ background: '#FFFAF5' }}>
-                                    {leaderboardLoading ? (
-                                        <div className="flex flex-col items-center justify-center py-10 gap-3">
-                                            <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#FDDCAE', borderTopColor: '#F97316' }} />
-                                            <p className="text-xs font-semibold" style={{ color: '#9B7B5A' }}>Loading leaderboard...</p>
-                                        </div>
-                                    ) : leaderboard.length === 0 ? (
-                                        <div className="text-center py-10">
-                                            <IoTrophyOutline size={28} className="mx-auto mb-2" style={{ color: '#FDDCAE' }} />
-                                            <p className="text-sm font-bold" style={{ color: '#9B7B5A' }}>No students on the board yet.</p>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                                            {leaderboard.map((item) => {
-                                                const isCurrentUser = item.userId === user?.id;
-                                                const rankTheme = item.rank === 1
-                                                    ? { bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.25)', text: '#92400e', badge: '#1' }
-                                                    : item.rank === 2
-                                                    ? { bg: 'rgba(148,163,184,0.08)', border: 'rgba(148,163,184,0.25)', text: '#475569', badge: '#2' }
-                                                    : item.rank === 3
-                                                    ? { bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', text: '#9a3412', badge: '#3' }
-                                                    : { bg: 'transparent', border: '#EDE8E0', text: '#9B7B5A', badge: `#${item.rank}` };
-                                                return (
-                                                    <div key={item.userId}
-                                                        className="flex items-center justify-between p-3 rounded-xl transition-all duration-150"
-                                                        style={{ background: isCurrentUser ? 'rgba(249,115,22,0.06)' : rankTheme.bg, border: `1px solid ${isCurrentUser ? '#FDDCAE' : rankTheme.border}` }}>
-                                                        <div className="flex items-center gap-3 min-w-0">
-                                                            <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
-                                                                style={{ background: rankTheme.bg, border: `1px solid ${rankTheme.border}`, color: rankTheme.text }}>{rankTheme.badge}</div>
-                                                            <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 uppercase"
-                                                                style={{ background: 'linear-gradient(135deg,#FFF0E0,#FDDCAE)', border: '1px solid #FDDCAE', color: '#92400E' }}>
-                                                                {item.name ? item.name.split(' ').map(w => w[0]).join('').slice(0, 2) : '?'}
-                                                            </div>
-                                                            <div className="min-w-0">
-                                                                <div className="flex items-center gap-1.5">
-                                                                    <span className="text-xs font-bold truncate" style={{ color: isCurrentUser ? '#7C2D12' : '#1A1A1A' }}>{item.name}</span>
-                                                                    {isCurrentUser && <span className="text-[7px] font-black px-1 py-0.5 rounded" style={{ background: '#F97316', color: '#fff' }}>YOU</span>}
-                                                                </div>
-                                                                <p className="text-[10px] font-medium" style={{ color: '#9B7B5A' }}>{item.studentId || 'No ID'}</p>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="text-right shrink-0">
-                                                            <span className="text-xs font-black text-gray-800 block">
-                                                                {leaderboardSortBy === 'xp' ? `${item.value || 0} XP` : leaderboardSortBy === 'streak' ? `${item.value || 0}d` : `${((item.value || 0) / 60).toFixed(1)}h`}
-                                                            </span>
-                                                            <span className="text-[9px] text-gray-400 font-semibold uppercase tracking-wide">Lv {item.level || 1}</span>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </motion.div>
-
-
-                    </div>
-
-                    {/* RIGHT: Learning section */}
-                    {visibleLearningCards.length > 0 && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.24, duration: 0.45 }}
-                            className="lg:col-span-2 flex flex-col gap-3"
-                        >
-                            {/* Learning header — warm white */}
-                            <div className="rounded-2xl overflow-hidden" style={{ border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.06)' }}>
-                                <div className="px-5 py-3.5 flex items-center gap-2.5" style={{ background: '#FFFFFF', borderBottom: '1.5px solid #EDE8E0' }}>
-                                    <div className="w-7 h-7 rounded-xl flex items-center justify-center shadow-sm" style={{ background: 'linear-gradient(135deg,#10B981,#059669)' }}>
-                                        <IoLibraryOutline size={14} className="text-white" />
-                                    </div>
-                                    <h2 className="font-bold text-sm tracking-wide" style={{ color: '#1A1A1A' }}>{t('Learning')}</h2>
-                                </div>
-                                {/* Learning cards */}
-                                <div className="p-3 flex flex-col gap-2.5" style={{ background: '#FFFAF5' }}>
-                                    {visibleLearningCards.map((item, i) => {
-                                        const targetRoute = item.to;
-                                        const Card = (
-                                            <motion.div
-                                                key={i}
-                                                initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}
-                                                transition={{ delay: 0.28 + i * 0.08, type: 'spring', stiffness: 130 }}
-                                                whileHover={!item.locked ? { x: 3, transition: { duration: 0.15 } } : {}}
-                                                className={`relative flex items-center gap-3 overflow-hidden rounded-xl p-3.5 bg-white group ${item.locked ? 'opacity-55' : 'cursor-pointer'}`}
-                                                style={{
-                                                    border: `1.5px solid ${item.accentColor}22`,
-                                                    boxShadow: `0 2px 8px ${item.accentColor}08`,
-                                                    transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.15s',
-                                                }}
-                                                onMouseEnter={e => { if (!item.locked) { e.currentTarget.style.borderColor = `${item.accentColor}50`; e.currentTarget.style.boxShadow = `0 6px 20px -4px ${item.accentColor}25`; } }}
-                                                onMouseLeave={e => { e.currentTarget.style.borderColor = `${item.accentColor}22`; e.currentTarget.style.boxShadow = `0 2px 8px ${item.accentColor}08`; }}
-                                            >
-                                                {/* Left accent bar */}
-                                                <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl"
-                                                    style={{ background: `linear-gradient(180deg, ${item.accentColor}, ${item.accentColor}60)` }} />
-                                                {/* Icon */}
-                                                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md ml-1 transition-transform duration-200 group-hover:scale-110"
-                                                    style={{ background: `linear-gradient(135deg, ${item.accentColor}, ${item.accentColor}bb)` }}>
-                                                    <item.icon size={18} className="text-white" />
-                                                </div>
-                                                {/* Text */}
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-[13px] font-bold text-gray-900">{item.label}</p>
-                                                    <p className="text-[11px] font-medium mt-0.5" style={{ color: `${item.accentColor}aa` }}>{item.desc}</p>
-                                                </div>
-                                                {/* Arrow */}
-                                                {!item.locked && (
-                                                    <div className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 group-hover:scale-110"
-                                                        style={{ background: `${item.accentColor}12`, border: `1px solid ${item.accentColor}25` }}>
-                                                        <IoChevronForward size={13} style={{ color: item.accentColor }} />
-                                                    </div>
-                                                )}
-                                                {item.locked && <IoLockClosedOutline size={14} className="text-gray-400 shrink-0" />}
-                                                {/* Ghost watermark */}
-                                                <item.icon size={44} className="absolute -bottom-2 right-8 opacity-[0.04] pointer-events-none" style={{ color: item.accentColor }} />
-                                            </motion.div>
-                                        );
-                                        return <Link key={i} to={targetRoute}>{Card}</Link>;
-                                    })}
-                                </div>
-                            </div>
-                        </motion.div>
+                        </section>
                     )}
-                </div>
+                </>}
+                {view === 'learning' && (
+                    <LearningHub resources={visibleLearningCards} actions={actions} ai={visibleAiCards} insight={aiInsight} />
+                )}
+                {view === 'leaderboard' && (
+                    <section>
+                        <div className="al-row mb-4">
+                            <h1>Leaderboard</h1>
+                            <select value={leaderboardSortBy} aria-label="Sort leaderboard" className="al-card p-2"
+                                onChange={event => setLeaderboardSortBy(event.target.value)}>
+                                <option value="xp">By XP</option>
+                                <option value="streak">By Streak</option>
+                                <option value="focus">By Focus</option>
+                            </select>
+                        </div>
+                        <div className="al-card p-4">
+                            {leaderboardLoading ? (
+                                <div className="flex flex-col items-center justify-center py-10 gap-3">
+                                    <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#FDDCAE', borderTopColor: '#F97316' }} />
+                                    <p className="text-xs font-semibold" style={{ color: '#9B7B5A' }}>Loading leaderboard...</p>
+                                </div>
+                            ) : leaderboard.length === 0 ? (
+                                <div className="text-center py-10">
+                                    <IoTrophyOutline size={28} className="mx-auto mb-2" style={{ color: '#FDDCAE' }} />
+                                    <p className="text-sm font-bold" style={{ color: '#9B7B5A' }}>No students on the board yet.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                                    {leaderboard.map((item) => {
+                                        const isCurrentUser = item.userId === user?.id;
+                                        const rankTheme = item.rank === 1
+                                            ? { bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.25)', text: '#92400e', badge: '#1' }
+                                            : item.rank === 2
+                                            ? { bg: 'rgba(148,163,184,0.08)', border: 'rgba(148,163,184,0.25)', text: '#475569', badge: '#2' }
+                                            : item.rank === 3
+                                            ? { bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', text: '#9a3412', badge: '#3' }
+                                            : { bg: 'transparent', border: '#EDE8E0', text: '#9B7B5A', badge: `#${item.rank}` };
+                                        return (
+                                            <div key={item.userId}
+                                                className="flex items-center justify-between p-3 rounded-xl transition-all duration-150"
+                                                style={{ background: isCurrentUser ? 'rgba(249,115,22,0.06)' : rankTheme.bg, border: `1px solid ${isCurrentUser ? '#FDDCAE' : rankTheme.border}` }}>
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
+                                                        style={{ background: rankTheme.bg, border: `1px solid ${rankTheme.border}`, color: rankTheme.text }}>{rankTheme.badge}</div>
+                                                    <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 uppercase"
+                                                        style={{ background: 'linear-gradient(135deg,#FFF0E0,#FDDCAE)', border: '1px solid #FDDCAE', color: '#92400E' }}>
+                                                        {item.name ? item.name.split(' ').map(w => w[0]).join('').slice(0, 2) : '?'}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="text-xs font-bold truncate" style={{ color: isCurrentUser ? '#7C2D12' : '#1A1A1A' }}>{item.name}</span>
+                                                            {isCurrentUser && <span className="text-[7px] font-black px-1 py-0.5 rounded" style={{ background: '#F97316', color: '#fff' }}>YOU</span>}
+                                                        </div>
+                                                        <p className="text-[10px] font-medium" style={{ color: '#9B7B5A' }}>{item.studentId || 'No ID'}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right shrink-0">
+                                                    <span className="text-xs font-black text-gray-800 block">
+                                                        {leaderboardSortBy === 'xp' ? `${item.value || 0} XP` : leaderboardSortBy === 'streak' ? `${item.value || 0}d` : `${((item.value || 0) / 60).toFixed(1)}h`}
+                                                    </span>
+                                                    <span className="text-[9px] text-gray-400 font-semibold uppercase tracking-wide">Lv {item.level || 1}</span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
 
-                {/* â”€â”€ LMS GUIDE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-                <div className="mt-5">
+                    </section>
+                )}
+                {view === 'support' && <>
+                    <h1>Help &amp; support</h1>
+                    <div className="al-card al-tools">
+                        {actions.support && <>
+                            <button onClick={actions.support.action}><IoHelpCircleOutline />Contact support</button>
+                            <button onClick={() => setShowHistoryModal(true)}><IoTimeOutline />Request history</button>
+                        </>}
+                        {showWhatsAppGroup && import.meta.env.VITE_WHATSAPP_GROUP_URL && (
+                            <a href={import.meta.env.VITE_WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">
+                                <IoChatbubblesOutline />Join the library WhatsApp group
+                            </a>
+                        )}
+                        {referralEnabled && (
+                            <button onClick={() => { setModalLang(language); setShowReferralModal(true); }}>
+                                <IoGiftOutline />Referral rewards
+                            </button>
+                        )}
+                        <Link to="/contact"><IoPersonOutline />Contact admin</Link>
+                    </div>
                     <LmsGuideSection />
-                </div>
-
-                <div className="mt-5">
                     <Footer />
-                </div>
-            </main>
-
+                </>}
+            </PortalShell>
             {/* Language Selector Modal */}
             <AnimatePresence>
                 {showQuizLangModal && (
@@ -4140,22 +2721,23 @@ const StudentDashboard = () => {
                                                         bustCache('engagement');
                                                         setDailyQuizAttempted(true);
                                                         const attemptData = res.data.attempt;
+                                                        const newStats = res.data.stats || streakStats;
+                                                        setStreakStats(newStats);
                                                         setDailyQuizAttempt(attemptData);
                                                         setQuizAnswers(attemptData?.answers || quizAnswers);
                                                         setCurrentQuizQuestionIndex(0);
                                                         
                                                         // Update cache explicitly so no race condition reverts to false
                                                         setCache('engagement', {
-                                                            ...(_cache.engagement?.data || {}),
+                                                            dailyQuiz, streakStats: newStats, aiInsight,
                                                             dailyQuizAttempted: true,
                                                             dailyQuizAttempt: attemptData
                                                         });
 
-                                                        // Close modal & directly move to solutions view at the top of dashboard
+                                                        // The solutions section scrolls into view once mounted.
                                                         setShowQuizModal(false);
                                                         setShowQuizResultModal(false);
                                                         setShowSolutionsBelow(true);
-                                                        window.scrollTo({ top: 0, behavior: 'smooth' });
 
                                                         // Refresh background stats
                                                         fetchDashboardData();
@@ -4172,7 +2754,7 @@ const StudentDashboard = () => {
                                                                 setDailyQuizAttempt(freshRes.data.attempt);
                                                                 setQuizAnswers(freshRes.data.attempt?.answers || quizAnswers);
                                                                 setCache('engagement', {
-                                                                    ...(_cache.engagement?.data || {}),
+                                                                    streakStats, aiInsight,
                                                                     dailyQuiz: freshRes.data.quiz,
                                                                     dailyQuizAttempted: true,
                                                                     dailyQuizAttempt: freshRes.data.attempt
@@ -4180,7 +2762,6 @@ const StudentDashboard = () => {
                                                                 setShowQuizModal(false);
                                                                 setShowQuizResultModal(false);
                                                                 setShowSolutionsBelow(true);
-                                                                window.scrollTo({ top: 0, behavior: 'smooth' });
                                                                 return;
                                                             }
                                                         } catch (_) {}
@@ -4587,18 +3168,6 @@ const StudentDashboard = () => {
                     </div>
                 )}
             </AnimatePresence>
-
-            {/* ── Speed Dial FAB: Mark Attendance (camera + no-camera) — Always visible on /student ── */}
-            {!showScanner && (
-                <SpeedDialFAB
-                    loading={loadingScanner}
-                    onCamera={handleOpenScanner}
-                    onManual={handleWithoutCamera}
-                    manualEnabled={manualMarkEnabled}
-                    qrLocked={attendanceTimeCheck.locked}
-                    qrWindowText={attendanceTimeCheck.windowText}
-                />
-            )}
         </div>
     );
 };

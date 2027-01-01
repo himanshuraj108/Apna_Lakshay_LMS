@@ -4,11 +4,10 @@ import { Html5Qrcode } from 'html5-qrcode';
 import axios from 'axios';
 import {
     IoClose, IoPhonePortrait, IoQrCode, IoCheckmarkCircle,
-    IoWarning, IoKeypad, IoLogIn, IoTime, IoMail, IoLocationOutline, IoWarningOutline,
+    IoWarning, IoKeypad, IoLogIn, IoTime, IoMail, IoLocationOutline,
     IoGridOutline
 } from 'react-icons/io5';
 import CredentialPopup from './CredentialPopup';
-import { useNavigate } from 'react-router-dom';
 import { BASE_URL } from '../../utils/api';
 
 const API = BASE_URL; // e.g. http://localhost:5000
@@ -25,13 +24,11 @@ export default function AttendanceFloatingBtn() {
     const [scanResult, setScanResult] = useState(null);   // { name, type, time, message }
     const [coords, setCoords] = useState(null); // Optional cached location
     const [maskedEmail, setMaskedEmail] = useState('');
-    const [debugOtp, setDebugOtp] = useState('');       // shown in dev if email fails
     const [credentials, setCredentials] = useState(null); // { user, password }
     const [seatNumber, setSeatNumber] = useState('');
     const [hasEmail, setHasEmail] = useState(false);
     const [loginAttendanceEnabled, setLoginAttendanceEnabled] = useState(null); // null = loading
     const scannerRef = useRef(null);
-    const navigate = useNavigate();
 
     // Fetch setting on mount — only show if admin enabled login attendance
     useEffect(() => {
@@ -172,7 +169,6 @@ export default function AttendanceFloatingBtn() {
         try {
             const res = await axios.post(`${API}/api/auth/send-otp-phone`, { mobile });
             setMaskedEmail(res.data.maskedEmail || '');
-            setDebugOtp(res.data.debug_otp || ''); // shown as hint in dev mode
             setStep(STEPS.OTP);
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to send OTP');
@@ -244,35 +240,11 @@ export default function AttendanceFloatingBtn() {
 
     return (
         <>
-            {/* Floating Button */}
-            <AnimatePresence>
-                {step === STEPS.CLOSED && (
-                    <motion.button
-                        key="fab"
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.93 }}
-                        onClick={() => setStep(STEPS.PHONE)}
-                        className="fixed bottom-8 right-6 z-50 flex flex-col items-center gap-1 group"
-                        style={{ filter: 'drop-shadow(0 0 18px rgba(34,197,94,0.55))' }}
-                    >
-                        {/* Pulse ring */}
-                        <span className="absolute inset-0 rounded-full bg-green-500/30 animate-ping" style={{ borderRadius: '999px' }} />
-                        <span
-                            className="relative flex items-center gap-2 px-5 py-3.5 rounded-full font-bold text-white text-sm tracking-wide"
-                            style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 4px 24px rgba(22,163,74,0.4)' }}
-                        >
-                            <IoQrCode size={20} />
-                            Attendance
-                        </span>
-                        <span className="text-[10px] text-green-400 font-semibold tracking-wider uppercase opacity-80">
-                            Mark Now
-                        </span>
-                    </motion.button>
-                )}
-            </AnimatePresence>
+            {step === STEPS.CLOSED && (
+                <button type="button" onClick={() => setStep(STEPS.PHONE)}>
+                    <IoQrCode size={20} /> Mark attendance
+                </button>
+            )}
 
             {/* Modal Overlay */}
             <AnimatePresence>
