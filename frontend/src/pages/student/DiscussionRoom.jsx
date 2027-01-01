@@ -1,7 +1,11 @@
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IoArrowBack, IoChatbubblesOutline, IoWarning, IoSend, IoAttach, IoPeople, IoPersonOutline, IoClose, IoCheckmarkDone, IoCloudDownload, IoAddCircle, IoSettings, IoEllipsisVertical, IoTrash, IoEyeOff, IoInformationCircle, IoSkull, IoLockClosed, IoBan } from 'react-icons/io5';
+import {
+    IoArrowBack, IoChatbubblesOutline, IoSend, IoAttach, IoPeople, IoPersonOutline, IoClose, IoCloudDownload,
+    IoAddCircle, IoEllipsisVertical, IoTrash, IoEyeOff, IoSkull, IoLockClosed, IoBan,
+} from 'react-icons/io5';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Toast from '../../components/ui/Toast';
@@ -722,22 +726,17 @@ const DiscussionRoom = () => {
             document.body.style.overscrollBehavior = '';
         };
     }, []);
-
+    if (loading) return <StudentLoading />;
     return (
-        <div className={`h-[100dvh] overflow-hidden flex flex-col overscroll-none touch-manipulation ${isShaking ? 'shake-screen' : ''}`} style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <div className="fixed inset-0 -z-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+        <div className={`al-conversation overflow-hidden flex flex-col overscroll-none touch-manipulation ${isShaking ? 'shake-screen' : ''}`} style={{ background: '#f8f8f9', fontFamily: "'DM Sans','Inter',sans-serif" }}>
             {/* Header */}
             <div className="flex items-center justify-between px-4 pt-4 pb-3 md:px-6 md:pt-5 shrink-0">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/student')} className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl transition-all shadow-sm" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", color: "#78350F" }}>
-                        <IoArrowBack size={16} /> <span className="hidden sm:inline">Dashboard</span>
-                    </button>
-                    <div className="h-5 w-px bg-gray-200 hidden sm:block" />
                     <h1 className="text-lg md:text-2xl font-bold text-gray-900 flex items-center gap-2">
                         <span className="p-1.5 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg shadow-lg shadow-orange-500/30">
                             <IoChatbubblesOutline size={18} className="text-white" />
                         </span>
-                        <span className="hidden sm:inline bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">Discussion Room</span>
+                        <span className="hidden sm:inline">Discussions</span>
                         <span className="sm:hidden text-gray-900">Chat</span>
                     </h1>
                 </div>
@@ -769,7 +768,7 @@ const DiscussionRoom = () => {
 
             {/* Tab Navigation */}
             <div className="shrink-0 px-4 md:px-6 mb-3">
-                <div className="flex items-center rounded-2xl p-1 gap-1" style={{ background: "#F5F0EA", border: "1.5px solid #EDE8E0" }}>
+                <div className="flex items-center rounded-2xl p-1 gap-1" style={{ background: "#f1f2f5", border: "1.5px solid #d9dae0" }}>
                     {[['public', <IoPeople size={15} />, 'Public'],
                     ['groups', <IoPeople size={15} />, 'Groups'],
                     ['private', <IoPersonOutline size={15} />, 'Private']
@@ -785,8 +784,8 @@ const DiscussionRoom = () => {
                                 }
                             }}
                             className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-sm font-medium transition-all ${activeTab === tab
-                                ? 'bg-white text-orange-600 border border-[#FDDCAE] shadow-sm font-bold'
-                                : 'text-[#9B7B5A] hover:text-gray-900 font-medium'
+                                ? 'bg-white text-orange-600 border border-[#ffd1b9] shadow-sm font-bold'
+                                : 'text-[#575b67] hover:text-gray-900 font-medium'
                                 }`}
                         >
                             {icon} <span>{label}</span>
@@ -960,9 +959,9 @@ const DiscussionRoom = () => {
                 {
                     (activeTab === 'public' || ((activeTab === 'groups' || activeTab === 'private') && currentRoom)) && (
                         <div className={`flex-1 flex flex-col h-full z-20 ${!currentRoom && 'hidden lg:flex'}`}>
-                            <div className="flex flex-col h-full rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}>
+                            <div className="flex flex-col h-full rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
                                 {/* Chat Header */}
-                                <div className="flex items-center justify-between px-4 py-3 shrink-0" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
+                                <div className="flex items-center justify-between px-4 py-3 shrink-0" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
                                     <div className="flex items-center gap-3">
                                         <button onClick={() => setCurrentRoom(null)} className="lg:hidden p-1.5 -ml-1 text-gray-400 hover:text-gray-700 transition-colors">
                                             <IoArrowBack size={22} />
@@ -1074,10 +1073,10 @@ const DiscussionRoom = () => {
                                                             </span>
                                                         </div>
                                                         <div className={`rounded-2xl px-4 py-2.5 border max-w-[75%] sm:max-w-[65%] ${isOwnMessage
-                                                            ? 'bg-[#FFF5EE] border-[#FDDCAE] text-[#1A1A1A]'
+                                                            ? 'bg-[#fff3e8] border-[#ffd1b9] text-[#11131e]'
                                                             : msg.sender?.role === 'admin'
                                                                 ? 'bg-gradient-to-br from-red-900/90 to-black border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.3)] text-white'
-                                                                : 'bg-white border-[#EDE8E0] text-[#1A1A1A] shadow-sm'
+                                                                : 'bg-white border-[#d9dae0] text-[#11131e] shadow-sm'
                                                             }`}>
                                                             {/* Reply indicator */}
                                                             {msg.replyTo && (
@@ -1135,7 +1134,7 @@ const DiscussionRoom = () => {
                                 </div>
 
                                 {/* Input Area */}
-                                <div className="px-4 py-3 shrink-0 relative" style={{ background: "#FFFFFF", borderTop: "1.5px solid #EDE8E0" }}>
+                                <div className="px-4 py-3 shrink-0 relative" style={{ background: "#FFFFFF", borderTop: "1.5px solid #d9dae0" }}>
                                     {/* Mention Autocomplete Dropdown */}
                                     <AnimatePresence>
                                         {showMentionDropdown && (
@@ -1284,7 +1283,7 @@ const DiscussionRoom = () => {
                                         </div>
                                     )}
 
-                                    <div className={`flex items-center gap-2 md:gap-3 border rounded-xl px-2 md:px-4 py-2 ${(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? 'bg-gray-100 border-gray-200 opacity-60' : 'bg-[#FFFAF5] border-[#EDE8E0]'}`}>
+                                    <div className={`flex items-center gap-2 md:gap-3 border rounded-xl px-2 md:px-4 py-2 ${(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? 'bg-gray-100 border-gray-200 opacity-60' : 'bg-[#f8f8f9] border-[#d9dae0]'}`}>
                                         {/* File Input Hidden */}
                                         <input
                                             ref={fileInputRef}

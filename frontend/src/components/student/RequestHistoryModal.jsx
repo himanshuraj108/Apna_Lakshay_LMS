@@ -1,3 +1,4 @@
+import { StudentLoading } from '../portal/StudentLoading';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -72,11 +73,11 @@ const RequestHistoryModal = ({ isOpen, onClose }) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                    className="relative w-full max-w-2xl h-[78vh] flex flex-col rounded-2xl border border-gray-100 shadow-2xl overflow-hidden bg-white"
+                    className="relative w-full max-w-2xl h-[78vh] flex flex-col rounded-2xl border border-[#d9dae0] shadow-xl overflow-hidden bg-white"
                     onClick={e => e.stopPropagation()}
                 >
                     {/* Top accent */}
-                    <div className="absolute top-0 left-0 w-full h-[4px] bg-gradient-to-r from-orange-400 to-orange-600" />
+                    <div className="absolute top-0 left-0 w-full h-[4px] bg-[#fb530e]" />
 
                     {/* Header */}
                     <div className="flex items-center justify-between px-6 pt-7 pb-4 shrink-0">
@@ -101,12 +102,7 @@ const RequestHistoryModal = ({ isOpen, onClose }) => {
 
                     {/* Scrollable content */}
                     <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-                        {loading && (
-                            <div className="flex flex-col items-center justify-center py-16 gap-3">
-                                <div className="w-8 h-8 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
-                                <p className="text-sm text-gray-500">Loading requests…</p>
-                            </div>
-                        )}
+                        {loading && <StudentLoading inline variant="list" message="Loading your requests…" />}
 
                         {!loading && requests.length === 0 && (
                             <div className="flex flex-col items-center justify-center py-16 gap-3">

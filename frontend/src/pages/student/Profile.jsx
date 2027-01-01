@@ -1,22 +1,24 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { QRCodeCanvas } from 'qrcode.react';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
-import SkeletonLoader, { ProfileSkeleton } from '../../components/ui/SkeletonLoader';
 import { useAuth } from '../../context/AuthContext';
 import api, { BASE_URL, getDeterministicAvatar } from '../../utils/api';
-import { IoArrowBack, IoPerson, IoMail, IoCall, IoLocation, IoCalendar, IoTime, IoSave, IoCamera, IoTrash, IoCloudUpload, IoClose, IoHelpCircle, IoLogOut, IoQrCode, IoSend, IoLockClosed, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoBed as IoBedOutline, IoShieldCheckmark, IoChevronForward, IoDocumentTextOutline, IoReceiptOutline, IoMaleFemale, IoSparkles, IoFlash, IoTrendingUp, IoGift, IoKeypad, IoWarning, IoBulb } from 'react-icons/io5';
+import {
+    IoPerson, IoMail, IoCall, IoLocation, IoCalendar, IoTime, IoCamera, IoTrash, IoCloudUpload, IoClose,
+    IoHelpCircle, IoLogOut, IoQrCode, IoSend, IoLockClosed, IoCheckmarkCircleOutline, IoCloseCircleOutline,
+    IoBed as IoBedOutline, IoShieldCheckmark, IoChevronForward, IoDocumentTextOutline, IoReceiptOutline,
+    IoMaleFemale, IoSparkles, IoFlash, IoTrendingUp, IoGift, IoKeypad, IoWarning, IoBulb,
+} from 'react-icons/io5';
 import { QRCodeSVG } from 'qrcode.react';
 import SeatChangeModal from '../../components/student/SeatChangeModal';
 import CombinedSeatShiftModal from '../../components/student/CombinedSeatShiftModal';
-import MotivationBanner from '../../components/student/MotivationBanner';
 import useShifts from '../../hooks/useShifts';
 import AdmissionForm from '../../components/admin/AdmissionForm';
 import PaymentReceipt from '../../components/admin/PaymentReceipt';
-
 
 const EXAM_TARGETS = [
     { value: 'ssc_cgl', label: 'SSC CGL' },
@@ -50,6 +52,7 @@ const Profile = () => {
     const { user, updateUser, logout } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const [failedAvatar, setFailedAvatar] = useState(null);
     const selectRef = useRef(null);
     const [pulseHighlight, setPulseHighlight] = useState(false);
     const [showQrZoom, setShowQrZoom] = useState(false);
@@ -121,6 +124,9 @@ const Profile = () => {
 
     useEffect(() => {
         const queryParams = new URLSearchParams(location.search);
+        if (location.hash === '#id-card' && profile) {
+            document.getElementById('id-card')?.scrollIntoView({ block: 'center' });
+        }
         if (queryParams.get('focus') === 'examTarget') {
             if (profile) {
                 const timer = setTimeout(() => {
@@ -135,7 +141,7 @@ const Profile = () => {
                 return () => clearTimeout(timer);
             }
         }
-    }, [location.search, profile]);
+    }, [location.search, location.hash, profile]);
 
     const fetchProfile = async () => {
         try {
@@ -302,7 +308,7 @@ const Profile = () => {
     };
 
     if (loading) {
-        return <ProfileSkeleton />;
+        return <StudentLoading />;
     }
 
 
@@ -354,30 +360,13 @@ const Profile = () => {
 
     return (
         <>
-        <div className="relative min-h-screen overflow-x-hidden pb-16" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter','Segoe UI',sans-serif" }}>
-            <style>{`
-                @keyframes shimmerP{0%{background-position:200% center;}100%{background-position:-200% center;}}
-                .shimmer-p{background:linear-gradient(90deg,#F97316,#FB923C,#FBBF24,#FB923C,#F97316);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmerP 4s linear infinite;}
-            `}</style>
-            <div className="fixed inset-0 pointer-events-none z-0">
-                <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-            </div>
+        <div>
 
             {/* ── Content ── */}
-            <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8">
+            <div className="al-page al-reading">
 
-                {/* ── Center aligned Top Bar and Redesigned Profile Card ── */}
-                <div className="w-full max-w-[420px] mx-auto mb-8">
-                    {/* ── Top bar ── */}
-                    <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex items-center mb-6">
-                        <Link to="/student">
-                            <motion.button whileHover={{ scale: 1.03, x: -2 }} whileTap={{ scale: 0.98 }}
-                                className="flex items-center gap-2 px-5 py-3 rounded-[20px] text-sm font-semibold transition-all shadow-sm" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", color: "#78350F" }}
-                            >
-                                <IoArrowBack size={16} /> Back to Dashboard
-                            </motion.button>
-                        </Link>
-                    </motion.div>
+                <PageHeading />
+                <div className="al-profile-main mb-5">
 
                     {/* ── Toast alerts ── */}
                     {success && (
@@ -393,12 +382,12 @@ const Profile = () => {
 
                     {/* ── Redesigned Premium Profile Card (Like Screenshot Mockup) ── */}
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-                        className="relative rounded-[32px] overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 8px 30px rgba(180,120,60,0.08)" }}
+                        className="relative rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 8px 30px rgba(35,43,57,0.08)" }}
                     >
                         {/* Orange/Yellow Gradient stripe and Motivation Quote Cover */}
-                        <div className="h-32 relative overflow-hidden bg-gradient-to-br from-[#FEF6EB] to-[#FFF9F2] flex items-center px-4 sm:px-8 select-none">
+                        <div className="h-32 relative overflow-hidden bg-[#fff3e8] flex items-center px-4 sm:px-8 select-none">
                             {/* Gradient thin top stripe */}
-                            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300" />
+                            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#fb530e] to-orange-300" />
                             
                             {/* Decorative grid pattern overlay */}
                             <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_1px_1px,_#F39C12_1px,_transparent_0)] bg-[size:16px_16px]" />
@@ -422,21 +411,17 @@ const Profile = () => {
                             </div>
                         </div>
 
-                        <div className="px-8 pb-8 relative">
+                        <div className="px-4 sm:px-8 pb-6 relative">
                             {/* Avatar & Remove Photo Button */}
                             <div className="flex items-start justify-between gap-4 -mt-14 mb-6">
                                 <div className="relative shrink-0 z-10">
-                                    <div className="w-28 h-28 rounded-[24px] overflow-hidden border-4 border-white shadow-lg bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center">
-                                        {imgSrc ? (
+                                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-[#232b39] flex items-center justify-center">
+                                        {imgSrc && failedAvatar !== imgSrc ? (
                                             <img 
                                                 src={imgSrc} 
                                                 alt={profile?.name} 
                                                 className="w-full h-full object-cover"
-                                                onError={(e) => {
-                                                    e.target.onerror = null;
-                                                    e.target.removeAttribute('crossorigin');
-                                                    e.target.src = getDeterministicAvatar(profile?._id || profile?.id, profile?.gender);
-                                                }}
+                                                onError={() => setFailedAvatar(imgSrc)}
                                             />
                                         ) : (
                                             <IoPerson size={44} className="text-white/70" />
@@ -471,12 +456,12 @@ const Profile = () => {
 
                             {/* Name, Email and Actions */}
                             <div className="text-left">
-                                <h1 className="text-3xl font-extrabold tracking-tight text-[#E28743] uppercase mb-1 leading-tight font-sans">
+                                <h1 className="text-3xl font-extrabold tracking-tight text-[#11131e] break-words mb-1 leading-tight font-sans">
                                     {profile?.name}
                                 </h1>
                                 <div className="flex items-center gap-2 text-gray-400 mb-6">
                                     <IoMail size={16} />
-                                    <span className="text-sm font-medium text-gray-500">{profile?.email}</span>
+                                    <span className="text-sm font-medium text-gray-500 break-all">{profile?.email}</span>
                                 </div>
 
                                 <div className="flex flex-col gap-3.5">
@@ -484,7 +469,7 @@ const Profile = () => {
                                     <motion.button
                                         whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                                         onClick={() => setShowAdmissionModal(true)}
-                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
+                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#232b39] hover:bg-black text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
                                     >
                                         <IoDocumentTextOutline size={18} /> Download Admission Form
                                     </motion.button>
@@ -493,7 +478,7 @@ const Profile = () => {
                                     <motion.button
                                         whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                                         onClick={() => { fetchFirstFee(); setShowReceiptModal(true); }}
-                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#D3524A] hover:bg-[#C0392B] text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
+                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#e74607] hover:bg-[#c43c06] text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
                                     >
                                         <IoReceiptOutline size={18} /> Download Receipt
                                     </motion.button>
@@ -524,9 +509,9 @@ const Profile = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.08 }}
                         className="rounded-2xl p-5 mb-6 relative overflow-hidden"
-                        style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}
+                        style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                     >
-                        <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #F97316, #FBBF24, transparent)' }} />
+                        <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #fb530e, #FBBF24, transparent)' }} />
                         <div className="flex items-center gap-2 mb-2">
                             <div className="w-6 h-6 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-500 animate-pulse">
                                 <IoPerson size={13} />
@@ -575,7 +560,7 @@ const Profile = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
 
                     {/* ── Flip ID Card ── */}
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                    <motion.div id="id-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                         className="flex flex-col items-center"
                         style={{ perspective: '1000px' }}
                     >
@@ -594,19 +579,19 @@ const Profile = () => {
                             <div className={`id-card-inner${isCardFlipped ? ' flipped' : ''}`}>
 
                                 {/* ── FRONT ── */}
-                                <div className="id-card-face" style={{ background: 'linear-gradient(135deg, #0f0f1a 0%, #1a1040 40%, #2d1060 100%)' }}>
+                                <div className="id-card-face" style={{ background: 'linear-gradient(135deg, #11131e 0%, #232b39 50%, #38455c 100%)' }}>
                                     <div className="id-card-pattern" />
                                     <div className="id-card-shine" />
                                     {/* Orange accent top stripe */}
-                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#F97316,#FBBF24,#F97316)' }} />
+                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#fb530e,#FBBF24,#fb530e)' }} />
 
                                     {/* Header */}
                                     <div style={{ position:'absolute', top:'10px', left:'12px', right:'12px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                                         <div>
-                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#F97316', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHYA</p>
+                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHYA</p>
                                             <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
                                         </div>
-                                        <div style={{ width:'22px', height:'22px', borderRadius:'6px', background:'linear-gradient(135deg,#F97316,#FB923C)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                                        <div style={{ width:'22px', height:'22px', borderRadius:'6px', background:'linear-gradient(135deg,#fb530e,#FB923C)', display:'flex', alignItems:'center', justifyContent:'center' }}>
                                             <IoShieldCheckmark size={12} style={{ color:'#fff' }} />
                                         </div>
                                     </div>
@@ -615,7 +600,7 @@ const Profile = () => {
                                     <div style={{ position:'absolute', top:'34px', left:'12px', right:'12px', bottom:'28px', display:'flex', alignItems:'center', gap:'10px' }}>
                                         {/* Left: avatar + info */}
                                         <div style={{ flex:1, minWidth:0 }}>
-                                            <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'linear-gradient(135deg,#F97316,#FBBF24)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'6px', border:'2px solid rgba(255,255,255,0.2)', overflow:'hidden' }}>
+                                            <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'linear-gradient(135deg,#fb530e,#FBBF24)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'6px', border:'2px solid rgba(255,255,255,0.2)', overflow:'hidden' }}>
                                                 {imgSrc ? (
                                                     <img src={imgSrc} alt={profile?.name} className="w-full h-full object-cover" crossOrigin="anonymous" />
                                                 ) : (
@@ -647,7 +632,7 @@ const Profile = () => {
                                                     value={JSON.stringify({ token: user?.qrToken, id: user?.id || user?._id })}
                                                     size={62} level="H" includeMargin={false}
                                                 />
-                                                <div style={{ position:'absolute', bottom:'-3px', right:'-3px', background:'#F97316', borderRadius:'50%', width:'14px', height:'14px', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 1px 4px rgba(0,0,0,0.4)' }}>
+                                                <div style={{ position:'absolute', bottom:'-3px', right:'-3px', background:'#fb530e', borderRadius:'50%', width:'14px', height:'14px', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 1px 4px rgba(0,0,0,0.4)' }}>
                                                     <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" strokeLinecap="round"/><path d="M11 8v6M8 11h6" strokeLinecap="round"/></svg>
                                                 </div>
                                             </div>
@@ -671,10 +656,10 @@ const Profile = () => {
                                 </div>
 
                                 {/* ── BACK (Instructions) ── */}
-                                <div className="id-card-back id-card-face" style={{ background: 'linear-gradient(135deg, #0f0f1a 0%, #1a1040 40%, #2d1060 100%)' }}>
+                                <div className="id-card-back id-card-face" style={{ background: 'linear-gradient(135deg, #11131e 0%, #232b39 50%, #38455c 100%)' }}>
                                     <div className="id-card-pattern" />
                                     <div className="id-card-shine" />
-                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#F97316,#FBBF24,#F97316)' }} />
+                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#fb530e,#FBBF24,#fb530e)' }} />
 
                                     {/* Mag stripe */}
                                     <div style={{ position:'absolute', top:'16px', left:0, right:0, height:'22px', background:'linear-gradient(to bottom,#111,#000)', boxShadow:'inset 0 2px 4px rgba(0,0,0,0.8)' }} />
@@ -685,11 +670,11 @@ const Profile = () => {
                                     {/* Rules content */}
                                     <div style={{ position:'absolute', top:'44px', left:'12px', right:'12px', bottom:'24px', overflow:'hidden' }}>
                                         <div style={{ display:'flex', alignItems:'center', gap:'5px', marginBottom:'7px' }}>
-                                            <IoQrCode size={9} style={{ color:'#F97316', flexShrink:0 }} />
+                                            <IoQrCode size={9} style={{ color:'#fb530e', flexShrink:0 }} />
                                             <span style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
                                         </div>
                                         {[
-                                            { icon: <IoFlash size={10} style={{ color: '#F97316' }} />, title:'Daily Streak', desc:'Check-in daily to keep your streak alive.' },
+                                            { icon: <IoFlash size={10} style={{ color: '#fb530e' }} />, title:'Daily Streak', desc:'Check-in daily to keep your streak alive.' },
                                             { icon: <IoSparkles size={10} style={{ color: '#FBBF24' }} />, title:'Earn XP', desc:'+50 XP check-in · +70 XP Daily Quiz.' },
                                             { icon: <IoTrendingUp size={10} style={{ color: '#34D399' }} />, title:'Level Up', desc:'Every 1,000 XP = new rank level!' },
                                             { icon: <IoGift size={10} style={{ color: '#F472B6' }} />, title:'Rewards', desc:'Milestones unlock mock test credits.' },
@@ -722,7 +707,7 @@ const Profile = () => {
                     {/* Info Card */}
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                         className="rounded-2xl p-5 md:col-span-2 relative overflow-hidden"
-                        style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}
+                        style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                     >
                         <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #3B82F6, #6366F1, transparent)' }} />
                         <div className="flex items-center gap-2 mb-4">
@@ -800,10 +785,10 @@ const Profile = () => {
                 {/* ── Activity Stats & Achievements ── */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                     className="rounded-2xl overflow-hidden mb-5"
-                    style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}
+                    style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                 >
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
-                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(249,115,22,0.1)' }}>
+                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
+                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(251,83,14,0.1)' }}>
                             <IoTime size={13} className="text-orange-500" />
                         </div>
                         <p className="font-bold text-sm" style={{ color: '#111827' }}>Activity &amp; Achievements</p>
@@ -811,16 +796,13 @@ const Profile = () => {
 
                     <div className="p-5">
                         {loadingStreak ? (
-                            <div className="flex items-center justify-center py-8 gap-3">
-                                <div className="w-5 h-5 border-2 border-orange-200 border-t-orange-500 rounded-full animate-spin" />
-                                <span className="text-sm text-gray-400">Loading activity...</span>
-                            </div>
+                            <StudentLoading inline variant="compact" />
                         ) : (
                             <>
                                 {/* Stat Cards */}
                                 <div className="grid grid-cols-3 gap-3 mb-5">
                                     {[
-                                        { label: 'Current Streak', value: `${streakStats?.currentStreak ?? 0}`, unit: 'days', color: '#F97316', bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.2)' },
+                                        { label: 'Current Streak', value: `${streakStats?.currentStreak ?? 0}`, unit: 'days', color: '#fb530e', bg: 'rgba(251,83,14,0.08)', border: 'rgba(251,83,14,0.2)' },
                                         { label: 'Longest Streak', value: `${streakStats?.longestStreak ?? 0}`, unit: 'days', color: '#6366F1', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.2)' },
                                         { label: 'Focus Time', value: `${Math.round((streakStats?.totalFocusTime ?? 0) / 60)}`, unit: 'hrs', color: '#10B981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)' },
                                     ].map(({ label, value, unit, color, bg, border }) => (
@@ -857,8 +839,8 @@ const Profile = () => {
                                                         className="rounded"
                                                         style={{
                                                             width: 18, height: 18, flexShrink: 0,
-                                                            background: count === 0 ? '#E5E7EB' : `rgba(249,115,22,${opacity})`,
-                                                            border: count > 0 ? '1px solid rgba(249,115,22,0.3)' : '1px solid #D1D5DB',
+                                                            background: count === 0 ? '#E5E7EB' : `rgba(251,83,14,${opacity})`,
+                                                            border: count > 0 ? '1px solid rgba(251,83,14,0.3)' : '1px solid #D1D5DB',
                                                         }}
                                                     />
                                                 );
@@ -868,7 +850,7 @@ const Profile = () => {
                                     <div className="flex items-center gap-1.5 mt-2">
                                         <span className="text-[10px] text-gray-400">Less</span>
                                         {[0, 0.35, 0.6, 0.85, 1].map((o, i) => (
-                                            <div key={i} className="w-3 h-3 rounded-sm" style={{ background: i === 0 ? '#E5E7EB' : `rgba(249,115,22,${o})` }} />
+                                            <div key={i} className="w-3 h-3 rounded-sm" style={{ background: i === 0 ? '#E5E7EB' : `rgba(251,83,14,${o})` }} />
                                         ))}
                                         <span className="text-[10px] text-gray-400">More</span>
                                     </div>
@@ -892,7 +874,7 @@ const Profile = () => {
                                                     'streak_5':  { title: '5-Day Streak Explorer',  color: '#10B981', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.25)' },
                                                     'streak_10': { title: '10-Day Streak Warrior',   color: '#F59E0B', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.25)' },
                                                     'streak_15': { title: '15-Day Streak Master',    color: '#6366F1', bg: 'rgba(99,102,241,0.08)',   border: 'rgba(99,102,241,0.25)' },
-                                                    'streak_30': { title: '30-Day Streak Legend',    color: '#F97316', bg: 'rgba(249,115,22,0.08)',   border: 'rgba(249,115,22,0.25)' },
+                                                    'streak_30': { title: '30-Day Streak Legend',    color: '#fb530e', bg: 'rgba(251,83,14,0.08)',   border: 'rgba(251,83,14,0.25)' },
                                                 }[ach.id] || { title: ach.id, color: '#6B7280', bg: 'rgba(107,114,128,0.08)', border: 'rgba(107,114,128,0.2)' };
                                                 return (
                                                     <div key={i} className="flex items-center gap-3 py-2.5 px-4 rounded-xl" style={{ background: meta.bg, border: `1px solid ${meta.border}` }}>
@@ -915,10 +897,10 @@ const Profile = () => {
 
                 {/* ── Change Requests ── */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="rounded-2xl overflow-hidden mb-4" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}
+                    className="rounded-2xl overflow-hidden mb-4" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                 >
                     {/* Panel header */}
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
+                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
                         <div className="w-6 h-6 rounded-lg flex items-center justify-center bg-orange-50">
                             <IoSend size={12} className="text-orange-500" />
                         </div>
@@ -985,9 +967,9 @@ const Profile = () => {
                 {/* ── Security Settings ── */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                     className="rounded-2xl overflow-hidden"
-                    style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}
+                    style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                 >
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
+                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
                         <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)' }}>
                             <IoShieldCheckmark size={13} className="text-red-500" />
                         </div>
@@ -1098,10 +1080,7 @@ const Profile = () => {
                             )}
                             <label className="block text-sm font-medium mb-2">New Shift</label>
                             {loadingShifts ? (
-                                <div className="flex items-center gap-2 py-4 bg-gray-50 border border-gray-200 rounded-lg px-4">
-                                    <div className="w-5 h-5 border-2 border-gray-300 border-t-orange-500 rounded-full animate-spin" />
-                                    <span className="text-gray-500 text-sm">Loading shifts...</span>
-                                </div>
+                                <StudentLoading inline variant="compact" />
                             ) : (
                                 <select value={requestData.shift || ''} onChange={(e) => setRequestData({ shift: e.target.value })}
                                     className="input !text-gray-900 !bg-white !border-gray-300" disabled={loadingShifts || availableShifts.length === 0}
@@ -1285,7 +1264,7 @@ const Profile = () => {
                     >
                         {/* Header row */}
                         <div style={{ display:'flex',alignItems:'center',gap:'8px',marginBottom:'16px',width:'100%' }}>
-                            <div style={{ width:'30px',height:'30px',borderRadius:'9px',background:'linear-gradient(135deg,#F97316,#FB923C)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
+                            <div style={{ width:'30px',height:'30px',borderRadius:'9px',background:'linear-gradient(135deg,#fb530e,#FB923C)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
                                 <IoQrCode size={15} style={{ color:'#fff' }} />
                             </div>
                             <div style={{ flex:1 }}>
@@ -1353,7 +1332,7 @@ const Profile = () => {
                         style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 400, padding: 0, overflow: 'hidden', boxShadow: '0 24px 64px rgba(99,102,241,0.18), 0 4px 16px rgba(0,0,0,0.1)', fontFamily: "'Inter','Segoe UI',sans-serif" }}
                     >
                         {/* Accent bar */}
-                        <div style={{ height: 4, background: pinMode === 'remove' ? 'linear-gradient(90deg,#ef4444,#f97316)' : 'linear-gradient(90deg,#6366f1,#818cf8)' }} />
+                        <div style={{ height: 4, background: pinMode === 'remove' ? 'linear-gradient(90deg,#ef4444,#fb530e)' : 'linear-gradient(90deg,#6366f1,#818cf8)' }} />
 
                         {/* Header */}
                         <div style={{ padding: '18px 22px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>

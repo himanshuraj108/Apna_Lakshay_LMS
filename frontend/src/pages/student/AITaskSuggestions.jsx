@@ -1,10 +1,11 @@
-﻿import { useState, useEffect } from 'react';
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-    IoArrowBack, IoSparklesOutline, IoAlertCircleOutline,
-    IoAddOutline, IoCheckmarkCircleOutline, IoTimeOutline,
-    IoFlashOutline, IoRefreshOutline
+    IoSparklesOutline, IoAlertCircleOutline, IoAddOutline, IoCheckmarkCircleOutline, IoTimeOutline,
+    IoRefreshOutline,
 } from 'react-icons/io5';
 import api from '../../utils/api';
 
@@ -58,52 +59,26 @@ const AITaskSuggestions = () => {
     };
 
     return (
-        <div className="min-h-screen" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <div className="fixed inset-0 -z-10 pointer-events-none"
-                style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-
-            {/* Sticky header */}
-            <div className="sticky top-0 z-30" style={{ background: 'rgba(247,243,236,0.92)', backdropFilter: 'blur(16px)', borderBottom: '1.5px solid #EDE8E0' }}>
-                <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
-                    <Link to="/student" className="p-2 rounded-lg transition-all" style={{ color: '#9B7B5A' }}
-                        onMouseEnter={e => { e.currentTarget.style.background='#FFF5EE'; e.currentTarget.style.color='#EA580C'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#9B7B5A'; }}>
-                        <IoArrowBack size={18} />
-                    </Link>
-                    <div className="flex items-center gap-2 flex-1">
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#F97316,#EA580C)' }}>
-                            <IoFlashOutline size={14} className="text-white" />
-                        </div>
-                        <h1 className="font-bold text-base" style={{ color: '#1A1A1A' }}>AI Task Suggestions</h1>
-                    </div>
-                    <button onClick={fetchSuggestions} disabled={loading}
-                        className="p-2 rounded-lg transition-all disabled:opacity-50" style={{ color: '#9B7B5A' }}>
-                        <IoRefreshOutline size={18} className={loading ? 'animate-spin' : ''} />
-                    </button>
-                </div>
-            </div>
-
-            <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+        <div className="al-page al-reading">
+            <PageHeading>
+                <button aria-label="Refresh" onClick={fetchSuggestions} disabled={loading}
+                    className="p-2 rounded-lg transition-all disabled:opacity-50" style={{ color: '#575b67' }}>
+                    <IoRefreshOutline size={18} className={loading ? 'animate-spin' : ''} />
+                </button>
+            </PageHeading>
+            <div className="space-y-5">
                 {/* Motivation Tip */}
                 {motivationTip && !loading && (
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                         className="rounded-2xl px-5 py-4 flex items-start gap-3"
-                        style={{ background: '#FFF5EE', border: '1.5px solid #FDDCAE' }}>
-                        <IoSparklesOutline size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#F97316' }} />
+                        style={{ background: '#fff3e8', border: '1.5px solid #ffd1b9' }}>
+                        <IoSparklesOutline size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#fb530e' }} />
                         <p className="text-sm font-medium" style={{ color: '#92400E' }}>{motivationTip}</p>
                     </motion.div>
                 )}
 
                 {/* Loading */}
-                {loading && (
-                    <div className="flex flex-col items-center justify-center py-32 gap-4">
-                        <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: '#FFF5EE', border: '1.5px solid #FDDCAE' }}>
-                            <IoSparklesOutline size={28} className="animate-pulse" style={{ color: '#F97316' }} />
-                        </div>
-                        <p className="font-bold text-base" style={{ color: '#1A1A1A' }}>AI is analyzing your study profile...</p>
-                        <p className="text-sm" style={{ color: '#9B7B5A' }}>Finding the best tasks for today</p>
-                    </div>
-                )}
+                {loading && <StudentLoading inline />}
 
                 {/* Error */}
                 {error && !loading && (
@@ -115,7 +90,7 @@ const AITaskSuggestions = () => {
                 {/* Suggestions */}
                 {!loading && !error && suggestions.length > 0 && (
                     <div className="space-y-3">
-                        <p className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: '#9B7B5A' }}>Suggested for Today</p>
+                        <p className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: '#575b67' }}>Suggested for Today</p>
                         {suggestions.map((s, i) => {
                             const pc = PRIORITY_COLORS[s.priority] || PRIORITY_COLORS.medium;
                             const added = addedTasks[i];
@@ -124,7 +99,7 @@ const AITaskSuggestions = () => {
                                 <motion.div key={i}
                                     initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
                                     className="rounded-2xl overflow-hidden"
-                                    style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 2px 12px rgba(180,120,60,0.06)' }}>
+                                    style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 2px 12px rgba(35,43,57,0.06)' }}>
                                     <div className="p-5">
                                         <div className="flex items-start gap-4">
                                             <div className="flex-1 min-w-0">
@@ -133,13 +108,13 @@ const AITaskSuggestions = () => {
                                                         style={{ background: pc.bg, border: `1px solid ${pc.border}`, color: pc.text }}>
                                                         {s.priority} priority
                                                     </span>
-                                                    <span className="text-[10px] flex items-center gap-1" style={{ color: '#9B7B5A' }}>
+                                                    <span className="text-[10px] flex items-center gap-1" style={{ color: '#575b67' }}>
                                                         <IoTimeOutline size={10} />{s.estimatedMinutes} min
                                                     </span>
                                                 </div>
-                                                <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{s.title}</p>
-                                                <p className="text-xs mt-0.5" style={{ color: '#9B7B5A' }}>{s.subject}</p>
-                                                <p className="text-xs font-medium mt-2" style={{ color: '#EA580C' }}>{s.reason}</p>
+                                                <p className="text-sm font-bold" style={{ color: '#11131e' }}>{s.title}</p>
+                                                <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>{s.subject}</p>
+                                                <p className="text-xs font-medium mt-2" style={{ color: '#c43c06' }}>{s.reason}</p>
                                             </div>
                                             <button
                                                 onClick={() => handleAddTask(s, i)}
@@ -147,7 +122,7 @@ const AITaskSuggestions = () => {
                                                 className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition-all disabled:opacity-70"
                                                 style={added
                                                     ? { background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.3)', color: '#059669' }
-                                                    : { background: '#FFF5EE', borderColor: '#FDDCAE', color: '#EA580C' }
+                                                    : { background: '#fff3e8', borderColor: '#ffd1b9', color: '#c43c06' }
                                                 }>
                                                 {added
                                                     ? <><IoCheckmarkCircleOutline size={13} />Added</>
@@ -165,9 +140,9 @@ const AITaskSuggestions = () => {
 
                 {!loading && !error && suggestions.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-24 gap-3">
-                        <IoSparklesOutline size={32} style={{ color: '#FDDCAE' }} />
-                        <p className="text-sm" style={{ color: '#9B7B5A' }}>No suggestions available right now.</p>
-                        <button onClick={fetchSuggestions} className="text-xs font-bold transition-colors" style={{ color: '#F97316' }}>
+                        <IoSparklesOutline size={32} style={{ color: '#ffd1b9' }} />
+                        <p className="text-sm" style={{ color: '#575b67' }}>No suggestions available right now.</p>
+                        <button onClick={fetchSuggestions} className="text-xs font-bold transition-colors" style={{ color: '#fb530e' }}>
                             Try Again
                         </button>
                     </div>
@@ -177,10 +152,10 @@ const AITaskSuggestions = () => {
                 {!loading && suggestions.length > 0 && (
                     <Link to="/student/planner">
                         <div className="rounded-2xl border-dashed border-2 text-center py-4 px-5 cursor-pointer transition-all"
-                            style={{ borderColor: '#EDE8E0', background: '#FFFFFF' }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor='#FDDCAE'; e.currentTarget.style.background='#FFF5EE'; }}
-                            onMouseLeave={e => { e.currentTarget.style.borderColor='#EDE8E0'; e.currentTarget.style.background='#FFFFFF'; }}>
-                            <p className="text-sm font-bold" style={{ color: '#9B7B5A' }}>View Full Study Planner</p>
+                            style={{ borderColor: '#d9dae0', background: '#FFFFFF' }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor='#ffd1b9'; e.currentTarget.style.background='#fff3e8'; }}
+                            onMouseLeave={e => { e.currentTarget.style.borderColor='#d9dae0'; e.currentTarget.style.background='#FFFFFF'; }}>
+                            <p className="text-sm font-bold" style={{ color: '#575b67' }}>View Full Study Planner</p>
                         </div>
                     </Link>
                 )}

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { DashboardSkeleton } from '../../components/ui/SkeletonLoader';
+import { StudentStartup, StudentLoading } from '../../components/portal/StudentLoading';
 import IDCard from '../../components/dashboard/IDCard';
 import api from '../../utils/api';
 import {
@@ -132,7 +132,7 @@ const AttendanceResultCard = ({ result, onClose, forceDoubtBoard }) => {
     const theme = isEntry
         ? { bg: '#ffffff', border: '#a7f3d0', bar: 'from-emerald-400 to-teal-400', iconBg: 'linear-gradient(135deg,#10b981,#14b8a6)', text: '#059669', glow: '#d1fae5' }
         : isAlreadyMarked
-            ? { bg: '#ffffff', border: '#fde68a', bar: 'from-amber-400 to-orange-400', iconBg: 'linear-gradient(135deg,#f59e0b,#ea580c)', text: '#d97706', glow: '#fef3c7' }
+            ? { bg: '#ffffff', border: '#fde68a', bar: 'from-amber-400 to-orange-400', iconBg: 'linear-gradient(135deg,#f59e0b,#c43c06)', text: '#d97706', glow: '#fef3c7' }
             : { bg: '#ffffff', border: '#c7d2fe', bar: 'from-indigo-400 to-blue-400', iconBg: 'linear-gradient(135deg,#6366f1,#3b82f6)', text: '#4f46e5', glow: '#e0e7ff' };
 
     return (
@@ -913,7 +913,7 @@ const StudentDashboard = () => {
     })();
 
 
-    if (loading) return <DashboardSkeleton />;
+    if (loading) return <StudentStartup />;
     /* -- Inactive guard -- blocks all dashboard access -- */
     if (!isActive) {
         return <InactiveScreen user={user} onLogout={handleLogout} />;
@@ -925,10 +925,10 @@ const StudentDashboard = () => {
         // IDs must match backend DEFAULT_AI_STUDY_SUITE exactly
         const BASE_AI = [
             { id: 'ai-study-plan', label: 'Study Plan',       desc: 'AI weekly schedule',  accentColor: '#6366f1', icon: IoBookOutline,         link: '/student/ai/study-planner'        },
-            { id: 'ai-test',       label: 'Test Analyzer',    desc: 'Weak area insights',  accentColor: '#ea580c', icon: IoSparklesOutline,     link: '/student/ai/test-analyzer'        },
+            { id: 'ai-test',       label: 'Test Analyzer',    desc: 'Weak area insights',  accentColor: '#c43c06', icon: IoSparklesOutline,     link: '/student/ai/test-analyzer'        },
             { id: 'ai-notes',      label: 'Note Summarizer',  desc: 'Paste and summarize', accentColor: '#7c3aed', icon: IoDocumentTextOutline, link: '/student/ai/note-summarizer'      },
             { id: 'ai-ca-quiz',    label: 'News Quiz',        desc: 'Quiz from articles',  accentColor: '#0ea5e9', icon: IoGridOutline,         link: '/student/ai/current-affairs-quiz' },
-            { id: 'ai-tasks',      label: 'Task Suggestions', desc: 'Smart daily tasks',   accentColor: '#f97316', icon: IoFlashOutline,        link: '/student/ai/task-suggestions'     },
+            { id: 'ai-tasks',      label: 'Task Suggestions', desc: 'Smart daily tasks',   accentColor: '#fb530e', icon: IoFlashOutline,        link: '/student/ai/task-suggestions'     },
             { id: 'ai-readiness',  label: 'Readiness Score',  desc: 'Your exam readiness', accentColor: '#16a34a', icon: IoTrophyOutline,       link: '/student/ai/readiness-score'      },
         ];
         const cfg = cardConfig?.aiStudySuite;
@@ -945,10 +945,10 @@ const StudentDashboard = () => {
         const BASE_QA = [
             { id: 'id-card',        icon: IoIdCardOutline,      label: 'ID Card',        accentColor: '#6366f1', action: () => setShowIDCard(true) },
             { id: 'planner',        icon: IoBookOutline,        label: 'Planner',        accentColor: '#ec4899', link: '/student/planner' },
-            { id: 'discussion',     icon: IoChatbubblesOutline, label: 'Discussion',     accentColor: '#f97316', link: '/student/chat' },
+            { id: 'discussion',     icon: IoChatbubblesOutline, label: 'Discussion',     accentColor: '#fb530e', link: '/student/chat' },
             { id: 'newspaper',      icon: IoNewspaper,          label: 'Newspaper',      accentColor: '#8b5cf6', action: () => setShowNewspaper(true) },
             { id: 'current-affairs',icon: IoGridOutline,        label: 'Current Affairs',accentColor: '#38bdf8', link: '/student/current-affairs', live: true },
-            { id: 'exam-alerts',    icon: IoAlertCircleOutline, label: 'Exam Alerts',    accentColor: '#f97316', link: '/student/exam-alerts', live: true },
+            { id: 'exam-alerts',    icon: IoAlertCircleOutline, label: 'Exam Alerts',    accentColor: '#fb530e', link: '/student/exam-alerts', live: true },
             { id: 'my-report',      icon: IoDocumentTextOutline,label: 'My Report',      accentColor: '#14b8a6', link: '/student/report' },
             { id: 'ask-ai',         icon: IoSparklesOutline,    label: 'Doubt Board',    accentColor: '#FACC15', link: '/student/doubt', desc: dashboardData?.doubtCredits != null ? `${dashboardData.doubtCredits}/${dashboardData.maxDoubtCredits || dashboardData.doubtCredits} credits` : 'AI powered' },
             { id: 'support',        icon: IoHelpCircleOutline,  label: 'Support',        accentColor: '#eab308', action: () => setShowSupportModal(true), badge: dashboardData?.requestsCount || 0 },
@@ -1068,10 +1068,10 @@ const StudentDashboard = () => {
                             {attendanceTimeCheck.locked ? (
                                 /* ── LOCKED: outside shift window or 10 PM – 5 AM IST ── */
                                 <div className="rounded-2xl p-4 mb-5 border relative z-10 overflow-hidden"
-                                    style={{ background: '#FFF7ED', borderColor: '#FDDCAE' }}>
+                                    style={{ background: '#FFF7ED', borderColor: '#ffd1b9' }}>
                                     <div className="flex items-center gap-2 mb-2">
                                         <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                                            style={{ background: 'rgba(249,115,22,0.12)' }}>
+                                            style={{ background: 'rgba(251,83,14,0.12)' }}>
                                             <IoLockClosedOutline size={15} className="text-orange-600" />
                                         </div>
                                         <span className="text-xs font-black uppercase tracking-wider text-orange-800">Attendance Locked</span>
@@ -1130,10 +1130,10 @@ const StudentDashboard = () => {
                                     style={{
                                         background: attendanceTimeCheck.locked
                                             ? 'linear-gradient(135deg,#9ca3af,#6b7280)'
-                                            : 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+                                            : '#e74607',
                                         boxShadow: attendanceTimeCheck.locked
                                             ? 'none'
-                                            : '0 8px 20px -4px rgba(249,115,22,0.45)'
+                                            : '0 8px 20px -4px rgba(251,83,14,0.45)'
                                     }}
                                 >
                                     {(pinEnabled ? pinLoading : directMarkLoading) ? (
@@ -1196,7 +1196,7 @@ const StudentDashboard = () => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.92, y: 24 }}
                             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-                            className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden border border-[#EDE8E0] max-h-[90vh] flex flex-col"
+                            className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden border border-[#d9dae0] max-h-[90vh] flex flex-col"
                         >
                             {/* Accent top gradient bar */}
                             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600" />
@@ -1236,10 +1236,7 @@ const StudentDashboard = () => {
                             {/* Modal Body / Seats list */}
                             <div className="overflow-y-auto flex-1 pr-1 space-y-2.5 my-2">
                                 {occupyLoading ? (
-                                    <div className="py-12 flex flex-col items-center justify-center gap-3">
-                                        <div className="w-8 h-8 border-3 border-orange-200 border-t-orange-600 rounded-full animate-spin" />
-                                        <p className="text-xs font-bold text-stone-500">Checking real-time desk availability...</p>
-                                    </div>
+                                    <StudentLoading inline variant="map" />
                                 ) : availFlexSeats.filter(s => s.isAvailable).length === 0 ? (
                                     <div className="py-10 text-center rounded-2xl bg-orange-50/60 border border-orange-200/60 p-6">
                                         <IoSadOutline size={36} className="mx-auto text-orange-400 mb-2" />
@@ -1258,8 +1255,8 @@ const StudentDashboard = () => {
                                         {availFlexSeats.filter(s => s.isAvailable).map((st) => (
                                             <div
                                                 key={st.seatId || st.seat?._id}
-                                                className="p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 bg-[#FFFAF5] hover:bg-white hover:border-orange-300 hover:shadow-md"
-                                                style={{ borderColor: '#EDE8E0' }}
+                                                className="p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 bg-[#f8f8f9] hover:bg-white hover:border-orange-300 hover:shadow-md"
+                                                style={{ borderColor: '#d9dae0' }}
                                             >
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-2">
@@ -1282,7 +1279,7 @@ const StudentDashboard = () => {
                                                     onClick={() => handleOccupyDesk(st.seatId || st.seat?._id)}
                                                     disabled={occupyingDeskId === (st.seatId || st.seat?._id)}
                                                     className="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white transition-all shrink-0 cursor-pointer shadow-xs disabled:opacity-50"
-                                                    style={{ background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)' }}
+                                                    style={{ background: '#e74607' }}
                                                 >
                                                     {occupyingDeskId === (st.seatId || st.seat?._id) ? 'Occupying...' : 'Occupy'}
                                                 </button>
@@ -1317,7 +1314,7 @@ const StudentDashboard = () => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.92, y: 24 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-                            className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden border border-[#EDE8E0] max-h-[90vh] flex flex-col"
+                            className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden border border-[#d9dae0] max-h-[90vh] flex flex-col"
                         >
                             {/* Top Institutional Accent Bar */}
                             <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500" />
@@ -1345,7 +1342,7 @@ const StudentDashboard = () => {
                                                 ? groupedHolidaysToDisplay[0].name
                                                 : 'Declared Library Holiday Schedule'}
                                         </h3>
-                                        <p className="text-xs font-semibold text-[#9B7B5A] mt-0.5">
+                                        <p className="text-xs font-semibold text-[#575b67] mt-0.5">
                                             Please review the holiday operational details below to access your dashboard
                                         </p>
                                     </div>
@@ -1358,10 +1355,10 @@ const StudentDashboard = () => {
                                     className="relative w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer shrink-0 mt-0.5"
                                     style={{
                                         background: showHolidayGateInstructions
-                                            ? 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)'
+                                            ? '#e74607'
                                             : '#FFFBEB',
                                         border: showHolidayGateInstructions
-                                            ? '1.5px solid #EA580C'
+                                            ? '1.5px solid #c43c06'
                                             : '1.5px solid #F59E0B',
                                         color: showHolidayGateInstructions ? '#FFFFFF' : '#D97706',
                                         boxShadow: showHolidayGateInstructions
@@ -1430,12 +1427,12 @@ const StudentDashboard = () => {
                                         <div
                                             key={grp.key}
                                             className="rounded-2xl p-4 border space-y-3.5"
-                                            style={{ background: '#FFFAF5', borderColor: '#FDDCAE' }}
+                                            style={{ background: '#f8f8f9', borderColor: '#ffd1b9' }}
                                         >
                                             {/* Always visible Occasion / Festival Header */}
                                             <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-orange-200/70">
                                                 <div>
-                                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9B7B5A] block mb-1">
+                                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#575b67] block mb-1">
                                                         Occasion / Festival · अवसर / पर्व
                                                     </span>
                                                     <h4 className="font-black text-sm sm:text-base text-gray-900 flex items-center gap-1.5 flex-wrap">
@@ -1486,7 +1483,7 @@ const StudentDashboard = () => {
 
                                             {/* Scheduled Dates & Days */}
                                             <div>
-                                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#9B7B5A] mb-1.5">
+                                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#575b67] mb-1.5">
                                                     Scheduled Date{grp.dates.length > 1 ? `s (${grp.dates.length} Days)` : ''} (IST)
                                                 </p>
                                                 <div className="flex flex-wrap gap-1.5">
@@ -1500,7 +1497,7 @@ const StudentDashboard = () => {
                                                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${
                                                                     isTodayDate
                                                                         ? 'bg-orange-600 text-white border-orange-600 shadow-xs'
-                                                                        : 'bg-white text-gray-800 border-[#EDE8E0]'
+                                                                        : 'bg-white text-gray-800 border-[#d9dae0]'
                                                                 }`}
                                                             >
                                                                 <IoCalendarOutline size={12} />
@@ -1569,12 +1566,12 @@ const StudentDashboard = () => {
                                                         {blocks.map((blockText, bIdx) => (
                                                             <div
                                                                 key={bIdx}
-                                                                className="p-3.5 rounded-xl bg-white border border-[#EDE8E0] space-y-2"
+                                                                className="p-3.5 rounded-xl bg-white border border-[#d9dae0] space-y-2"
                                                             >
                                                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                                                     <div className="flex items-center gap-1.5">
                                                                         <IoDocumentTextOutline size={13} className="text-orange-600" />
-                                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#9B7B5A]">
+                                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#575b67]">
                                                                             {bIdx === 0
                                                                                 ? 'Official Notice Summary (English)'
                                                                                 : 'हिंदी आधिकारिक सूचना (Hindi Version)'}
@@ -1649,10 +1646,10 @@ const StudentDashboard = () => {
                             </div>
 
                             {/* Remind Later & Got It CTA Buttons */}
-                            <div className="pt-4 mt-3 border-t border-[#EDE8E0] shrink-0 grid grid-cols-2 gap-3">
+                            <div className="pt-4 mt-3 border-t border-[#d9dae0] shrink-0 grid grid-cols-2 gap-3">
                                 <button
                                     onClick={handleRemindLaterHolidays}
-                                    className="w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm text-[#78350F] bg-[#FFF5EE] hover:bg-[#FEEBD8] border border-[#FDDCAE] flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                                    className="w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm text-[#232b39] bg-[#fff3e8] hover:bg-[#FEEBD8] border border-[#ffd1b9] flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
                                 >
                                     <IoTimeOutline size={18} className="text-orange-600 shrink-0" />
                                     <span>Remind Later</span>
@@ -1661,7 +1658,7 @@ const StudentDashboard = () => {
                                     onClick={handleAcknowledgeHolidays}
                                     className="w-full py-3.5 px-4 rounded-2xl font-black text-sm text-white flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] hover:opacity-95 cursor-pointer"
                                     style={{
-                                        background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                                        background: '#e74607',
                                         boxShadow: '0 8px 24px rgba(234,88,12,0.32)'
                                     }}
                                 >
@@ -1683,23 +1680,23 @@ const StudentDashboard = () => {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.92, y: 24 }}
                             transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                            className="w-full max-w-lg bg-white border border-[#EDE8E0] rounded-3xl shadow-2xl relative overflow-hidden p-5 sm:p-6 max-h-[90vh] flex flex-col"
-                            style={{ boxShadow: '0 24px 64px rgba(180,120,60,0.28)' }}
+                            className="w-full max-w-lg bg-white border border-[#d9dae0] rounded-3xl shadow-2xl relative overflow-hidden p-5 sm:p-6 max-h-[90vh] flex flex-col"
+                            style={{ boxShadow: '0 24px 64px rgba(35,43,57,0.28)' }}
                         >
                             {/* Top warm accent bar */}
                             <div
                                 className="absolute top-0 left-0 right-0 h-2"
-                                style={{ background: 'linear-gradient(90deg, #F97316, #F59E0B, #EA580C)' }}
+                                style={{ background: 'linear-gradient(90deg, #fb530e, #F59E0B, #c43c06)' }}
                             />
 
                             {/* Modal Header */}
-                            <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#EDE8E0] shrink-0">
+                            <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#d9dae0] shrink-0">
                                 <div className="flex items-start gap-3.5 min-w-0">
                                     <div
                                         className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white shadow-md"
                                         style={{
-                                            background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
-                                            boxShadow: '0 6px 18px rgba(249,115,22,0.30)'
+                                            background: '#e74607',
+                                            boxShadow: '0 6px 18px rgba(251,83,14,0.30)'
                                         }}
                                     >
                                         <IoCalendarOutline size={22} />
@@ -1716,7 +1713,7 @@ const StudentDashboard = () => {
                                         <h3 className="text-base sm:text-lg font-black text-gray-900 mt-1 leading-snug">
                                             Library Holiday List ({activeSelectedHolidayYear})
                                         </h3>
-                                        <p className="text-[11px] font-semibold text-[#9B7B5A]">
+                                        <p className="text-[11px] font-semibold text-[#575b67]">
                                             वार्षिक अवकाश सूची · Previous Declared, Upcoming &amp; Listed (IST)
                                         </p>
                                     </div>
@@ -1729,10 +1726,10 @@ const StudentDashboard = () => {
                                         className="relative w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer shrink-0"
                                         style={{
                                             background: showHolidayListInstructions
-                                                ? 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)'
+                                                ? '#e74607'
                                                 : '#FFFBEB',
                                             border: showHolidayListInstructions
-                                                ? '1.5px solid #EA580C'
+                                                ? '1.5px solid #c43c06'
                                                 : '1.5px solid #F59E0B',
                                             color: showHolidayListInstructions ? '#FFFFFF' : '#D97706',
                                             boxShadow: showHolidayListInstructions
@@ -1759,7 +1756,7 @@ const StudentDashboard = () => {
                                             setShowUpcomingHolidayListModal(false);
                                             setShowHolidayListInstructions(false);
                                         }}
-                                        className="w-8 h-8 rounded-xl bg-[#FFF5EE] hover:bg-[#FEEBD8] border border-[#FDDCAE] text-[#78350F] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                                        className="w-8 h-8 rounded-xl bg-[#fff3e8] hover:bg-[#FEEBD8] border border-[#ffd1b9] text-[#232b39] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                                         title="Close"
                                     >
                                         <IoCloseOutline size={18} />
@@ -1768,10 +1765,10 @@ const StudentDashboard = () => {
                             </div>
 
                             {/* Year Selector Bar (1 Jan YYYY – 31 Dec YYYY) + Category Filter Pills */}
-                            <div className="pt-3 pb-2.5 border-b border-[#EDE8E0] space-y-2.5 shrink-0">
+                            <div className="pt-3 pb-2.5 border-b border-[#d9dae0] space-y-2.5 shrink-0">
                                 {/* Select Year Row */}
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#78350F]">
+                                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#232b39]">
                                         Select Year (1 Jan – 31 Dec):
                                     </span>
                                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -1786,9 +1783,9 @@ const StudentDashboard = () => {
                                                     className={`px-3 py-1 rounded-xl text-xs font-black border transition-all cursor-pointer flex items-center gap-1.5 ${
                                                         isSelected
                                                             ? 'text-white border-orange-600 shadow-2xs'
-                                                            : 'bg-[#FFFAF5] hover:bg-[#FFF0E0] text-[#78350F] border-[#FDDCAE]'
+                                                            : 'bg-[#f8f8f9] hover:bg-[#FFF0E0] text-[#232b39] border-[#ffd1b9]'
                                                     }`}
-                                                    style={isSelected ? { background: 'linear-gradient(135deg, #F97316, #EA580C)' } : {}}
+                                                    style={isSelected ? { background: '#e74607' } : {}}
                                                 >
                                                     <span>{yr} List</span>
                                                     <span
@@ -1807,7 +1804,7 @@ const StudentDashboard = () => {
                                 </div>
 
                                 {/* Category Filter Tabs: All / Upcoming & Listed / Previous Declared */}
-                                <div className="grid grid-cols-3 gap-1.5 bg-[#F5F0EA] p-1 rounded-xl">
+                                <div className="grid grid-cols-3 gap-1.5 bg-[#f1f2f5] p-1 rounded-xl">
                                     {[
                                         { id: 'all', label: `All (${selectedYearAllHolidays.length})` },
                                         { id: 'upcoming', label: `Upcoming (${selectedYearUpcomingHolidays.length})` },
@@ -1821,8 +1818,8 @@ const StudentDashboard = () => {
                                                 onClick={() => setStudentHolidayFilter(tab.id)}
                                                 className={`py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
                                                     active
-                                                        ? 'bg-white text-[#EA580C] border border-[#FDDCAE] shadow-2xs'
-                                                        : 'text-[#78350F]/80 hover:text-[#78350F]'
+                                                        ? 'bg-white text-[#c43c06] border border-[#ffd1b9] shadow-2xs'
+                                                        : 'text-[#232b39]/80 hover:text-[#232b39]'
                                                 }`}
                                             >
                                                 {tab.label}
@@ -1842,14 +1839,14 @@ const StudentDashboard = () => {
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -8 }}
                                             transition={{ duration: 0.2 }}
-                                            className="rounded-2xl p-3.5 bg-[#FFFAF5] border border-[#FDDCAE] space-y-2.5"
+                                            className="rounded-2xl p-3.5 bg-[#f8f8f9] border border-[#ffd1b9] space-y-2.5"
                                         >
                                             {/* English Structured Block */}
-                                            <div className="p-3.5 rounded-xl bg-white border border-[#EDE8E0] space-y-2">
+                                            <div className="p-3.5 rounded-xl bg-white border border-[#d9dae0] space-y-2">
                                                 <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-dashed border-orange-200/70">
                                                     <div className="flex items-center gap-1.5">
                                                         <IoInformationCircleOutline size={15} className="text-orange-600 shrink-0" />
-                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#9B7B5A]">
+                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#575b67]">
                                                             Important Notice · English Summary
                                                         </p>
                                                     </div>
@@ -1898,11 +1895,11 @@ const StudentDashboard = () => {
                                             </div>
 
                                             {/* Hindi Structured Block */}
-                                            <div className="p-3.5 rounded-xl bg-white border border-[#EDE8E0] space-y-2">
+                                            <div className="p-3.5 rounded-xl bg-white border border-[#d9dae0] space-y-2">
                                                 <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-dashed border-orange-200/70">
                                                     <div className="flex items-center gap-1.5">
                                                         <IoDocumentTextOutline size={14} className="text-orange-600 shrink-0" />
-                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#9B7B5A]">
+                                                        <p className="text-[10px] font-black uppercase tracking-wider text-[#575b67]">
                                                             महत्वपूर्ण सूचना · हिंदी सारांश (Hindi Version)
                                                         </p>
                                                     </div>
@@ -1955,12 +1952,12 @@ const StudentDashboard = () => {
 
                                 {/* Chronological List of Holidays for Selected Year (1 Jan – 31 Dec) */}
                                 {displayedYearHolidays.length === 0 ? (
-                                    <div className="rounded-2xl p-6 bg-[#FFFAF5] border border-dashed border-[#FDDCAE] text-center">
+                                    <div className="rounded-2xl p-6 bg-[#f8f8f9] border border-dashed border-[#ffd1b9] text-center">
                                         <IoCalendarOutline size={26} className="mx-auto text-orange-300 mb-1.5" />
                                         <p className="text-xs font-extrabold text-gray-800">
                                             No holidays found in this filter for {activeSelectedHolidayYear}
                                         </p>
-                                        <p className="text-[11px] font-medium text-[#9B7B5A] mt-0.5">
+                                        <p className="text-[11px] font-medium text-[#575b67] mt-0.5">
                                             Switch filter tabs above or select another year (`1 Jan` – `31 Dec`).
                                         </p>
                                     </div>
@@ -1992,7 +1989,7 @@ const StudentDashboard = () => {
                                                     className={`rounded-2xl p-3.5 border flex items-start justify-between gap-3 transition-all ${
                                                         isPast
                                                             ? 'bg-stone-50/90 border-stone-200/90'
-                                                            : 'bg-[#FFFAF5] border-[#FDDCAE] hover:border-orange-300'
+                                                            : 'bg-[#f8f8f9] border-[#ffd1b9] hover:border-orange-300'
                                                     }`}
                                                 >
                                                     <div className="flex items-start gap-3 min-w-0">
@@ -2001,12 +1998,12 @@ const StudentDashboard = () => {
                                                             className="w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0 border text-center shadow-2xs"
                                                             style={{
                                                                 background: isToday
-                                                                    ? 'linear-gradient(135deg, #F97316, #EA580C)'
+                                                                    ? '#e74607'
                                                                     : isPast
                                                                         ? '#F5F5F4'
                                                                         : '#FFFFFF',
-                                                                borderColor: isToday ? '#EA580C' : isPast ? '#E7E5E4' : '#FDDCAE',
-                                                                color: isToday ? '#FFFFFF' : isPast ? '#57534E' : '#78350F'
+                                                                borderColor: isToday ? '#c43c06' : isPast ? '#E7E5E4' : '#ffd1b9',
+                                                                color: isToday ? '#FFFFFF' : isPast ? '#57534E' : '#232b39'
                                                             }}
                                                         >
                                                             <span className="text-[10px] font-black uppercase leading-none opacity-85">
@@ -2029,11 +2026,11 @@ const StudentDashboard = () => {
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <p className={`text-xs font-bold mt-0.5 ${isPast ? 'text-stone-500' : 'text-[#78350F]'}`}>
+                                                            <p className={`text-xs font-bold mt-0.5 ${isPast ? 'text-stone-500' : 'text-[#232b39]'}`}>
                                                                 {fullDateFormatted}
                                                             </p>
                                                             {h.isTentative && h.description && (
-                                                                <p className="text-[11px] font-medium text-[#9B7B5A] mt-1">
+                                                                <p className="text-[11px] font-medium text-[#575b67] mt-1">
                                                                     Note: {h.description}
                                                                 </p>
                                                             )}
@@ -2055,7 +2052,7 @@ const StudentDashboard = () => {
                                                                 Officially Declared
                                                             </span>
                                                         )}
-                                                        <span className="text-[10px] font-semibold text-[#9B7B5A] text-right">
+                                                        <span className="text-[10px] font-semibold text-[#575b67] text-right">
                                                             {isPast
                                                                 ? (h.isPartial
                                                                     ? `Observed (${fmt12h(h.startTime)}–${fmt12h(h.endTime)})`
@@ -2075,8 +2072,8 @@ const StudentDashboard = () => {
                             </div>
 
                             {/* Modal Footer */}
-                            <div className="pt-3.5 mt-3 border-t border-[#EDE8E0] shrink-0 flex items-center justify-between gap-3">
-                                <span className="text-[10px] font-bold text-[#9B7B5A]">
+                            <div className="pt-3.5 mt-3 border-t border-[#d9dae0] shrink-0 flex items-center justify-between gap-3">
+                                <span className="text-[10px] font-bold text-[#575b67]">
                                     1 Jan {activeSelectedHolidayYear} – 31 Dec {activeSelectedHolidayYear} · Official closures announced separately
                                 </span>
                                 <button
@@ -2087,7 +2084,7 @@ const StudentDashboard = () => {
                                     }}
                                     className="px-5 py-2.5 rounded-xl font-black text-xs text-white transition-all active:scale-95 hover:opacity-95 cursor-pointer shrink-0"
                                     style={{
-                                        background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                                        background: '#e74607',
                                         boxShadow: '0 4px 14px rgba(234,88,12,0.28)'
                                     }}
                                 >
@@ -2318,14 +2315,11 @@ const StudentDashboard = () => {
                         </div>
                         <div className="al-card p-4">
                             {leaderboardLoading ? (
-                                <div className="flex flex-col items-center justify-center py-10 gap-3">
-                                    <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#FDDCAE', borderTopColor: '#F97316' }} />
-                                    <p className="text-xs font-semibold" style={{ color: '#9B7B5A' }}>Loading leaderboard...</p>
-                                </div>
+                                <StudentLoading inline variant="list" />
                             ) : leaderboard.length === 0 ? (
                                 <div className="text-center py-10">
-                                    <IoTrophyOutline size={28} className="mx-auto mb-2" style={{ color: '#FDDCAE' }} />
-                                    <p className="text-sm font-bold" style={{ color: '#9B7B5A' }}>No students on the board yet.</p>
+                                    <IoTrophyOutline size={28} className="mx-auto mb-2" style={{ color: '#ffd1b9' }} />
+                                    <p className="text-sm font-bold" style={{ color: '#575b67' }}>No students on the board yet.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
@@ -2336,25 +2330,25 @@ const StudentDashboard = () => {
                                             : item.rank === 2
                                             ? { bg: 'rgba(148,163,184,0.08)', border: 'rgba(148,163,184,0.25)', text: '#475569', badge: '#2' }
                                             : item.rank === 3
-                                            ? { bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', text: '#9a3412', badge: '#3' }
-                                            : { bg: 'transparent', border: '#EDE8E0', text: '#9B7B5A', badge: `#${item.rank}` };
+                                            ? { bg: 'rgba(251,83,14,0.08)', border: 'rgba(251,83,14,0.25)', text: '#9a3412', badge: '#3' }
+                                            : { bg: 'transparent', border: '#d9dae0', text: '#575b67', badge: `#${item.rank}` };
                                         return (
                                             <div key={item.userId}
                                                 className="flex items-center justify-between p-3 rounded-xl transition-all duration-150"
-                                                style={{ background: isCurrentUser ? 'rgba(249,115,22,0.06)' : rankTheme.bg, border: `1px solid ${isCurrentUser ? '#FDDCAE' : rankTheme.border}` }}>
+                                                style={{ background: isCurrentUser ? 'rgba(251,83,14,0.06)' : rankTheme.bg, border: `1px solid ${isCurrentUser ? '#ffd1b9' : rankTheme.border}` }}>
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
                                                         style={{ background: rankTheme.bg, border: `1px solid ${rankTheme.border}`, color: rankTheme.text }}>{rankTheme.badge}</div>
                                                     <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 uppercase"
-                                                        style={{ background: 'linear-gradient(135deg,#FFF0E0,#FDDCAE)', border: '1px solid #FDDCAE', color: '#92400E' }}>
+                                                        style={{ background: 'linear-gradient(135deg,#FFF0E0,#ffd1b9)', border: '1px solid #ffd1b9', color: '#92400E' }}>
                                                         {item.name ? item.name.split(' ').map(w => w[0]).join('').slice(0, 2) : '?'}
                                                     </div>
                                                     <div className="min-w-0">
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="text-xs font-bold truncate" style={{ color: isCurrentUser ? '#7C2D12' : '#1A1A1A' }}>{item.name}</span>
-                                                            {isCurrentUser && <span className="text-[7px] font-black px-1 py-0.5 rounded" style={{ background: '#F97316', color: '#fff' }}>YOU</span>}
+                                                            <span className="text-xs font-bold truncate" style={{ color: isCurrentUser ? '#7C2D12' : '#11131e' }}>{item.name}</span>
+                                                            {isCurrentUser && <span className="text-[7px] font-black px-1 py-0.5 rounded" style={{ background: '#fb530e', color: '#fff' }}>YOU</span>}
                                                         </div>
-                                                        <p className="text-[10px] font-medium" style={{ color: '#9B7B5A' }}>{item.studentId || 'No ID'}</p>
+                                                        <p className="text-[10px] font-medium" style={{ color: '#575b67' }}>{item.studentId || 'No ID'}</p>
                                                     </div>
                                                 </div>
                                                 <div className="text-right shrink-0">
@@ -2419,7 +2413,7 @@ const StudentDashboard = () => {
 
                             {/* Icon */}
                             <div className="w-14 h-14 rounded-2xl mx-auto mb-3.5 flex items-center justify-center shadow-lg"
-                                style={{ background: 'linear-gradient(135deg,#f97316,#ea580c)' }}>
+                                style={{ background: '#e74607' }}>
                                 <IoSparklesOutline size={26} className="text-white" />
                             </div>
 
@@ -2832,7 +2826,7 @@ const StudentDashboard = () => {
 
                             {/* Sparkle / Award Icon */}
                             <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg"
-                                style={{ background: 'linear-gradient(135deg,#f97316,#ea580c)' }}>
+                                style={{ background: '#e74607' }}>
                                 <IoSparklesOutline size={30} className="text-white" />
                             </div>
 
@@ -2925,7 +2919,7 @@ const StudentDashboard = () => {
                                         100% { background-position: 0% 50%; }
                                     }
                                     .animated-coming-soon {
-                                        background: linear-gradient(135deg, #F97316, #EC4899, #8B5CF6, #3B82F6);
+                                        background: linear-gradient(135deg, #fb530e, #EC4899, #8B5CF6, #3B82F6);
                                         background-size: 300% 300%;
                                         -webkit-background-clip: text;
                                         -webkit-text-fill-color: transparent;
@@ -3078,12 +3072,12 @@ const StudentDashboard = () => {
                             style={{
                                 background: '#ffffff',
                                 borderRadius: '20px',
-                                boxShadow: '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(249,115,22,0.12)',
+                                boxShadow: '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(251,83,14,0.12)',
                                 maxHeight: '88vh',
                             }}
                         >
                             {/* Top orange bar */}
-                            <div style={{ height: '3px', background: 'linear-gradient(90deg, #f97316, #fb923c, #fdba74)', flexShrink: 0 }} />
+                            <div style={{ height: '3px', background: 'linear-gradient(90deg, #fb530e, #fb923c, #fdba74)', flexShrink: 0 }} />
 
                             {/* Header */}
                             <div
@@ -3093,7 +3087,7 @@ const StudentDashboard = () => {
                                 {/* Icon */}
                                 <div
                                     className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
-                                    style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)', boxShadow: '0 4px 14px rgba(249,115,22,0.30)' }}
+                                    style={{ background: '#e74607', boxShadow: '0 4px 14px rgba(251,83,14,0.30)' }}
                                 >
                                     <img src="/app-icon-192.png" alt="AL" style={{ width: '28px', height: '28px', borderRadius: '6px', objectFit: 'cover' }} />
                                 </div>
@@ -3103,7 +3097,7 @@ const StudentDashboard = () => {
                                     <div className="flex items-center gap-2 mb-0.5">
                                         <span
                                             className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md"
-                                            style={{ background: 'rgba(249,115,22,0.12)', color: '#c2410c' }}
+                                            style={{ background: 'rgba(251,83,14,0.12)', color: '#c2410c' }}
                                         >
                                             {language === 'hi' ? 'अपडेट' : 'SYSTEM UPDATE'}
                                         </span>
@@ -3121,12 +3115,12 @@ const StudentDashboard = () => {
                                             value={modalLang}
                                             onChange={(e) => setModalLang(e.target.value)}
                                             className="appearance-none pl-5 pr-2 py-1 rounded-lg text-[9px] font-black outline-none cursor-pointer"
-                                            style={{ background: 'rgba(249,115,22,0.08)', color: '#c2410c', border: '1px solid #fed7aa' }}
+                                            style={{ background: 'rgba(251,83,14,0.08)', color: '#c2410c', border: '1px solid #fed7aa' }}
                                         >
                                             <option value="en">ENG</option>
                                             <option value="hi">हिंदी</option>
                                         </select>
-                                        <div className="absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#f97316' }}>
+                                        <div className="absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#fb530e' }}>
                                             <IoLanguageOutline size={10} />
                                         </div>
                                     </div>
@@ -3159,7 +3153,7 @@ const StudentDashboard = () => {
                                 <button
                                     onClick={() => setShowUpdateModal(false)}
                                     className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-black text-white transition-all active:scale-95 hover:opacity-90"
-                                    style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)', boxShadow: '0 3px 12px rgba(249,115,22,0.30)' }}
+                                    style={{ background: '#e74607', boxShadow: '0 3px 12px rgba(251,83,14,0.30)' }}
                                 >
                                     {modalLang === 'hi' ? 'ठीक है, समझ गया' : 'Got it!'}
                                 </button>

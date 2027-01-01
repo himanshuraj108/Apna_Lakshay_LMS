@@ -46,7 +46,7 @@ const GuideCard = ({ icon: Icon, title, description, delay, idx }) => {
             <p className="text-[12px] leading-relaxed font-medium text-gray-500 flex-1">{description}</p>
             {/* Subtle arrow */}
             <div className="flex items-center gap-1 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="text-[11px] font-bold" style={{ color: accent }}>Learn more</span>
+                <span className="text-sm font-bold" style={{ color: accent }}>Learn more</span>
                 <IoChevronForward size={11} style={{ color: accent }} />
             </div>
         </motion.div>
@@ -98,20 +98,19 @@ const LmsGuideSection = () => {
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="rounded-2xl overflow-hidden mb-5"
-                style={{ boxShadow: '0 4px 20px rgba(99,102,241,0.1)', border: '1.5px solid #c4b5fd' }}
+                className="al-card overflow-hidden mb-5"
             >
-                {/* Gradient header bar */}
-                <div className="px-5 py-4 flex items-center justify-between"
-                    style={{ background: 'linear-gradient(135deg,#1e1b4b 0%,#3730a3 50%,#4f46e5 100%)' }}>
+                {/* Library guide */}
+                <div className="px-5 py-4 flex flex-wrap gap-3 items-center justify-between"
+                    style={{ background: '#232b39' }}>
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-lg"
                             style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.2)' }}>
                             <IoShieldCheckmark size={16} className="text-white" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-black text-white tracking-wide">Library Resource Center</h2>
-                            <p className="text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>Features, guidelines & daily routines</p>
+                            <h2 className="text-sm font-black text-white tracking-wide">Library guide</h2>
+                            <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>Services and library rules</p>
                         </div>
                     </div>
                     {/* Tab switcher inside header */}
@@ -120,10 +119,10 @@ const LmsGuideSection = () => {
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveTab(tab.key)}
-                                className="px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all duration-200"
+                                className="px-3 py-1.5 rounded-lg text-sm font-extrabold transition-all duration-200"
                                 style={activeTab === tab.key
-                                    ? { background: 'linear-gradient(135deg,#f97316,#fb923c)', color: '#fff', boxShadow: '0 2px 8px rgba(249,115,22,0.4)' }
-                                    : { color: 'rgba(255,255,255,0.55)' }}
+                                    ? { background: '#e74607', color: '#fff', boxShadow: '0 2px 8px rgba(249,115,22,0.4)' }
+                                    : { color: 'white' }}
                             >{tab.label}</button>
                         ))}
                     </div>
@@ -137,7 +136,7 @@ const LmsGuideSection = () => {
                                 key="features"
                                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}
-                                className="grid grid-cols-2 md:grid-cols-3 gap-3"
+                                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
                             >
                                 <GuideCard idx={0} icon={IoQrCode}    title="Smart Attendance"  description="Scan the QR code at the kiosk. Attendance marked instantly — no manual entry." delay={0} />
                                 <GuideCard idx={1} icon={IoCard}      title="Fee & Payments"    description="Track payment history, download receipts, get reminders 5 days before due date." delay={0.05} />

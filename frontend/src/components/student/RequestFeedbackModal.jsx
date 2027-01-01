@@ -43,7 +43,7 @@ const RequestFeedbackModal = ({ request, onClose }) => {
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-gray-100"
+                    className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl border border-gray-100"
                 >
                     {/* Only show standard form layout, use button to show success state */}
                     <>
@@ -52,7 +52,7 @@ const RequestFeedbackModal = ({ request, onClose }) => {
                                 <button onClick={() => handleSubmit(true)} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors">
                                     <IoClose size={20} />
                                 </button>
-                                <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 rotate-3">
+                                <div className="w-16 h-16 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 rotate-3">
                                     <IoChatboxEllipsesOutline size={32} />
                                 </div>
                                 <h3 className="text-lg font-black text-gray-900 mb-1">How did we do?</h3>

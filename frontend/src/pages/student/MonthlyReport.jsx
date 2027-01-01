@@ -1,10 +1,10 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-    IoArrowBack, IoDownloadOutline, IoCalendarOutline,
-    IoTimeOutline, IoTrophyOutline, IoCashOutline,
-    IoCheckmarkCircle, IoCloseCircle, IoChevronDown
+    IoDownloadOutline, IoCalendarOutline, IoTimeOutline, IoCashOutline, IoCheckmarkCircle, IoCloseCircle,
+    IoChevronDown,
 } from 'react-icons/io5';
 import api from '../../utils/api';
 
@@ -130,53 +130,36 @@ const MonthlyReport = () => {
     const attColor = !report ? '#111827' : report.percentage >= 75 ? '#16a34a' : report.percentage >= 50 ? '#d97706' : '#dc2626';
 
     return (
-        <div className="min-h-screen" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <div className="fixed inset-0 -z-10 pointer-events-none"
-                style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-
-            <div className="sticky top-0 z-30" style={{ background: 'rgba(247,243,236,0.92)', backdropFilter: 'blur(16px)', borderBottom: '1.5px solid #EDE8E0' }}>
-                <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
-                    <Link to="/student" className="p-2 rounded-lg transition-all" style={{ color: '#9B7B5A' }}
-                        onMouseEnter={e => { e.currentTarget.style.background='#FFF5EE'; e.currentTarget.style.color='#EA580C'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.color='#9B7B5A'; }}>
-                        <IoArrowBack size={18} />
-                    </Link>
-                    <h1 className="font-bold text-base flex-1" style={{ color: '#1A1A1A' }}>Monthly Performance Report</h1>
-                    <button onClick={handleDownload} disabled={!report || downloading || loading}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
-                        style={{ background: 'linear-gradient(135deg,#F97316,#EA580C)', color: '#fff' }}>
-                        {downloading ? <IoTimeOutline size={14} className="animate-spin" /> : <IoDownloadOutline size={14} />}
-                        {downloading ? 'Generating...' : 'Download PDF'}
-                    </button>
-                </div>
-            </div>
-
-            <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
+        <div className="al-page al-reading">
+            <PageHeading>
+                <button onClick={handleDownload} disabled={!report || downloading || loading}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                    style={{ background: '#e74607', color: '#fff' }}>
+                    {downloading ? <IoTimeOutline size={14} className="animate-spin" /> : <IoDownloadOutline size={14} />}
+                    {downloading ? 'Generating...' : 'Download PDF'}
+                </button>
+            </PageHeading>
+            <div className="space-y-5">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
                     <div className="relative flex-1">
                         <select value={month} onChange={e => setMonth(Number(e.target.value))}
                             className="w-full appearance-none rounded-xl px-4 py-3 text-sm font-medium pr-9 outline-none cursor-pointer transition-all"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', color: '#1A1A1A', boxShadow: '0 2px 8px rgba(180,120,60,0.05)' }}>
+                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#11131e', boxShadow: '0 2px 8px rgba(35,43,57,0.05)' }}>
                             {MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
                         </select>
-                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#9B7B5A' }} />
+                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
                     </div>
                     <div className="relative">
                         <select value={year} onChange={e => setYear(Number(e.target.value))}
                             className="appearance-none rounded-xl px-4 py-3 text-sm font-medium pr-9 outline-none cursor-pointer transition-all"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', color: '#1A1A1A', boxShadow: '0 2px 8px rgba(180,120,60,0.05)' }}>
+                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#11131e', boxShadow: '0 2px 8px rgba(35,43,57,0.05)' }}>
                             {years.map(y => <option key={y} value={y}>{y}</option>)}
                         </select>
-                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#9B7B5A' }} />
+                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
                     </div>
                 </motion.div>
 
-                {loading && (
-                    <div className="flex items-center justify-center py-16">
-                        <div className="w-8 h-8 rounded-full animate-spin" style={{ border: '2px solid #FDDCAE', borderTopColor: '#F97316' }} />
-                    </div>
-                )}
-
+                {loading && <StudentLoading inline />}
                 {error && !loading && (
                     <div className="rounded-xl p-4 text-sm" style={{ color: '#dc2626', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)' }}>{error}</div>
                 )}
@@ -185,30 +168,30 @@ const MonthlyReport = () => {
                     <>
                         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                             className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}>
+                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
                             <div className="p-5">
                                 <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-1 h-8 rounded-full" style={{ background: 'linear-gradient(180deg,#F97316,#EA580C)' }} />
+                                    <div className="w-1 h-8 rounded-full" style={{ background: 'linear-gradient(180deg,#fb530e,#c43c06)' }} />
                                     <div>
-                                        <p className="text-xs font-medium" style={{ color: '#9B7B5A' }}>Report for</p>
-                                        <h2 className="font-black text-lg" style={{ color: '#1A1A1A' }}>{report.monthName} {report.year}</h2>
+                                        <p className="text-xs font-medium" style={{ color: '#575b67' }}>Report for</p>
+                                        <h2 className="font-black text-lg" style={{ color: '#11131e' }}>{report.monthName} {report.year}</h2>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {[
                                         { label: 'Attendance',   value: `${report.percentage}%`,                              color: attColor   },
-                                        { label: 'Days Present', value: `${report.presentDays}/${report.totalDays}`,           color: '#1A1A1A'  },
+                                        { label: 'Days Present', value: `${report.presentDays}/${report.totalDays}`,           color: '#11131e'  },
                                         { label: 'Study Hours',  value: `${report.totalStudyHours}h ${report.totalStudyMins}m`, color: '#7c3aed' },
                                         { label: 'Overall Rank', value: report.rank ? `#${report.rank}` : 'N/A',               color: '#b45309'  },
                                     ].map((s, i) => (
-                                        <div key={i} className="rounded-xl p-3" style={{ background: '#FFFAF5', border: '1px solid #EDE8E0' }}>
-                                            <p className="text-[10px] uppercase tracking-wider mb-1 font-semibold" style={{ color: '#9B7B5A' }}>{s.label}</p>
+                                        <div key={i} className="rounded-xl p-3" style={{ background: '#f8f8f9', border: '1px solid #d9dae0' }}>
+                                            <p className="text-[10px] uppercase tracking-wider mb-1 font-semibold" style={{ color: '#575b67' }}>{s.label}</p>
                                             <p className="text-xl font-black" style={{ color: s.color }}>{s.value}</p>
                                         </div>
                                     ))}
                                 </div>
                             </div>
-                            <div className="px-5 py-3 flex items-center justify-between" style={{ background: 'linear-gradient(135deg,#F97316,#EA580C)' }}>
+                            <div className="px-5 py-3 flex items-center justify-between" style={{ background: '#e74607' }}>
                                 <div className="flex items-center gap-2">
                                     <IoCashOutline size={16} className="text-white" />
                                     <span className="text-white font-bold text-sm">Fee Status</span>
@@ -231,14 +214,14 @@ const MonthlyReport = () => {
 
                         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                             className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}>
-                            <div className="px-5 py-4 flex items-center gap-2" style={{ borderBottom: '1px solid #F0EDE8', background: '#FFFAF5' }}>
-                                <div className="w-1 h-5 rounded-full" style={{ background: 'linear-gradient(180deg,#F97316,#EA580C)' }} />
-                                <h3 className="font-bold text-sm" style={{ color: '#1A1A1A' }}>Daily Breakdown</h3>
-                                <span className="ml-auto text-xs" style={{ color: '#9B7B5A' }}>{report.dailyBreakdown.length} records</span>
+                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
+                            <div className="px-5 py-4 flex items-center gap-2" style={{ borderBottom: '1px solid #eceef2', background: '#f8f8f9' }}>
+                                <div className="w-1 h-5 rounded-full" style={{ background: 'linear-gradient(180deg,#fb530e,#c43c06)' }} />
+                                <h3 className="font-bold text-sm" style={{ color: '#11131e' }}>Daily Breakdown</h3>
+                                <span className="ml-auto text-xs" style={{ color: '#575b67' }}>{report.dailyBreakdown.length} records</span>
                             </div>
                             {report.dailyBreakdown.length === 0 ? (
-                                <div className="py-10 text-center text-sm" style={{ color: '#9B7B5A' }}>No attendance records for this month</div>
+                                <div className="py-10 text-center text-sm" style={{ color: '#575b67' }}>No attendance records for this month</div>
                             ) : (
                                 <div className="max-h-96 overflow-y-auto">
                                     {report.dailyBreakdown.map((day, i) => {
@@ -249,12 +232,12 @@ const MonthlyReport = () => {
                                         const isPresent = day.status === 'present' || (day.status === 'holiday' && !!day.entryTime);
                                         return (
                                             <div key={i} className="flex items-center gap-3 px-5 py-3"
-                                                style={{ borderBottom: i < report.dailyBreakdown.length - 1 ? '1px solid #F0EDE8' : 'none' }}>
+                                                style={{ borderBottom: i < report.dailyBreakdown.length - 1 ? '1px solid #eceef2' : 'none' }}>
                                                 <div className="w-1 h-8 rounded-full flex-shrink-0"
-                                                    style={{ background: isNeutralHoliday ? '#f59e0b' : '#F97316', opacity: (isPresent || isNeutralHoliday) ? 0.9 : 0.2 }} />
+                                                    style={{ background: isNeutralHoliday ? '#f59e0b' : '#fb530e', opacity: (isPresent || isNeutralHoliday) ? 0.9 : 0.2 }} />
                                                 <div className="min-w-[56px]">
-                                                    <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{d.getDate()} {MONTHS[d.getMonth()].slice(0,3)}</p>
-                                                    <p className="text-[10px]" style={{ color: '#9B7B5A' }}>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</p>
+                                                    <p className="text-sm font-bold" style={{ color: '#11131e' }}>{d.getDate()} {MONTHS[d.getMonth()].slice(0,3)}</p>
+                                                    <p className="text-[10px]" style={{ color: '#575b67' }}>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</p>
                                                 </div>
                                                 <div className="flex-1 flex items-center gap-2 flex-wrap">
                                                     {isNeutralHoliday && (
@@ -271,7 +254,7 @@ const MonthlyReport = () => {
                                                         : isPresent
                                                             ? <IoCheckmarkCircle size={16} style={{ color: '#10b981', display: 'inline' }} />
                                                             : <IoCloseCircle size={16} style={{ color: '#ef4444', display: 'inline' }} />}
-                                                    {day.durationMins > 0 && <p className="text-[10px] mt-0.5" style={{ color: '#9B7B5A' }}>{hrs}h {mins}m</p>}
+                                                    {day.durationMins > 0 && <p className="text-[10px] mt-0.5" style={{ color: '#575b67' }}>{hrs}h {mins}m</p>}
                                                 </div>
                                             </div>
                                         );

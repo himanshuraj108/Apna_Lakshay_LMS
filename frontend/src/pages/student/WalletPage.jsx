@@ -1,14 +1,13 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
 import {
-    IoArrowBack, IoWallet, IoPeople, IoGift, IoCopy, IoCheckmark,
-    IoTrendingUp, IoTrendingDown, IoClose, IoInformationCircle,
-    IoLogoWhatsapp, IoAlert, IoRefreshOutline,
-    IoTimeOutline, IoSparkles, IoChevronDown, IoChevronUp, IoStar,
-    IoArrowUp, IoArrowDown, IoHardwareChip, IoDocumentText,
-    IoBarChart, IoFlame, IoHandLeft
+    IoArrowBack, IoWallet, IoPeople, IoGift, IoCopy, IoCheckmark, IoTrendingUp, IoTrendingDown, IoClose,
+    IoInformationCircle, IoLogoWhatsapp, IoAlert, IoRefreshOutline, IoTimeOutline, IoSparkles, IoChevronDown,
+    IoChevronUp, IoArrowUp, IoArrowDown, IoHardwareChip, IoDocumentText, IoBarChart, IoFlame, IoHandLeft,
 } from 'react-icons/io5';
 
 /* ───── helpers ─────────────────────────────────────────── */
@@ -55,7 +54,7 @@ const statusColor = {
 };
 
 /* ── Coin chip — replaces all 🪙 occurrences ── */
-const CoinChip = ({ count, size = 'sm', color = '#F97316' }) => (
+const CoinChip = ({ count, size = 'sm', color = '#fb530e' }) => (
     <span className="inline-flex items-center gap-1 font-black" style={{ color }}>
         <IoWallet size={size === 'lg' ? 18 : 13} style={{ color }} />
         {count}
@@ -69,15 +68,15 @@ const StatCard = ({ icon: Icon, label, value, color, delay = 0 }) => (
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay, type: 'spring', stiffness: 120 }}
         className="relative rounded-2xl p-4 overflow-hidden"
-        style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}
+        style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}
     >
         <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl" style={{ background: color }} />
         <Icon size={40} className="absolute -bottom-1 -right-1 opacity-5" style={{ color }} />
         <div className="w-8 h-8 rounded-xl flex items-center justify-center mb-3" style={{ background: `${color}18` }}>
             <Icon size={15} style={{ color }} />
         </div>
-        <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: '#9B7B5A' }}>{label}</p>
-        <p className="text-xl font-black leading-none" style={{ color: '#1A1A1A' }}>{value}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>{label}</p>
+        <p className="text-xl font-black leading-none" style={{ color: '#11131e' }}>{value}</p>
     </motion.div>
 );
 
@@ -201,28 +200,19 @@ const WalletPage = () => {
     // ─── loading skeleton ─────────────────────────────────────────────
     if (loading) {
         return (
-            <div className="min-h-screen" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-                <div className="max-w-4xl mx-auto px-4 py-8">
-                    <div className="h-8 w-32 bg-gray-200 rounded-xl animate-pulse mb-8" />
-                    <div className="grid grid-cols-3 gap-3 mb-6">
-                        {[0,1,2].map(i => (
-                            <div key={i} className="h-24 bg-gray-200 rounded-2xl animate-pulse" />
-                        ))}
-                    </div>
-                    <div className="h-40 bg-gray-200 rounded-2xl animate-pulse" />
-                </div>
-            </div>
+            <StudentLoading />
         );
     }
 
     if (!referralEnabled) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 animate-fadeIn" style={{ fontFamily: "'DM Sans','Inter',sans-serif" }}>
-                <div className="max-w-md w-full mx-auto px-6 py-12 bg-white border border-gray-200 rounded-3xl shadow-xl text-center">
+            <div className="al-page al-reading">
+                <PageHeading />
+                <div className="al-card p-8 text-center">
                     <div className="w-16 h-16 bg-rose-50 border border-rose-100 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
                         <IoAlert size={32} />
                     </div>
-                    <h2 className="text-2xl font-black text-gray-900 mb-3">Wallet Disabled</h2>
+                    <h2 className="text-2xl font-black text-gray-900 mb-3">Wallet unavailable</h2>
                     <p className="text-sm text-gray-500 mb-8 leading-relaxed">
                         The referral rewards and coin wallet features have been temporarily turned off by the administration.
                     </p>
@@ -246,11 +236,7 @@ const WalletPage = () => {
     const visibleRefs = showAllReferrals ? refList : refList.slice(0, 5);
 
     return (
-        <div className="min-h-screen pb-20" style={{ background: '#F7F3EC', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-
-            {/* ── fixed bg pattern ─ */}
-            <div className="fixed inset-0 -z-10 pointer-events-none"
-                style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+        <div>
 
             {/* ── Toast ─ */}
             <AnimatePresence>
@@ -269,24 +255,13 @@ const WalletPage = () => {
                 )}
             </AnimatePresence>
 
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+            <div className="al-page al-reading">
 
                 {/* ── Header ─ */}
-                <motion.div initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 mb-7">
-                    <Link to="/student">
-                        <motion.button whileHover={{ x: -3 }} whileTap={{ scale: 0.96 }}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all shadow-sm" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", color: "#78350F" }}>
-                            <IoArrowBack size={15} /> <span className="hidden sm:inline">Dashboard</span>
-                        </motion.button>
-                    </Link>
-                    <div>
-                        <h1 className="text-2xl sm:text-3xl font-black" style={{ color: "#1A1A1A" }}>Lakshay Wallet</h1>
-                        <p className="text-sm mt-0.5" style={{ color: "#9B7B5A" }}>Earn &amp; spend coins, share your referral</p>
-                    </div>
-                </motion.div>
+                <PageHeading />
 
                 {/* ── Tabs ─ */}
-                <div className="flex gap-1.5 mb-6 p-1 rounded-2xl w-fit" style={{ background: '#F5F0EA', border: '1.5px solid #EDE8E0' }}>
+                <div className="al-switch flex gap-1.5 mb-6 p-1 rounded-2xl w-fit max-w-full overflow-auto" style={{ background: '#f1f2f5', border: '1.5px solid #d9dae0' }}>
                     {[
                         { key: 'wallet',   label: 'Coin Wallet', icon: IoWallet,      show: true },
                         { key: 'referral', label: 'Referral',    icon: IoPeople,      show: referral?.enabled === true },
@@ -295,8 +270,8 @@ const WalletPage = () => {
                         <button key={key} onClick={() => setTab(key)}
                             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
                             style={tab === key
-                                ? { background: '#FFFFFF', color: '#EA580C', border: '1.5px solid #FDDCAE', boxShadow: '0 2px 6px rgba(249,115,22,0.1)' }
-                                : { color: '#9B7B5A', border: '1.5px solid transparent' }}>
+                                ? { background: '#FFFFFF', color: '#c43c06', border: '1.5px solid #ffd1b9', boxShadow: '0 2px 6px rgba(251,83,14,0.1)' }
+                                : { color: '#575b67', border: '1.5px solid transparent' }}>
                             <Icon size={14} /> {label}
                         </button>
                     ))}
@@ -311,7 +286,7 @@ const WalletPage = () => {
                         {/* Expiry warning */}
                         {wallet?.coinExpiresAt && (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                                className="flex items-center gap-3 px-4 py-3 bg-[#FFF5EE] border border-[#FDDCAE] rounded-2xl mb-5 text-amber-700 text-sm font-medium">
+                                className="flex items-center gap-3 px-4 py-3 bg-[#fff3e8] border border-[#ffd1b9] rounded-2xl mb-5 text-amber-700 text-sm font-medium">
                                 <IoAlert size={16} className="text-amber-500 shrink-0" />
                                 Coins expire on <strong>{fmtDate(wallet.coinExpiresAt)}</strong>. Stay active to reset expiry!
                             </motion.div>
@@ -327,7 +302,7 @@ const WalletPage = () => {
                         {/* Big balance display */}
                         <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}
                             className="relative rounded-3xl overflow-hidden mb-6 text-white"
-                            style={{ background: 'linear-gradient(135deg, #EA580C 0%, #F97316 50%, #F59E0B 100%)', boxShadow: '0 20px 50px rgba(249,115,22,0.25)' }}>
+                            style={{ background: 'linear-gradient(135deg, #c43c06 0%, #fb530e 50%, #F59E0B 100%)', boxShadow: '0 20px 50px rgba(251,83,14,0.25)' }}>
                             <div className="absolute inset-0 opacity-10"
                                 style={{ backgroundImage: 'radial-gradient(circle at 1px 1px,rgba(255,255,255,0.4) 1px,transparent 0)', backgroundSize: '24px 24px' }} />
                             <div className="relative px-6 py-7">
@@ -365,7 +340,7 @@ const WalletPage = () => {
 
                         {/* Full Bilingual Instructions */}
                         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                            className="rounded-2xl p-5" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}>
+                            className="rounded-2xl p-5" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
 
                             {/* Header + Language Selector */}
                             <div className="flex items-center justify-between mb-4">
@@ -431,7 +406,7 @@ const WalletPage = () => {
                                         ))}
                                     </div>
 
-                                    <div className="px-3 py-2.5 bg-[#FFF5EE] border border-[#FDDCAE] rounded-xl flex items-start gap-2">
+                                    <div className="px-3 py-2.5 bg-[#fff3e8] border border-[#ffd1b9] rounded-xl flex items-start gap-2">
                                         <IoAlert size={14} className="text-amber-500 shrink-0 mt-0.5" />
                                         <p className="text-xs text-amber-700 leading-relaxed">
                                             <strong>Note:</strong> Coins have an expiry period set by the admin. Stay active to keep your coins valid. Expired coins cannot be recovered.
@@ -485,7 +460,7 @@ const WalletPage = () => {
                                         ))}
                                     </div>
 
-                                    <div className="px-3 py-2.5 bg-[#FFF5EE] border border-[#FDDCAE] rounded-xl flex items-start gap-2">
+                                    <div className="px-3 py-2.5 bg-[#fff3e8] border border-[#ffd1b9] rounded-xl flex items-start gap-2">
                                         <IoAlert size={14} className="text-amber-500 shrink-0 mt-0.5" />
                                         <p className="text-xs text-amber-700 leading-relaxed">
                                             <strong>ध्यान दें:</strong> कॉइन की एक्सपायरी डेट एडमिन द्वारा तय की जाती है। एक्टिव रहें ताकि आपके कॉइन वैलिड रहें। एक्सपायर हुए कॉइन वापस नहीं मिलेंगे।
@@ -549,8 +524,8 @@ const WalletPage = () => {
                                 {/* Referral list */}
                                 {refList.length > 0 && (
                                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}
-                                        className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}>
-                                        <div className="px-5 py-4 flex items-center gap-2" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
+                                        className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
+                                        <div className="px-5 py-4 flex items-center gap-2" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
                                             <div className="w-6 h-6 rounded-lg bg-emerald-50 flex items-center justify-center">
                                                 <IoPeople size={13} className="text-emerald-500" />
                                             </div>
@@ -599,8 +574,8 @@ const WalletPage = () => {
                 {/* ══════════════════════════ HISTORY TAB ══════════════════════════ */}
                 {tab === 'history' && (
                     <motion.div key="history" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                        <div className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #EDE8E0", boxShadow: "0 4px 20px rgba(180,120,60,0.07)" }}>
-                            <div className="px-5 py-4 flex items-center justify-between" style={{ background: "#FFFAF5", borderBottom: "1.5px solid #EDE8E0" }}>
+                        <div className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
+                            <div className="px-5 py-4 flex items-center justify-between" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
                                 <div className="flex items-center gap-2">
                                     <div className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center">
                                         <IoTimeOutline size={13} className="text-indigo-500" />
@@ -614,9 +589,7 @@ const WalletPage = () => {
                             </div>
 
                             {txnLoading ? (
-                                <div className="p-6 space-y-3">
-                                    {[0,1,2,3].map(i => <div key={i} className="h-14 bg-gray-100 rounded-xl animate-pulse" />)}
-                                </div>
+                                <StudentLoading inline variant="list" />
                             ) : transactions.length === 0 ? (
                                 <div className="py-16 text-center text-gray-400 text-sm">No transactions yet.</div>
                             ) : (
@@ -738,7 +711,7 @@ const WalletPage = () => {
                         <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                             onClick={handleRedeem}
                             disabled={redeemLoading || !redeemType || !redeemCoins}
-                            className="w-full py-3.5 text-white rounded-2xl font-black text-sm shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: "linear-gradient(135deg,#F97316,#EA580C)" }}>
+                            className="w-full py-3.5 text-white rounded-2xl font-black text-sm shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: "#e74607" }}>
                             {redeemLoading ? 'Processing...' : 'Confirm Redemption'}
                         </motion.button>
                     </motion.div>

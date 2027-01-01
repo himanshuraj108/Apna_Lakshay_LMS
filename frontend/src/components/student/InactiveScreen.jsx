@@ -16,9 +16,7 @@ const InactiveScreen = ({ user, onLogout }) => {
         <div
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
             style={{
-                backgroundColor: '#FAF6F0',
-                backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.08) 1px, transparent 0)',
-                backgroundSize: '28px 28px'
+                backgroundColor: '#f8f8f9'
             }}
         >
             <motion.div
@@ -27,7 +25,7 @@ const InactiveScreen = ({ user, onLogout }) => {
                 transition={{ duration: 0.28, ease: 'easeOut' }}
                 className="relative z-10 w-full max-w-lg my-auto"
             >
-                <div className="bg-white border border-[#EDE8E0] rounded-3xl shadow-xl overflow-hidden">
+                <div className="bg-white border border-[#d9dae0] rounded-3xl shadow-xl overflow-hidden">
                     {/* Top Status Border */}
                     <div className={`h-1.5 w-full ${isAwaited ? 'bg-amber-500' : 'bg-rose-500'}`} />
 
@@ -63,7 +61,7 @@ const InactiveScreen = ({ user, onLogout }) => {
                         </div>
 
                         {/* Scholar Snapshot Card */}
-                        <div className="bg-[#FAF6F0] border border-[#EDE8E0] rounded-2xl p-4 mb-5">
+                        <div className="bg-[#FAF6F0] border border-[#d9dae0] rounded-2xl p-4 mb-5">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-3">
                                 Scholar Information
                             </p>
@@ -125,7 +123,7 @@ const InactiveScreen = ({ user, onLogout }) => {
                                 onClick={onLogout}
                                 whileHover={{ scale: 1.01 }}
                                 whileTap={{ scale: 0.98 }}
-                                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-stone-50 border border-[#EDE8E0] text-stone-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-stone-50 border border-[#d9dae0] text-stone-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
                             >
                                 <IoLogOutOutline size={15} />
                                 <span>Sign Out</span>
@@ -134,7 +132,7 @@ const InactiveScreen = ({ user, onLogout }) => {
                     </div>
 
                     {/* Footer */}
-                    <div className="px-6 py-3 bg-[#FAF6F0] border-t border-[#EDE8E0] text-center">
+                    <div className="px-6 py-3 bg-[#FAF6F0] border-t border-[#d9dae0] text-center">
                         <p className="text-[11px] text-stone-500 font-medium">
                             Apna Lakshay Library Management System
                         </p>
