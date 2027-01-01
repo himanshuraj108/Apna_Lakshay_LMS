@@ -241,7 +241,7 @@ export default function AttendanceFloatingBtn() {
     return (
         <>
             {step === STEPS.CLOSED && (
-                <button type="button" onClick={() => setStep(STEPS.PHONE)}>
+                <button type="button" className="al-attendance-pulse" onClick={() => setStep(STEPS.PHONE)}>
                     <IoQrCode size={20} /> Mark attendance
                 </button>
             )}

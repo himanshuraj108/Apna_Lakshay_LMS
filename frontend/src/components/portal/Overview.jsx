@@ -20,7 +20,7 @@ function AttendanceButton({ loading, onCamera, onManual, manualEnabled, windowTe
     const { language } = useLanguage();
     return (
         <>
-            <button className="al-button" disabled={loading} onClick={() => {
+            <button className={windowText ? 'al-button' : 'al-button al-attendance-pulse'} disabled={loading} onClick={() => {
                 if (!manualEnabled && !windowText) onCamera();
                 else dialog.current.showModal();
             }}>

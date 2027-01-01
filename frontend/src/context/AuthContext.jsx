@@ -17,14 +17,12 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [systemStatus, setSystemStatus] = useState('active');
     const [isSubAdminVerified, setSubAdminVerified] = useState(false);
-    const [forceDoubtBoard, setForceDoubtBoard] = useState(false);
 
     const checkSystemStatus = async () => {
         try {
             const response = await api.get('/settings/public');
             if (response.data.success && response.data.settings) {
                 setSystemStatus(response.data.settings.systemStatus || 'active');
-                setForceDoubtBoard(!!response.data.settings.forceDoubtBoard);
             }
         } catch (error) {
             console.error('Failed to check system status:', error);
@@ -119,7 +117,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const value = {
-        user, setUser, loading, systemStatus, forceDoubtBoard,
+        user, setUser, loading, systemStatus,
         isSubAdminVerified, setSubAdminVerified,
         checkSystemStatus, checkAuth, login, logout,
         executeLogout, cancelLogout, promptLogout: () => setShowLogoutModal(true),

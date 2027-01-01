@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, lazy, Suspense, useRef, useState, Component } from 'react';
+import { useEffect, lazy, Suspense, useRef, Component } from 'react';
 import { useAuth } from './context/AuthContext';
 import StudentWorkspace from './components/portal/StudentWorkspace';
 import { StudentStartup } from './components/portal/StudentLoading';
@@ -8,7 +8,6 @@ import SubAdminPinGuard from './components/admin/SubAdminPinGuard';
 import { useSocket } from './hooks/useSocket';
 import PwaInstallBanner from './components/ui/PwaInstallBanner';
 import PinLockScreen from './components/ui/PinLockScreen';
-import ForcedDoubtOverlay from './components/ForcedDoubtOverlay';
 
 // Error boundary — catches lazy-load failures so they don't silently redirect
 class RouteErrorBoundary extends Component {
@@ -244,20 +243,9 @@ const VideoLearning = lazy(() => import('./pages/student/VideoLearning'));
 const FindASeat = lazy(() => import('./pages/student/FindASeat'));
 
 function App() {
-    const { user, loading, systemStatus, forceDoubtBoard } = useAuth();
+    const { user, loading, systemStatus } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
-    // When student firstly enters, it will show if admin has toggle ON
-    // Clicking the red cross will dismiss it for the current viewing session
-    const [doubtDismissed, setDoubtDismissed] = useState(false);
-
-    // When admin turns force OFF, reset dismissed so it triggers again when turned ON
-    useEffect(() => {
-        if (!forceDoubtBoard) {
-            setDoubtDismissed(false);
-        }
-    }, [forceDoubtBoard]);
-
     // Ensure viewport is always responsive across all routes
     useEffect(() => {
         let viewport = document.querySelector('meta[name="viewport"]');
@@ -391,10 +379,6 @@ function App() {
                 <PwaInstallBanner />
             </Suspense>
             </RouteErrorBoundary>
-            {/* Doubt Board launcher & tour: shown to active students */}
-            {user?.role === 'student' && user?.isActive && !doubtDismissed && location.pathname !== '/student/doubt' && (!studentRoute || forceDoubtBoard) && (
-                <ForcedDoubtOverlay onClose={() => setDoubtDismissed(true)} />
-            )}
         </PinLockScreen>
     );
 }
