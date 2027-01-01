@@ -1,10 +1,10 @@
+import { StudentLoading } from '../../components/portal/StudentLoading';
+import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    IoArrowBack, IoCalendarOutline, IoSparklesOutline,
-    IoChevronDownOutline, IoCheckmarkCircleOutline, IoAlertCircleOutline,
-    IoTimeOutline, IoBookOutline, IoBulbOutline
+    IoCalendarOutline, IoSparklesOutline, IoChevronDownOutline, IoCheckmarkCircleOutline, IoAlertCircleOutline,
+    IoTimeOutline, IoBulbOutline,
 } from 'react-icons/io5';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -109,57 +109,21 @@ const AIStudyPlanner = () => {
     };
 
     return (
-        <div className="min-h-screen" style={{
-            background: '#F7F3EC',
-            fontFamily: "'DM Sans','Inter',sans-serif",
-            position: 'relative',
-        }}>
-            {/* Dot grid overlay */}
-            <div style={{
-                position: 'fixed',
-                inset: 0,
-                backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)',
-                backgroundSize: '28px 28px',
-                pointerEvents: 'none',
-                zIndex: 0,
-            }} />
-
-            {/* Header */}
-            <div className="sticky top-0 z-30 border-b" style={{
-                background: 'rgba(247,243,236,0.92)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                borderColor: '#EDE8E0',
-            }}>
-                <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
-                    <Link to="/student" className="p-2 rounded-lg transition-all" style={{
-                        background: '#FFFFFF',
-                        border: '1.5px solid #EDE8E0',
-                        color: '#78350F',
-                    }}>
-                        <IoArrowBack size={18} />
-                    </Link>
-                    <div className="flex items-center gap-2 flex-1">
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'rgba(249,115,22,0.1)' }}>
-                            <IoSparklesOutline size={14} style={{ color: '#F97316' }} />
-                        </div>
-                        <h1 className="font-bold text-base" style={{ color: '#1A1A1A' }}>AI Study Plan Generator</h1>
-                    </div>
-                    {step === 'result' && (
-                        <button onClick={() => { setStep('form'); setPlan(null); }}
-                            className="text-xs font-bold px-3 py-1.5 rounded-xl transition-all"
-                            style={{
-                                background: '#FFFFFF',
-                                border: '1.5px solid #EDE8E0',
-                                color: '#78350F',
-                            }}>
-                            New Plan
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            <div className="max-w-3xl mx-auto px-4 py-6" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="al-page al-reading">
+            <PageHeading>
+                {step === 'result' && (
+                    <button onClick={() => { setStep('form'); setPlan(null); }}
+                        className="text-xs font-bold px-3 py-1.5 rounded-xl transition-all"
+                        style={{
+                            background: '#FFFFFF',
+                            border: '1.5px solid #d9dae0',
+                            color: '#232b39',
+                        }}>
+                        New Plan
+                    </button>
+                )}
+            </PageHeading>
+            <div className="space-y-5">
                 <AnimatePresence mode="wait">
 
                     {/* FORM */}
@@ -168,97 +132,97 @@ const AIStudyPlanner = () => {
                             className="space-y-5">
                             <div className="rounded-2xl overflow-hidden" style={{
                                 background: '#FFFFFF',
-                                border: '1.5px solid #EDE8E0',
-                                boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                border: '1.5px solid #d9dae0',
+                                boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                             }}>
                                 <div className="px-5 py-4" style={{
-                                    borderBottom: '1.5px solid #EDE8E0',
-                                    background: '#FFFAF5',
+                                    borderBottom: '1.5px solid #d9dae0',
+                                    background: '#f8f8f9',
                                 }}>
-                                    <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>Configure Your Plan</p>
-                                    <p className="text-xs mt-0.5" style={{ color: '#9B7B5A' }}>AI will create a personalized week-wise study schedule</p>
+                                    <p className="text-sm font-bold" style={{ color: '#11131e' }}>Configure Your Plan</p>
+                                    <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>AI will create a personalized week-wise study schedule</p>
                                 </div>
                                 <div className="p-5 space-y-5">
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#9B7B5A' }}>Target Exam</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Target Exam</label>
                                         <div className="relative">
                                             <select value={form.examTarget} onChange={e => setForm(f => ({ ...f, examTarget: e.target.value }))}
                                                 className="w-full appearance-none rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
                                                 style={{
-                                                    background: '#FFFAF5',
-                                                    border: '1.5px solid #EDE8E0',
-                                                    color: '#1A1A1A',
+                                                    background: '#f8f8f9',
+                                                    border: '1.5px solid #d9dae0',
+                                                    color: '#11131e',
                                                 }}
-                                                onFocus={e => { e.target.style.borderColor = '#F97316'; e.target.style.boxShadow = '0 0 0 3px rgba(249,115,22,0.12)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#EDE8E0'; e.target.style.boxShadow = 'none'; }}>
+                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
+                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}>
                                                 <option value="">Select exam...</option>
                                                 {EXAM_OPTIONS.map(e => <option key={e} value={e}>{e}</option>)}
                                                 <option value="Other">Other (Type custom exam...)</option>
                                             </select>
-                                            <IoChevronDownOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#9B7B5A' }} />
+                                            <IoChevronDownOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
                                         </div>
                                         {form.examTarget === 'Other' && (
                                             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
-                                                <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#9B7B5A' }}>Custom Target Exam</label>
+                                                <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Custom Target Exam</label>
                                                 <input type="text" value={customExam}
                                                     onChange={e => setCustomExam(e.target.value)}
                                                     placeholder="e.g. UPSC NDA, GATE, CAT..."
                                                     className="w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
                                                     style={{
-                                                        background: '#FFFAF5',
-                                                        border: '1.5px solid #EDE8E0',
-                                                        color: '#1A1A1A',
+                                                        background: '#f8f8f9',
+                                                        border: '1.5px solid #d9dae0',
+                                                        color: '#11131e',
                                                     }}
-                                                    onFocus={e => { e.target.style.borderColor = '#F97316'; e.target.style.boxShadow = '0 0 0 3px rgba(249,115,22,0.12)'; }}
-                                                    onBlur={e => { e.target.style.borderColor = '#EDE8E0'; e.target.style.boxShadow = 'none'; }} />
+                                                    onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
+                                                    onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
                                             </motion.div>
                                         )}
                                     </div>
 
                                     {/* Exam Date */}
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#9B7B5A' }}>Exam Date</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Exam Date</label>
                                         <div className="relative">
                                             <input type="date" value={form.examDate}
                                                 min={new Date().toISOString().split('T')[0]}
                                                 onChange={e => setForm(f => ({ ...f, examDate: e.target.value }))}
                                                 className="w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
                                                 style={{
-                                                    background: '#FFFAF5',
-                                                    border: '1.5px solid #EDE8E0',
-                                                    color: '#1A1A1A',
+                                                    background: '#f8f8f9',
+                                                    border: '1.5px solid #d9dae0',
+                                                    color: '#11131e',
                                                 }}
-                                                onFocus={e => { e.target.style.borderColor = '#F97316'; e.target.style.boxShadow = '0 0 0 3px rgba(249,115,22,0.12)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#EDE8E0'; e.target.style.boxShadow = 'none'; }} />
-                                            <IoCalendarOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#9B7B5A' }} />
+                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
+                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
+                                            <IoCalendarOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
                                         </div>
                                     </div>
 
                                     {/* Study Hours */}
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#9B7B5A' }}>
-                                            Study Hours Per Day — <span style={{ color: '#EA580C' }}>{form.studyHoursPerDay} hrs</span>
+                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>
+                                            Study Hours Per Day — <span style={{ color: '#c43c06' }}>{form.studyHoursPerDay} hrs</span>
                                         </label>
                                         <input type="range" min={2} max={12} step={1}
                                             value={form.studyHoursPerDay}
                                             onChange={e => setForm(f => ({ ...f, studyHoursPerDay: parseInt(e.target.value) }))}
                                             className="w-full accent-orange-500" />
-                                        <div className="flex justify-between text-[10px] mt-1" style={{ color: '#9B7B5A' }}>
+                                        <div className="flex justify-between text-[10px] mt-1" style={{ color: '#575b67' }}>
                                             <span>2 hrs</span><span>12 hrs</span>
                                         </div>
                                     </div>
 
                                     {/* Weak Subjects */}
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#9B7B5A' }}>Weak Subjects (optional)</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Weak Subjects (optional)</label>
                                         <div className="flex flex-wrap gap-2">
                                             {SUBJECTS.map(sub => (
                                                 <button key={sub} onClick={() => toggleSubject(sub)}
                                                     className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all"
                                                     style={{
-                                                        background: form.weakSubjects.includes(sub) ? 'rgba(249,115,22,0.1)' : 'transparent',
-                                                        borderColor: form.weakSubjects.includes(sub) ? 'rgba(249,115,22,0.4)' : '#EDE8E0',
-                                                        color: form.weakSubjects.includes(sub) ? '#F97316' : '#9B7B5A',
+                                                        background: form.weakSubjects.includes(sub) ? 'rgba(251,83,14,0.1)' : 'transparent',
+                                                        borderColor: form.weakSubjects.includes(sub) ? 'rgba(251,83,14,0.4)' : '#d9dae0',
+                                                        color: form.weakSubjects.includes(sub) ? '#fb530e' : '#575b67',
                                                     }}>
                                                     {sub}
                                                 </button>
@@ -275,29 +239,30 @@ const AIStudyPlanner = () => {
 
                                     <button onClick={handleGenerate}
                                         className="w-full py-3.5 rounded-xl font-extrabold text-white text-sm transition-all hover:opacity-90 active:scale-[0.98]"
-                                        style={{ background: 'linear-gradient(135deg, #F97316, #EA580C)' }}>
+                                        style={{ background: '#e74607' }}>
                                         Generate Study Plan with AI
                                     </button>
                                 </div>
                             </div>
 
                             {/* Recent History Card */}
-                            {history.length > 0 && (
+                            {historyLoading && <StudentLoading inline variant="compact" message="Loading history…" />}
+                            {!historyLoading && history.length > 0 && (
                                 <div className="rounded-2xl overflow-hidden mt-6" style={{
                                     background: '#FFFFFF',
-                                    border: '1.5px solid #EDE8E0',
-                                    boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                    border: '1.5px solid #d9dae0',
+                                    boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                                 }}>
                                     <div className="px-5 py-4 flex justify-between items-center" style={{
-                                        borderBottom: '1.5px solid #EDE8E0',
-                                        background: '#FFFAF5',
+                                        borderBottom: '1.5px solid #d9dae0',
+                                        background: '#f8f8f9',
                                     }}>
                                         <div>
-                                            <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#1A1A1A' }}>
-                                                <IoTimeOutline style={{ color: '#F97316' }} />
+                                            <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#11131e' }}>
+                                                <IoTimeOutline style={{ color: '#fb530e' }} />
                                                 Recent Study Plans
                                             </p>
-                                            <p className="text-xs mt-0.5" style={{ color: '#9B7B5A' }}>Click any past plan to restore and view it instantly</p>
+                                            <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>Click any past plan to restore and view it instantly</p>
                                         </div>
                                     </div>
                                     <div className="max-h-60 overflow-y-auto">
@@ -310,22 +275,22 @@ const AIStudyPlanner = () => {
                                                     setStep('result');
                                                 }}
                                                 className="w-full text-left px-5 py-3.5 transition-colors flex justify-between items-center group"
-                                                style={{ borderBottom: '1px solid #F0EDE8' }}
-                                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(249,115,22,0.04)'}
+                                                style={{ borderBottom: '1px solid #eceef2' }}
+                                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(251,83,14,0.04)'}
                                                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                             >
                                                 <div className="pr-4 min-w-0 flex-1">
-                                                    <p className="text-xs font-bold truncate" style={{ color: '#1A1A1A' }}>
+                                                    <p className="text-xs font-bold truncate" style={{ color: '#11131e' }}>
                                                         {item.payload?.summary || item.details || 'Study Plan'}
                                                     </p>
-                                                    <p className="text-[10px] font-medium mt-1 truncate" style={{ color: '#9B7B5A' }}>
+                                                    <p className="text-[10px] font-medium mt-1 truncate" style={{ color: '#575b67' }}>
                                                         {new Date(item.createdAt).toLocaleString()}
                                                     </p>
                                                 </div>
                                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0" style={{
-                                                    background: 'rgba(249,115,22,0.08)',
-                                                    border: '1px solid #FDDCAE',
-                                                    color: '#EA580C',
+                                                    background: 'rgba(251,83,14,0.08)',
+                                                    border: '1px solid #ffd1b9',
+                                                    color: '#c43c06',
                                                 }}>
                                                     Restore
                                                 </span>
@@ -339,22 +304,9 @@ const AIStudyPlanner = () => {
 
                     {/* LOADING */}
                     {step === 'loading' && (
-                        <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                            className="flex flex-col items-center justify-center py-32 gap-4">
-                            <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{
-                                background: 'rgba(249,115,22,0.1)',
-                                border: '1px solid rgba(249,115,22,0.2)',
-                            }}>
-                                <IoSparklesOutline size={28} className="animate-pulse" style={{ color: '#F97316' }} />
-                            </div>
-                            <p className="font-bold text-base" style={{ color: '#1A1A1A' }}>AI is building your plan...</p>
-                            <p className="text-sm" style={{ color: '#9B7B5A' }}>This takes a few seconds</p>
-                            <div className="flex gap-1.5 mt-2">
-                                {[0, 1, 2].map(i => (
-                                    <span key={i} className="w-2 h-2 rounded-full"
-                                        style={{ background: '#F97316', animation: `pulse 1.2s ease ${i * 0.2}s infinite` }} />
-                                ))}
-                            </div>
+                        <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="al-card p-6">
+                            <p className="text-lg font-bold mb-5">Building your study plan…</p>
+                            <StudentLoading inline variant="form" message="Building your study plan…" />
                         </motion.div>
                     )}
 
@@ -365,19 +317,19 @@ const AIStudyPlanner = () => {
                             {/* Summary Card */}
                             <div className="rounded-2xl overflow-hidden" style={{
                                 background: '#FFFFFF',
-                                border: '1.5px solid #EDE8E0',
-                                boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                border: '1.5px solid #d9dae0',
+                                boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                             }}>
-                                <div className="px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(249,115,22,0.04)' }}>
+                                <div className="px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(251,83,14,0.04)' }}>
                                     <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{
-                                        background: 'rgba(249,115,22,0.1)',
-                                        border: '1px solid rgba(249,115,22,0.2)',
+                                        background: 'rgba(251,83,14,0.1)',
+                                        border: '1px solid rgba(251,83,14,0.2)',
                                     }}>
-                                        <IoSparklesOutline size={18} style={{ color: '#F97316' }} />
+                                        <IoSparklesOutline size={18} style={{ color: '#fb530e' }} />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{plan.summary}</p>
-                                        <p className="text-xs mt-0.5" style={{ color: '#9B7B5A' }}>{formatDaysLeft(plan.daysLeft)} ({plan.daysLeft} days)</p>
+                                        <p className="text-sm font-bold" style={{ color: '#11131e' }}>{plan.summary}</p>
+                                        <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>{formatDaysLeft(plan.daysLeft)} ({plan.daysLeft} days)</p>
                                     </div>
                                 </div>
                             </div>
@@ -386,47 +338,47 @@ const AIStudyPlanner = () => {
                             {plan.roadmap && plan.roadmap.length > 0 && (
                                 <div className="rounded-2xl overflow-hidden" style={{
                                     background: '#FFFFFF',
-                                    border: '1.5px solid #EDE8E0',
-                                    boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                    border: '1.5px solid #d9dae0',
+                                    boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                                 }}>
                                     <div className="px-5 py-4" style={{
-                                        borderBottom: '1.5px solid #EDE8E0',
-                                        background: '#FFFAF5',
+                                        borderBottom: '1.5px solid #d9dae0',
+                                        background: '#f8f8f9',
                                     }}>
-                                        <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#1A1A1A' }}>
-                                            <IoCalendarOutline style={{ color: '#F97316' }} />
+                                        <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#11131e' }}>
+                                            <IoCalendarOutline style={{ color: '#fb530e' }} />
                                             Long-Term Preparation Roadmap
                                         </p>
-                                        <p className="text-xs mt-0.5" style={{ color: '#9B7B5A' }}>Your study timeline divided into targeted phases</p>
+                                        <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>Your study timeline divided into targeted phases</p>
                                     </div>
                                     <div className="p-5 space-y-4">
                                         {plan.roadmap.map((phase, idx) => (
                                             <div key={idx} className="flex gap-4 relative">
                                                 {idx < plan.roadmap.length - 1 && (
-                                                    <div className="absolute left-[15px] top-8 bottom-[-16px] w-[2px]" style={{ backgroundColor: '#EDE8E0' }}></div>
+                                                    <div className="absolute left-[15px] top-8 bottom-[-16px] w-[2px]" style={{ backgroundColor: '#d9dae0' }}></div>
                                                 )}
                                                 <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 z-10 transition-all"
                                                     style={phase.status === 'active'
-                                                        ? { background: 'linear-gradient(135deg,#F97316,#EA580C)', color: '#FFFFFF', boxShadow: '0 4px 10px rgba(249,115,22,0.35)' }
-                                                        : { background: '#F5F0EA', color: '#9B7B5A' }
+                                                        ? { background: '#e74607', color: '#FFFFFF', boxShadow: '0 4px 10px rgba(251,83,14,0.35)' }
+                                                        : { background: '#f1f2f5', color: '#575b67' }
                                                     }>
                                                     {phase.phase || (idx + 1)}
                                                 </div>
                                                 <div className="flex-1 min-w-0 pb-2">
                                                     <div className="flex justify-between items-start flex-wrap gap-1">
-                                                        <p className="text-sm font-bold" style={{ color: phase.status === 'active' ? '#EA580C' : '#1A1A1A' }}>{phase.title}</p>
+                                                        <p className="text-sm font-bold" style={{ color: phase.status === 'active' ? '#c43c06' : '#11131e' }}>{phase.title}</p>
                                                         <span className="text-[10px] font-black px-2 py-0.5 rounded-lg border shrink-0" style={{
-                                                            color: '#9B7B5A',
-                                                            background: '#F5F0EA',
-                                                            borderColor: '#EDE8E0',
+                                                            color: '#575b67',
+                                                            background: '#f1f2f5',
+                                                            borderColor: '#d9dae0',
                                                         }}>{phase.duration}</span>
                                                     </div>
-                                                    <p className="text-xs mt-1 leading-relaxed" style={{ color: '#9B7B5A' }}>{phase.focus}</p>
+                                                    <p className="text-xs mt-1 leading-relaxed" style={{ color: '#575b67' }}>{phase.focus}</p>
                                                     {phase.status === 'active' && (
                                                         <span className="inline-block text-[9px] font-bold px-2 py-0.5 rounded-md mt-2" style={{
-                                                            color: '#EA580C',
-                                                            background: 'rgba(249,115,22,0.08)',
-                                                            border: '1px solid #FDDCAE',
+                                                            color: '#c43c06',
+                                                            background: 'rgba(251,83,14,0.08)',
+                                                            border: '1px solid #ffd1b9',
                                                         }}>Active Phase (Detailed Daily Schedule below)</span>
                                                     )}
                                                 </div>
@@ -443,9 +395,9 @@ const AIStudyPlanner = () => {
                                         className="flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border transition-all"
                                         style={{
                                             background: '#FFFFFF',
-                                            borderColor: activeWeek === i ? '#FDDCAE' : '#EDE8E0',
-                                            color: activeWeek === i ? '#EA580C' : '#9B7B5A',
-                                            boxShadow: activeWeek === i ? '0 2px 8px rgba(249,115,22,0.10)' : 'none',
+                                            borderColor: activeWeek === i ? '#ffd1b9' : '#d9dae0',
+                                            color: activeWeek === i ? '#c43c06' : '#575b67',
+                                            boxShadow: activeWeek === i ? '0 2px 8px rgba(251,83,14,0.10)' : 'none',
                                         }}>
                                         Week {w.week}
                                     </button>
@@ -456,31 +408,31 @@ const AIStudyPlanner = () => {
                             {plan.weeklyPlans?.[activeWeek] && (
                                 <div className="rounded-2xl overflow-hidden" style={{
                                     background: '#FFFFFF',
-                                    border: '1.5px solid #EDE8E0',
-                                    boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                    border: '1.5px solid #d9dae0',
+                                    boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                                 }}>
                                     <div className="px-5 py-3" style={{
-                                        borderBottom: '1.5px solid #EDE8E0',
-                                        background: '#FFFAF5',
+                                        borderBottom: '1.5px solid #d9dae0',
+                                        background: '#f8f8f9',
                                     }}>
-                                        <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>Week {plan.weeklyPlans[activeWeek].week}: {plan.weeklyPlans[activeWeek].focus}</p>
+                                        <p className="text-sm font-bold" style={{ color: '#11131e' }}>Week {plan.weeklyPlans[activeWeek].week}: {plan.weeklyPlans[activeWeek].focus}</p>
                                     </div>
                                     <div>
                                         {plan.weeklyPlans[activeWeek].days?.map((day, i) => {
                                             const pc = PRIORITY_COLORS[day.priority] || PRIORITY_COLORS.medium;
                                             return (
                                                 <div key={i} className="px-5 py-3.5 flex items-center gap-4" style={{
-                                                    borderBottom: i < plan.weeklyPlans[activeWeek].days.length - 1 ? '1px solid #F0EDE8' : 'none',
+                                                    borderBottom: i < plan.weeklyPlans[activeWeek].days.length - 1 ? '1px solid #eceef2' : 'none',
                                                 }}>
                                                     <div className="w-20 flex-shrink-0">
-                                                        <p className="text-xs font-black" style={{ color: '#1A1A1A' }}>{day.day}</p>
+                                                        <p className="text-xs font-black" style={{ color: '#11131e' }}>{day.day}</p>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-bold truncate" style={{ color: '#1A1A1A' }}>{day.subject}</p>
-                                                        <p className="text-[11px] truncate mt-0.5" style={{ color: '#9B7B5A' }}>{day.topics}</p>
+                                                        <p className="text-sm font-bold truncate" style={{ color: '#11131e' }}>{day.subject}</p>
+                                                        <p className="text-[11px] truncate mt-0.5" style={{ color: '#575b67' }}>{day.topics}</p>
                                                     </div>
                                                     <div className="flex items-center gap-2 flex-shrink-0">
-                                                        <span className="flex items-center gap-1 text-[10px] font-bold" style={{ color: '#9B7B5A' }}>
+                                                        <span className="flex items-center gap-1 text-[10px] font-bold" style={{ color: '#575b67' }}>
                                                             <IoTimeOutline size={11} />{day.hours}h
                                                         </span>
                                                         <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase"
@@ -499,20 +451,20 @@ const AIStudyPlanner = () => {
                             {plan.tips?.length > 0 && (
                                 <div className="rounded-2xl overflow-hidden" style={{
                                     background: '#FFFFFF',
-                                    border: '1.5px solid #EDE8E0',
-                                    boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+                                    border: '1.5px solid #d9dae0',
+                                    boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
                                 }}>
                                     <div className="px-5 py-3 flex items-center gap-2" style={{
-                                        borderBottom: '1.5px solid #EDE8E0',
-                                        background: '#FFFAF5',
+                                        borderBottom: '1.5px solid #d9dae0',
+                                        background: '#f8f8f9',
                                     }}>
                                         <IoBulbOutline size={14} className="text-amber-500" />
-                                        <p className="text-sm font-bold" style={{ color: '#1A1A1A' }}>AI Tips</p>
+                                        <p className="text-sm font-bold" style={{ color: '#11131e' }}>AI Tips</p>
                                     </div>
                                     <div className="p-5 space-y-2">
                                         {plan.tips.map((tip, i) => (
-                                            <div key={i} className="flex items-start gap-2 text-sm" style={{ color: '#1A1A1A' }}>
-                                                <IoCheckmarkCircleOutline size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#F97316' }} />
+                                            <div key={i} className="flex items-start gap-2 text-sm" style={{ color: '#11131e' }}>
+                                                <IoCheckmarkCircleOutline size={16} className="flex-shrink-0 mt-0.5" style={{ color: '#fb530e' }} />
                                                 <span>{tip}</span>
                                             </div>
                                         ))}

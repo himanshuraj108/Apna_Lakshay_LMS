@@ -1,25 +1,16 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { AttendanceSkeleton } from '../../components/ui/SkeletonLoader';
 import api from '../../utils/api';
 import {
-    IoArrowBack, IoCalendar, IoCheckmarkCircle, IoCloseCircle,
-    IoTimeOutline, IoHourglassOutline, IoDocumentTextOutline,
-    IoAnalytics, IoScan, IoTrophyOutline, IoAlertCircleOutline,
-    IoFlashOutline
+    IoCalendar, IoCheckmarkCircle, IoCloseCircle, IoTimeOutline, IoHourglassOutline, IoDocumentTextOutline,
+    IoAnalytics, IoTrophyOutline, IoAlertCircleOutline, IoFlashOutline,
 } from 'react-icons/io5';
 import { motion, AnimatePresence } from 'framer-motion';
 import AttendanceScanner from '../../components/student/AttendanceScanner';
 
 /* ─── Background ────────────────────────────────────────────────────── */
-const PageBg = () => (
-    <>
-        <div className="fixed inset-0 -z-10" style={{ background: '#F7F3EC' }} />
-        <div className="fixed inset-0 -z-10 pointer-events-none"
-            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-    </>
-);
 
 /* ─── Stat Chip ─────────────────────────────────────────────────────── */
 const StatChip = ({ label, value, accentColor, icon: Icon, delay = 0 }) => (
@@ -30,8 +21,8 @@ const StatChip = ({ label, value, accentColor, icon: Icon, delay = 0 }) => (
         className="relative flex flex-col justify-between overflow-hidden rounded-2xl"
         style={{
             background: '#FFFFFF',
-            border: '1.5px solid #EDE8E0',
-            boxShadow: '0 4px 20px rgba(180,120,60,0.07)',
+            border: '1.5px solid #d9dae0',
+            boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
             padding: '16px',
             minHeight: '100px',
         }}
@@ -48,8 +39,8 @@ const StatChip = ({ label, value, accentColor, icon: Icon, delay = 0 }) => (
             <Icon size={15} style={{ color: accentColor }} />
         </div>
         <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: '#9B7B5A' }}>{label}</p>
-            <p className="text-xl font-black leading-none" style={{ color: '#1A1A1A' }}>{value}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>{label}</p>
+            <p className="text-xl font-black leading-none" style={{ color: '#11131e' }}>{value}</p>
         </div>
     </motion.div>
 );
@@ -120,7 +111,7 @@ const Attendance = () => {
         }
     };
 
-    if (loading) return <AttendanceSkeleton />;
+    if (loading) return <StudentLoading />;
 
     const { myAttendance = [], summary = {}, rankings = [], holidays = [] } = attendanceData || {};
 
@@ -133,11 +124,10 @@ const Attendance = () => {
     const totalHrs = Math.floor(totalMinutes / 60);
     const totalMins = totalMinutes % 60;
     const pct = summary.percentage || 0;
-    const pctColor = pct >= 76 ? '#22c55e' : pct >= 61 ? '#3b82f6' : pct >= 41 ? '#f97316' : '#ef4444';
+    const pctColor = pct >= 76 ? '#22c55e' : pct >= 61 ? '#3b82f6' : pct >= 41 ? '#fb530e' : '#ef4444';
 
     return (
-        <div className="min-h-screen" style={{ color: '#1A1A1A', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <PageBg />
+        <div>
 
             {showScanner && <AttendanceScanner onScanSuccess={handleQrScan} onClose={() => setShowScanner(false)} />}
 
@@ -163,47 +153,29 @@ const Attendance = () => {
                         </p>
                         <button onClick={() => setShowLocationPrompt(false)}
                             className="w-full py-3 rounded-xl font-bold text-sm transition-opacity hover:opacity-90"
-                            style={{ background: 'linear-gradient(135deg, #f59e0b, #f97316)', color: '#fff' }}>
+                            style={{ background: 'linear-gradient(135deg, #f59e0b, #fb530e)', color: '#fff' }}>
                             I Understand
                         </button>
                     </motion.div>
                 </div>
             )}
 
-            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8">
+            <div className="al-page">
 
                 {/* ── Header ───────────────────────────────────────── */}
-                <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center justify-between mb-7 flex-wrap gap-3">
-                    <div className="flex items-center gap-4">
-                        <Link to="/student">
-                            <motion.button whileHover={{ x: -3 }} whileTap={{ scale: 0.96 }}
-                                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all shadow-sm"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', color: '#78350F' }}>
-                                <IoArrowBack size={15} />
-                                <span className="hidden sm:inline">Dashboard</span>
-                            </motion.button>
-                        </Link>
-                        <div>
-                            <h1 className="text-2xl sm:text-3xl font-black" style={{ color: '#1A1A1A' }}>Attendance</h1>
-                            <p className="text-sm mt-0.5" style={{ color: '#9B7B5A' }}>Your study presence tracker</p>
-                        </div>
-                    </div>
-                    <div className="flex gap-2.5">
-
-                        <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-                            onClick={() => setShowAnalytics(!showAnalytics)}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all"
-                            style={{
-                                background: showAnalytics ? '#FFF5EE' : '#FFFFFF',
-                                border: showAnalytics ? '1.5px solid #FDDCAE' : '1.5px solid #EDE8E0',
-                                color: showAnalytics ? '#EA580C' : '#9B7B5A',
-                            }}>
-                            <IoAnalytics size={15} />
-                            {showAnalytics ? 'Show Logs' : 'Analytics'}
-                        </motion.button>
-                    </div>
-                </motion.div>
+                <PageHeading>
+                    <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+                        onClick={() => setShowAnalytics(!showAnalytics)}
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                        style={{
+                            background: showAnalytics ? '#fff3e8' : '#FFFFFF',
+                            border: showAnalytics ? '1.5px solid #ffd1b9' : '1.5px solid #d9dae0',
+                            color: showAnalytics ? '#c43c06' : '#575b67',
+                        }}>
+                        <IoAnalytics size={15} />
+                        {showAnalytics ? 'Show Logs' : 'Analytics'}
+                    </motion.button>
+                </PageHeading>
 
                 {/* ── Scan toast ───────────────────────────────────── */}
                 <AnimatePresence>
@@ -233,7 +205,7 @@ const Attendance = () => {
                 {/* ── Progress bar ─────────────────────────────────── */}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                     className="mb-5 rounded-2xl overflow-hidden"
-                    style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)', padding: '16px 20px' }}>
+                    style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)', padding: '16px 20px' }}>
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
                             <IoFlashOutline size={14} style={{ color: pctColor }} />
@@ -244,7 +216,7 @@ const Attendance = () => {
                             <span className="text-sm font-black" style={{ color: pctColor }}>{pct}%</span>
                         </div>
                     </div>
-                    <div className="h-2 rounded-full overflow-hidden" style={{ background: '#F0EDE8' }}>
+                    <div className="h-2 rounded-full overflow-hidden" style={{ background: '#eceef2' }}>
                         <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }}
                             transition={{ duration: 1.1, ease: 'easeOut', delay: 0.3 }}
                             className="h-full rounded-full"
@@ -261,8 +233,8 @@ const Attendance = () => {
                         /* ── ANALYTICS ── */
                         <motion.div key="analytics" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
                             className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}>
-                            <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#FFFAF5', borderBottom: '1.5px solid #EDE8E0' }}>
+                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
+                            <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
                                 <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(99,102,241,0.15)' }}>
                                     <IoAnalytics size={13} className="text-indigo-400" />
                                 </div>
@@ -312,8 +284,8 @@ const Attendance = () => {
 
                             {/* Daily Log */}
                             <div className="rounded-2xl overflow-hidden"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#FFFAF5', borderBottom: '1.5px solid #EDE8E0' }}>
+                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
+                                <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
                                     <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.12)' }}>
                                         <IoCalendar size={13} className="text-emerald-400" />
                                     </div>
@@ -336,7 +308,7 @@ const Attendance = () => {
                                             iconColor = '#d97706'; badgeStyle = { background: 'rgba(245,158,11,0.14)', color: '#b45309', border: '1px solid rgba(245,158,11,0.3)' };
                                             badgeText = 'HOLIDAY (NEUTRAL)';
                                         } else if (record.status === 'present' || attendedOnHoliday) {
-                                            cardBg = '#FFFFFF'; borderColor = '#EDE8E0';
+                                            cardBg = '#FFFFFF'; borderColor = '#d9dae0';
                                             iconColor = '#22c55e'; badgeStyle = { background: 'rgba(34,197,94,0.1)', color: '#16a34a', border: '1px solid rgba(34,197,94,0.2)' };
                                             badgeText = 'PRESENT';
                                         } else {
@@ -381,7 +353,7 @@ const Attendance = () => {
                                                                 { icon: <IoHourglassOutline className="text-amber-400" />, label: 'Duration', value: record.duration ? `${Math.floor(record.duration / 60)}h ${record.duration % 60}m` : '--' },
                                                             ].map(({ icon, label, value }) => (
                                                                 <div key={label} className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] shrink-0"
-                                                                    style={{ background: '#FFFAF5', border: '1px solid #EDE8E0' }}>
+                                                                    style={{ background: '#f8f8f9', border: '1px solid #d9dae0' }}>
                                                                     {icon}
                                                                     <span className="text-gray-600 uppercase">{label}</span>
                                                                     <span className="font-mono font-bold text-gray-900">{value}</span>
@@ -417,8 +389,8 @@ const Attendance = () => {
 
                             {/* Rankings */}
                             <div className="rounded-2xl overflow-hidden"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #EDE8E0', boxShadow: '0 4px 20px rgba(180,120,60,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center justify-between gap-2.5" style={{ background: '#FFFAF5', borderBottom: '1.5px solid #EDE8E0' }}>
+                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
+                                <div className="px-5 py-4 flex items-center justify-between gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
                                     <div className="flex items-center gap-2.5">
                                         <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(234,179,8,0.12)' }}>
                                             <IoTrophyOutline size={13} className="text-yellow-400" />
@@ -437,7 +409,7 @@ const Attendance = () => {
                                 <div className="overflow-x-auto">
                                     <table className="w-full">
                                         <thead>
-                                            <tr style={{ borderBottom: '1.5px solid #EDE8E0' }}>
+                                            <tr style={{ borderBottom: '1.5px solid #d9dae0' }}>
                                                 {['Rank', 'Student', '%'].map(h => (
                                                     <th key={h} className={`px-5 py-3 text-[11px] uppercase tracking-widest font-semibold ${h === '%' ? 'text-right' : 'text-left'}`}
                                                         style={{ color: 'rgba(107,114,128,0.8)' }}>{h}</th>
@@ -456,20 +428,20 @@ const Attendance = () => {
                                                     const rankColors = {
                                                         1: { bg: 'rgba(234,179,8,0.15)', color: '#fbbf24', label: '1st' },
                                                         2: { bg: 'rgba(156,163,175,0.12)', color: '#d1d5db', label: '2nd' },
-                                                        3: { bg: 'rgba(249,115,22,0.13)', color: '#fb923c', label: '3rd' },
+                                                        3: { bg: 'rgba(251,83,14,0.13)', color: '#fb923c', label: '3rd' },
                                                     };
                                                     const rc = rankColors[student.rank] || { bg: '#f8fafc', color: '#6b7280', label: `#${student.rank}` };
 
                                                     let rowBg = 'transparent';
-                                                    if (student.isMe) rowBg = '#FFF5EE';
-                                                    else if (isTop5) rowBg = '#FFFAF5';
+                                                    if (student.isMe) rowBg = '#fff3e8';
+                                                    else if (isTop5) rowBg = '#f8f8f9';
 
                                                     return (
                                                         <tr key={student.studentId}
                                                             style={{
-                                                                borderBottom: '1px solid #EDE8E0',
+                                                                borderBottom: '1px solid #d9dae0',
                                                                 background: rowBg,
-                                                                borderLeft: isTop5 && !student.isMe ? '3px solid #22c55e' : student.isMe ? '3px solid #F97316' : '3px solid transparent',
+                                                                borderLeft: isTop5 && !student.isMe ? '3px solid #22c55e' : student.isMe ? '3px solid #fb530e' : '3px solid transparent',
                                                             }}>
                                                             <td className="px-5 py-3.5">
                                                                 <div className="flex items-center gap-2">

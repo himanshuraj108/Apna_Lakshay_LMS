@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
     Armchair, Bell, BookOpen, CalendarCheck, CalendarDays, ChartColumn, ChevronDown,
     Headset, IdCard, LayoutGrid, LogOut, Menu, MessageSquare, NotebookText, PanelLeft,
@@ -49,17 +49,18 @@ function Profile({ user, report, onLogout }) {
     );
 }
 
-export default function PortalShell({ user, view, unread, actions, onLogout, children }) {
+export default function PortalShell({ title, user, view, unread, actions, onLogout, children }) {
+    const { pathname, hash } = useLocation();
     const [collapsed, setCollapsed] = useState(false);
     const drawer = useRef(null);
-    useEffect(() => { window.scrollTo(0, 0); }, [view]);
+    useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [view, pathname, hash]);
     const item = (id, label, Icon) => {
         const config = actions[id];
         if (!config) return null;
         const content = <><Icon />{label}{config._isNew && <small>New</small>}</>;
         return config.action
             ? <button onClick={config.action}>{content}</button>
-            : <Link to={config.link}>{content}</Link>;
+            : <Link to={config.link} aria-current={pathname + hash === config.link ? 'page' : undefined}>{content}</Link>;
     };
     const link = (key, Icon) => (
         <Link to={key === 'overview' ? '/student' : '/student?view=' + key}
@@ -78,9 +79,9 @@ export default function PortalShell({ user, view, unread, actions, onLogout, chi
             </div>
             <h2>Library</h2>
             {link('overview', LayoutGrid)}
-            <Link to="/student/seat"><Armchair />My seat</Link>
-            <Link to="/student/attendance"><CalendarCheck />Attendance</Link>
-            <Link to="/student/fees"><Wallet />Fees</Link>
+            <Link to="/student/seat" aria-current={view === 'seat' && !hash ? 'page' : undefined}><Armchair />My seat</Link>
+            <Link to="/student/attendance" aria-current={view === 'attendance' && !hash ? 'page' : undefined}><CalendarCheck />Attendance</Link>
+            <Link to="/student/fees" aria-current={view === 'fees' && !hash ? 'page' : undefined}><Wallet />Fees</Link>
             {item('id-card', 'ID card', IdCard)}
             <h2>Study</h2>
             {link('learning', BookOpen)}
@@ -90,7 +91,7 @@ export default function PortalShell({ user, view, unread, actions, onLogout, chi
             {link('leaderboard', Trophy)}
             <div className="al-spacer" />
             {link('support', Headset)}
-            <Link to="/student/profile"><Settings />Settings</Link>
+            <Link to="/student/profile" aria-current={view === 'profile' && !hash ? 'page' : undefined}><Settings />Settings</Link>
         </nav>
     );
     return (
@@ -105,19 +106,19 @@ export default function PortalShell({ user, view, unread, actions, onLogout, chi
                     <button className="al-desktop" aria-label="Toggle sidebar" aria-expanded={!collapsed}
                         onClick={() => setCollapsed(value => !value)}><PanelLeft /></button>
                     <button className="al-mobile" aria-label="Open navigation" onClick={() => drawer.current.showModal()}><Menu /></button>
-                    <strong className="al-desktop">{views[view]}</strong>
+                    <strong className="al-desktop">{title || views[view]}</strong>
                     <Link to="/student" className="al-mobile"><Brand /></Link>
                     <div className="al-date"><CalendarDays />
                         {new Date().toLocaleDateString('en-IN', {
                             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata',
                         })}
                     </div>
-                    <Link className="al-bell" to="/student/notifications" aria-label={'Notifications, ' + unread + ' unread'}>
+                    <Link className="al-bell" to="/student/notifications" aria-label={unread == null ? 'Notifications' : 'Notifications, ' + unread + ' unread'}>
                         <Bell />{unread > 0 && <span>{unread > 99 ? '99+' : unread}</span>}
                     </Link>
                     <Profile user={user} report={actions['my-report']} onLogout={onLogout} />
                 </header>
-                <main className="al-content">{children}</main>
+                <main className={title ? 'al-page-body' : 'al-content'}>{children}</main>
             </div>
         </div>
     );

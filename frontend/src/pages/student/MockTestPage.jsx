@@ -1,7 +1,13 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IoArrowBack, IoCheckmarkCircle, IoCloseCircle, IoTrophyOutline, IoRefreshOutline, IoBookOutline, IoTimeOutline, IoInformationCircleOutline, IoPersonOutline, IoScan, IoAlertCircleOutline, IoArrowForwardOutline, IoSparklesOutline, IoDocumentTextOutline, IoTrashOutline, IoCameraOutline, IoImageOutline } from 'react-icons/io5';
+import {
+    IoArrowBack, IoCheckmarkCircle, IoCloseCircle, IoRefreshOutline, IoBookOutline, IoInformationCircleOutline,
+    IoPersonOutline, IoScan, IoAlertCircleOutline, IoArrowForwardOutline, IoSparklesOutline,
+    IoDocumentTextOutline, IoTrashOutline, IoCameraOutline, IoImageOutline,
+} from 'react-icons/io5';
 import api, { BASE_URL } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -215,7 +221,7 @@ const InstructionsModal = ({ isOpen, onClose, requireCheckbox = false, onAccept,
                             {type === 'general' && text.batchNotice && (
                                 <div style={{ marginBottom: '16px', padding: '14px 16px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', borderLeft: '4px solid #f59e0b' }}>
                                     <div style={{ fontSize: '12px', fontWeight: '800', color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Batch Question System / बैच प्रश्न प्रणाली</div>
-                                    <p style={{ fontSize: '13px', color: '#78350f', lineHeight: '1.65', margin: 0, fontWeight: '500' }}>
+                                    <p style={{ fontSize: '13px', color: '#232b39', lineHeight: '1.65', margin: 0, fontWeight: '500' }}>
                                         {text.batchNotice}
                                     </p>
                                 </div>
@@ -277,12 +283,12 @@ const AttemptHistory = ({ onViewHistory }) => {
             .finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading History...</div>;
+    if (loading) return <StudentLoading inline variant="list" />;
 
     if (history.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>No Mock Tests attempted yet.</div>;
 
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', paddingBottom: '40px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '16px', paddingBottom: '40px' }}>
             {history.map(att => (
                 <div key={att._id} 
                     onClick={() => { if (att.status === 'completed') onViewHistory(att); }}
@@ -305,11 +311,11 @@ const AttemptHistory = ({ onViewHistory }) => {
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', background: '#fff7ed', padding: '10px', borderRadius: '8px' }}>
                             <div>
                                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>SCORE</div>
-                                <div style={{ fontSize: '16px', fontWeight: '900', color: '#ea580c' }}>{att.score} <span style={{fontSize:'12px', color:'#94a3b8'}}>/ {att.maxScore}</span></div>
+                                <div style={{ fontSize: '16px', fontWeight: '900', color: '#c43c06' }}>{att.score} <span style={{fontSize:'12px', color:'#94a3b8'}}>/ {att.maxScore}</span></div>
                             </div>
                             <div>
                                 <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>PERCENTAGE</div>
-                                <div style={{ fontSize: '16px', fontWeight: '900', color: att.percentage >= 60 ? '#16a34a' : '#ea580c' }}>{att.percentage}%</div>
+                                <div style={{ fontSize: '16px', fontWeight: '900', color: att.percentage >= 60 ? '#16a34a' : '#c43c06' }}>{att.percentage}%</div>
                             </div>
                         </div>
                     )}
@@ -363,36 +369,21 @@ const ExamSelect = ({ onSelect, onViewHistory }) => {
     }, [isLocked]);
 
     return (
-        <div style={{ background: '#F7F3EC', minHeight: '100vh', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <div className="fixed inset-0 -z-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+        <div className="al-page">
             <style>{MOBILE_CSS}</style>
             <InstructionsModal isOpen={showInstructionsModal} onClose={() => setShowInstructionsModal(false)} type="credits" />
 
-            <div className="exam-header sticky top-0 z-50 px-4 pt-4 pb-4 flex items-center justify-between shadow-sm" style={{ background: "rgba(247,243,236,0.92)", backdropFilter: "blur(16px)", borderBottom: "1.5px solid #EDE8E0" }}>
-                <div className="flex-shrink-0">
-                    <div className="font-extrabold text-xl tracking-tight text-gray-900 flex items-center gap-2">
-                        <span className="bg-orange-500 text-white p-1.5 rounded-lg shadow-sm"><IoSparklesOutline size={18} /></span>
-                        Apna Lakshay
-                    </div>
-                    <div className="text-xs font-medium text-gray-500 mt-0.5">Advanced AI Mock Test Portal</div>
+            <PageHeading>
+                <div className={`exam-credits-label text-sm flex items-center gap-2 font-semibold flex-wrap ${isLocked ? 'text-red-500' : 'text-orange-600'}`}>
+                    <span className="bg-orange-50 px-2 py-1 rounded-md border border-orange-100">Credits: <span className="text-gray-900 font-bold">{credits}/2</span></span>
+                    {isLocked && <span className="text-[11px] bg-red-500 text-white px-2 py-1 rounded-md whitespace-nowrap shadow-sm">Unlocks in {timeLeftToReset}</span>}
+                    <button onClick={() => setShowInstructionsModal(true)} className="text-gray-400 hover:text-orange-500 transition-colors p-1" title="Instructions">
+                        <IoInformationCircleOutline size={20} />
+                    </button>
                 </div>
-                <div className="exam-header-right flex items-center gap-4">
-                    <div className={`exam-credits-label text-sm flex items-center gap-2 font-semibold flex-wrap ${isLocked ? 'text-red-500' : 'text-orange-600'}`}>
-                        <span className="bg-orange-50 px-2 py-1 rounded-md border border-orange-100">Credits: <span className="text-gray-900 font-bold">{credits}/2</span></span>
-                        {isLocked && <span className="text-[11px] bg-red-500 text-white px-2 py-1 rounded-md whitespace-nowrap shadow-sm">Unlocks in {timeLeftToReset}</span>}
-                        <button onClick={() => setShowInstructionsModal(true)} className="text-gray-400 hover:text-orange-500 transition-colors p-1" title="Instructions">
-                            <IoInformationCircleOutline size={20} />
-                        </button>
-                    </div>
-                    <Link to="/student">
-                        <button className="text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-xl px-4 py-2 text-sm font-bold flex items-center gap-2 whitespace-nowrap shadow-sm transition-all">
-                            <IoArrowBack size={16} /> Dashboard
-                        </button>
-                    </Link>
-                </div>
-            </div>
+            </PageHeading>
 
-            <div className="max-w-5xl mx-auto px-4 py-8">
+            <div>
 
                 {/* Exam Grid */}
                 <div style={{ width: '100%' }}>
@@ -412,14 +403,14 @@ const ExamSelect = ({ onSelect, onViewHistory }) => {
 
                             <div style={isLocked ? { opacity: 0.6, pointerEvents: 'none', filter: 'grayscale(100%)' } : {}}>
                         {EXAM_GROUPS.map(grp => (
-                            <div key={grp.id} style={{ marginBottom: '24px', background: '#FFFFFF', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 20px rgba(180,120,60,0.07)', border: '1.5px solid #EDE8E0' }}>
+                            <div key={grp.id} style={{ marginBottom: '24px', background: '#FFFFFF', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 20px rgba(35,43,57,0.07)', border: '1.5px solid #d9dae0' }}>
                                 <div style={{ fontWeight: '800', fontSize: '14px', color: grp.color, marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '1px' }}>{grp.name}</div>
                                 <div className="exam-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '12px' }}>
                                     {grp.exams.map(exam => (
                                         <button key={exam.code} onClick={() => onSelect(exam.code)}
                                             style={{
                                                 textAlign: 'left', padding: '14px 16px', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s',
-                                                border: '1.5px solid #EDE8E0', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+                                                border: '1.5px solid #d9dae0', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                                             }}
                                             onMouseOver={(e) => { e.currentTarget.style.borderColor = grp.color; e.currentTarget.style.background = grp.bg; e.currentTarget.style.transform = 'translateY(-2px)'; }}
                                             onMouseOut={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.background = '#fafafa'; e.currentTarget.style.transform = 'translateY(0)'; }}
@@ -475,7 +466,7 @@ const ExamInfoPage = ({ examCode, onStart, onBack }) => {
             .finally(() => setLoading(false));
     }, [examCode]);
 
-    if (loading) return <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>Loading Exam Pattern...</div>;
+    if (loading) return <StudentLoading variant="form" />;
     if (!pattern) return <div>Error loading pattern.</div>;
 
     const Chip = ({ options, val, onChange }) => (
@@ -489,11 +480,10 @@ const ExamInfoPage = ({ examCode, onStart, onBack }) => {
     );
 
     return (
-        <div style={{ background: '#F7F3EC', minHeight: '100vh', paddingBottom: '60px', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <div className="fixed inset-0 -z-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+        <div className="al-page">
             <style>{MOBILE_CSS}</style>
             {/* Header */}
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-10 relative overflow-hidden">
+            <div className="bg-[#232b39] rounded-2xl p-6 relative overflow-hidden">
                 <div className="absolute top-[-50px] right-[-50px] w-[200px] h-[200px] bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div className="max-w-5xl mx-auto relative z-10">
                     <button onClick={onBack} className="flex items-center gap-2 text-white/80 hover:text-white mb-4 text-sm font-semibold transition-colors">
@@ -543,7 +533,7 @@ const ExamInfoPage = ({ examCode, onStart, onBack }) => {
                     </div>
 
                     {/* Right Col: Mock Test Setup */}
-                    <div style={{ background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0', height: 'fit-content', position: 'sticky', top: '24px' }}>
+                    <div style={{ background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0', height: 'fit-content', position: 'sticky', top: 'calc(var(--bar) + 16px)' }}>
                         <h2 className="text-lg font-extrabold text-gray-900 mb-6 border-b-2 border-gray-100 pb-3">Setup Mock Test</h2>
 
                         <div style={{ marginBottom: '20px' }}>
@@ -1042,10 +1032,10 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
     const btnStyle = (bg, c = 'white') => ({ background: bg, color: c, border: `1px solid ${bg === 'white' ? '#cbd5e1' : bg}`, borderRadius: '6px', padding: '10px 16px', fontWeight: '700', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap' });
 
     return (
-        <div style={{ background: '#F7F3EC', minHeight: '100vh', fontFamily: "'DM Sans','Inter',sans-serif" }}>
+        <div className="al-test">
             <style>{MOBILE_CSS}</style>
             {/* Top Bar */}
-            <div className="test-topbar bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3 flex items-center justify-between gap-3 flex-wrap shadow-md">
+            <div className="test-topbar bg-[#232b39] px-6 py-3 flex items-center justify-between gap-3 flex-wrap shadow-md">
                 <div className="test-topbar-left text-white flex items-center gap-4">
                     <div className="font-black text-lg tracking-wider uppercase border-r-2 border-white/30 pr-4">
                         APNA LAKSHAY
@@ -1094,7 +1084,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
                 </div>
             )}
 
-            <div className="session-layout" style={{ display: 'flex', maxWidth: '1400px', margin: '0 auto', padding: '16px', gap: '16px', height: sectionIdsPresent.length > 1 ? 'calc(100vh - 120px)' : 'calc(100vh - 70px)' }}>
+            <div className="session-layout" style={{ display: 'flex', maxWidth: '1400px', margin: '0 auto', padding: '16px', gap: '16px', height: sectionIdsPresent.length > 1 ? 'calc(100dvh - var(--bar) - 120px)' : 'calc(100dvh - var(--bar) - 70px)' }}>
                 {/* Left: Question Area */}
                 <div style={{ flex: 1, minWidth: 0, background: 'white', borderRadius: '12px', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                     <div style={{ background: '#f8fafc', padding: '12px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1545,7 +1535,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
 
                         <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '480px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', padding: '32px', textAlign: 'center' }}>
                             <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: '#fff7ed', marginBottom: '24px' }}>
-                                <span style={{ width: '40px', height: '40px', border: '4px solid #f97316', borderTop: '4px solid transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }} />
+                                <span style={{ width: '40px', height: '40px', border: '4px solid #fb530e', borderTop: '4px solid transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }} />
                             </div>
                             <h2 style={{ color: '#0f172a', fontSize: '22px', fontWeight: '900', marginBottom: '12px' }}>
                                 {genInProgressRef.current.has('__all__')
@@ -1572,7 +1562,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
                                                     <span>{done}/{quota} Qs</span>
                                                 </div>
                                                 <div style={{ height: '5px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
-                                                    <div style={{ height: '100%', width: `${pct}%`, background: pct >= 100 ? '#22c55e' : '#f97316', borderRadius: '4px', transition: 'width 0.4s ease' }} />
+                                                    <div style={{ height: '100%', width: `${pct}%`, background: pct >= 100 ? '#22c55e' : '#fb530e', borderRadius: '4px', transition: 'width 0.4s ease' }} />
                                                 </div>
                                             </div>
                                         );
@@ -1634,7 +1624,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
 // ─── 4. Advanced Result Dashboard ───────────────────────────────────────
 const DashboardCSS = `
 .gl-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
-.g-text { background: linear-gradient(135deg, #f97316, #ea580c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.g-text { background: #e74607; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .circ-prog { width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
 .circ-prog::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #ffffff; }
 .circ-val { position: relative; z-index: 10; font-size: 36px; font-weight: 900; }
@@ -1727,7 +1717,7 @@ const ResultDashboard = ({ data, pattern, onRetry }) => {
     }
 
     return (
-        <div style={{ background: '#F8FAFC', minHeight: '100vh', color: '#1e293b', fontFamily: 'Inter, sans-serif' }}>
+        <div className="al-test">
             <style>{DashboardCSS}</style>
             <style>{MOBILE_CSS}</style>
 
@@ -1806,7 +1796,7 @@ const ResultDashboard = ({ data, pattern, onRetry }) => {
                 {sectionStats.length > 1 && (
                     <div className="gl-card" style={{ marginBottom: '24px' }}>
                         <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '4px', height: '18px', background: '#ea580c', borderRadius: '4px' }}></div>
+                            <div style={{ width: '4px', height: '18px', background: '#c43c06', borderRadius: '4px' }}></div>
                             Section-Wise Performance Radar
                         </h2>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
@@ -1832,7 +1822,7 @@ const ResultDashboard = ({ data, pattern, onRetry }) => {
                 {/* Detailed Q&A Review */}
                 <div className="gl-card">
                     <h2 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ width: '4px', height: '18px', background: '#ea580c', borderRadius: '4px' }}></div>
+                        <div style={{ width: '4px', height: '18px', background: '#c43c06', borderRadius: '4px' }}></div>
                         Detailed Question Review
                     </h2>
 
@@ -1906,8 +1896,8 @@ const ResultDashboard = ({ data, pattern, onRetry }) => {
                                                 </div>
                                             )}
                                             {r.explanation && isMcq && (
-                                                <div style={{ background: '#fff7ed', borderLeft: '3px solid #f97316', padding: '12px 16px', borderRadius: '0 8px 8px 0' }}>
-                                                    <b style={{ color: '#ea580c', fontSize: '12px', display: 'block', marginBottom: '4px' }}>Solution / Explanation:</b>
+                                                <div style={{ background: '#fff7ed', borderLeft: '3px solid #fb530e', padding: '12px 16px', borderRadius: '0 8px 8px 0' }}>
+                                                    <b style={{ color: '#c43c06', fontSize: '12px', display: 'block', marginBottom: '4px' }}>Solution / Explanation:</b>
                                                     <span style={{ fontSize: '13px', color: '#334155', lineHeight: '1.6' }}>{r.explanation}</span>
                                                 </div>
                                             )}

@@ -112,14 +112,14 @@ const NewspaperModal = ({ onClose }) => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.92, y: 24 }}
                 transition={{ type: 'spring', duration: 0.45 }}
-                className="relative w-full max-w-2xl bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+                className="relative w-full max-w-2xl bg-white border border-[#d9dae0] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
             >
                 {/* Top accent */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 via-orange-500 to-yellow-400" />
+                <div className="absolute top-0 left-0 w-full h-1 bg-[#fb530e]" />
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-20 bg-orange-500/5 blur-3xl pointer-events-none" />
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 pt-6 pb-3 shrink-0">
+                <div className="flex items-center justify-between px-4 sm:px-6 pt-5 pb-3 shrink-0">
                     <div className="flex items-center gap-3">
                         {step === 2 && (
                             <button onClick={handleBack} className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-all">
@@ -159,7 +159,7 @@ const NewspaperModal = ({ onClose }) => {
                                         whileHover={{ scale: 1.03, y: -4 }}
                                         whileTap={{ scale: 0.97 }}
                                         onClick={() => handleLang('english')}
-                                        className="group relative flex flex-col items-center gap-5 p-8 rounded-2xl bg-gradient-to-b from-blue-50 to-white border border-blue-100 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300"
+                                        className="group relative flex flex-col items-center gap-4 p-4 sm:p-8 rounded-2xl bg-gradient-to-b from-blue-50 to-white border border-blue-100 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300"
                                     >
                                         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-t-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
                                         <div className="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl shadow-sm">
@@ -179,7 +179,7 @@ const NewspaperModal = ({ onClose }) => {
                                         whileHover={{ scale: 1.03, y: -4 }}
                                         whileTap={{ scale: 0.97 }}
                                         onClick={() => handleLang('hindi')}
-                                        className="group relative flex flex-col items-center gap-5 p-8 rounded-2xl bg-gradient-to-b from-orange-50 to-white border border-orange-100 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300"
+                                        className="group relative flex flex-col items-center gap-4 p-4 sm:p-8 rounded-2xl bg-gradient-to-b from-orange-50 to-white border border-orange-100 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300"
                                     >
                                         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-orange-400 to-amber-400 rounded-t-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
                                         <div className="w-16 h-16 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-3xl shadow-sm">

@@ -1,3 +1,4 @@
+import { StudentLoading } from './StudentLoading';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -76,7 +77,7 @@ function TodayPlan({ today, to }) {
                 <Link to={to}>Open planner <ArrowUpRight /></Link>
             </div>
             {error && <p role="alert">{error}</p>}
-            {!tasks && !error && <p>Loading your plan…</p>}
+            {!tasks && !error && <StudentLoading inline variant="compact" message="Loading your plan…" />}
             {tasks?.length === 0 && <p>No tasks due today. <Link to={to}>Add a task</Link></p>}
             {tasks?.map(task => (
                 <label key={task._id}>

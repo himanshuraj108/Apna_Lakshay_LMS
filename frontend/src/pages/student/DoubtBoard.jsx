@@ -1,16 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    IoSparkles, IoArrowUp, IoMic, IoClose, IoAdd, IoMenu,
-    IoLanguageOutline, IoCopyOutline, IoRefreshOutline, IoTrashOutline,
-    IoSunnyOutline, IoMoonOutline, IoPinOutline, IoChatbubbleOutline,
-    IoSearchOutline, IoEllipsisVertical, IoArrowBackOutline, IoCheckmarkOutline,
-    IoPlayCircleOutline, IoFlashOutline, IoLockClosed, IoLockClosedOutline,
-    IoScan, IoCameraOutline, IoKeypadOutline, IoLogInOutline, IoLogOutOutline,
-    IoInformationCircleOutline, IoTimerOutline, IoCloseOutline
+    IoSparkles, IoArrowUp, IoMic, IoClose, IoAdd, IoMenu, IoLanguageOutline, IoCopyOutline, IoRefreshOutline,
+    IoTrashOutline, IoSunnyOutline, IoMoonOutline, IoPinOutline, IoChatbubbleOutline, IoSearchOutline,
+    IoEllipsisVertical, IoCheckmarkOutline, IoPlayCircleOutline, IoFlashOutline, IoLockClosed, IoLogInOutline,
+    IoLogOutOutline, IoInformationCircleOutline, IoTimerOutline, IoCloseOutline,
 } from 'react-icons/io5';
-import api, { BASE_URL } from '../../utils/api';
+import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import AttendanceScanner from '../../components/student/AttendanceScanner';
 import katex from 'katex';
@@ -354,7 +351,7 @@ function applyInline(text, isDark) {
                     href={m[3]}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ color: '#f97316', textDecoration: 'underline', fontWeight: 600 }}
+                    style={{ color: '#fb530e', textDecoration: 'underline', fontWeight: 600 }}
                 >
                     {m[2]}
                 </a>
@@ -397,7 +394,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
                 const inner = trimmedLine.slice(2, -2).trim();
                 if (inner) {
                     elements.push(
-                        <div key={`m-s-${i}`} style={{ margin: '14px 0', padding: '14px 18px', borderRadius: 14, background: isDark ? '#141419' : '#f8fafc', border: isDark ? '1px solid rgba(249,115,22,0.25)' : '1px solid #e2e8f0', color: isDark ? '#f8fafc' : '#0f172a', overflowX: 'auto', textAlign: 'center', boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.25)' : '0 1px 4px rgba(0,0,0,0.04)' }}>
+                        <div key={`m-s-${i}`} style={{ margin: '14px 0', padding: '14px 18px', borderRadius: 14, background: isDark ? '#141419' : '#f8fafc', border: isDark ? '1px solid rgba(251,83,14,0.25)' : '1px solid #e2e8f0', color: isDark ? '#f8fafc' : '#0f172a', overflowX: 'auto', textAlign: 'center', boxShadow: isDark ? '0 2px 8px rgba(0,0,0,0.25)' : '0 1px 4px rgba(0,0,0,0.04)' }}>
                             {renderMath(inner, true, isDark)}
                         </div>
                     );
@@ -423,7 +420,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
                 i++;
             }
             elements.push(
-                <div key={`m-m-${i}`} style={{ margin: '16px 0', padding: '16px 20px', borderRadius: 14, background: isDark ? '#141419' : '#f8fafc', border: isDark ? '1px solid rgba(249,115,22,0.25)' : '1px solid #e2e8f0', color: isDark ? '#f8fafc' : '#0f172a', overflowX: 'auto', textAlign: 'center', boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.3)' : '0 1px 4px rgba(0,0,0,0.04)' }}>
+                <div key={`m-m-${i}`} style={{ margin: '16px 0', padding: '16px 20px', borderRadius: 14, background: isDark ? '#141419' : '#f8fafc', border: isDark ? '1px solid rgba(251,83,14,0.25)' : '1px solid #e2e8f0', color: isDark ? '#f8fafc' : '#0f172a', overflowX: 'auto', textAlign: 'center', boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.3)' : '0 1px 4px rgba(0,0,0,0.04)' }}>
                     {renderMath(mathLines.join('\n'), true, isDark)}
                 </div>
             );
@@ -485,7 +482,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
             }
             elements.push(
                 <div key={`c-${i}`} style={{ margin: '16px 0', borderRadius: 14, overflow: 'hidden', background: isDark ? '#121215' : '#1e293b', border: isDark ? '1px solid #27272a' : '1px solid rgba(0,0,0,0.1)' }}>
-                    {lang && <div style={{ padding: '6px 14px', fontSize: 11, fontFamily: 'monospace', color: '#f97316', borderBottom: '1px solid rgba(255,255,255,0.08)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{lang}</div>}
+                    {lang && <div style={{ padding: '6px 14px', fontSize: 11, fontFamily: 'monospace', color: '#fb530e', borderBottom: '1px solid rgba(255,255,255,0.08)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{lang}</div>}
                     <pre style={{ padding: 16, fontSize: 13, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace', color: '#e2e8f0', overflowX: 'auto', lineHeight: 1.65, margin: 0 }}>{codeLines.join('\n')}</pre>
                 </div>
             );
@@ -497,7 +494,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
         if (line.startsWith('> ') || line.startsWith('>')) {
             const quoteText = line.replace(/^>\s*/, '');
             elements.push(
-                <div key={`q-${i}`} style={{ margin: '14px 0', padding: '12px 16px', borderRadius: 12, background: isDark ? 'rgba(249,115,22,0.12)' : '#fff7ed', borderLeft: '4px solid #f97316', color: isDark ? '#fed7aa' : '#9a3412', fontSize: 14.5, lineHeight: 1.6, fontWeight: 500 }}>
+                <div key={`q-${i}`} style={{ margin: '14px 0', padding: '12px 16px', borderRadius: 12, background: isDark ? 'rgba(251,83,14,0.12)' : '#fff7ed', borderLeft: '4px solid #fb530e', color: isDark ? '#fed7aa' : '#9a3412', fontSize: 14.5, lineHeight: 1.6, fontWeight: 500 }}>
                     {applyInline(quoteText, isDark)}
                 </div>
             );
@@ -512,7 +509,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
             const fontSize = level === 1 ? 20 : level === 2 ? 17 : level === 3 ? 15.5 : 14.5;
             elements.push(
                 <div key={`h-${i}`} style={{ marginTop: 20, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ width: 4, height: level === 1 ? 22 : 18, borderRadius: 2, background: '#f97316', flexShrink: 0 }} />
+                    <span style={{ width: 4, height: level === 1 ? 22 : 18, borderRadius: 2, background: '#fb530e', flexShrink: 0 }} />
                     <h3 style={{ fontSize, fontWeight: 800, color: isDark ? '#ffffff' : '#0f172a', letterSpacing: '-0.01em', margin: 0 }}>
                         {applyInline(hText, isDark)}
                     </h3>
@@ -533,7 +530,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
                 <div key={`ol-${i}`} style={{ margin: '12px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {items.map((it, idx) => (
                         <div key={idx} style={{ display: 'flex', gap: 12, padding: '10px 14px', borderRadius: 12, background: isDark ? '#18181b' : '#f8fafc', border: isDark ? '1px solid #27272a' : '1px solid #e2e8f0', alignItems: 'flex-start' }}>
-                            <span style={{ width: 22, height: 22, borderRadius: '50%', background: isDark ? '#27272a' : '#fff7ed', border: '1.5px solid #f97316', color: '#ea580c', fontWeight: 800, fontSize: 11.5, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
+                            <span style={{ width: 22, height: 22, borderRadius: '50%', background: isDark ? '#27272a' : '#fff7ed', border: '1.5px solid #fb530e', color: '#c43c06', fontWeight: 800, fontSize: 11.5, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
                                 {idx + 1}
                             </span>
                             <span style={{ fontSize: 14.5, color: isDark ? '#e4e4e7' : '#0f172a', lineHeight: 1.65, flex: 1 }}>
@@ -557,7 +554,7 @@ const MarkdownRenderer = ({ text, isDark }) => {
                 <ul key={`ul-${i}`} style={{ margin: '10px 0', paddingLeft: 4, listStyle: 'none' }}>
                     {items.map((it, idx) => (
                         <li key={idx} style={{ display: 'flex', gap: 10, marginBottom: 8, fontSize: 14.5, color: isDark ? '#d4d4d8' : '#0f172a', lineHeight: 1.7, alignItems: 'flex-start' }}>
-                            <span style={{ flexShrink: 0, width: 6, height: 6, borderRadius: '50%', background: '#f97316', marginTop: 8 }} />
+                            <span style={{ flexShrink: 0, width: 6, height: 6, borderRadius: '50%', background: '#fb530e', marginTop: 8 }} />
                             <span>{applyInline(it, isDark)}</span>
                         </li>
                     ))}
@@ -620,7 +617,7 @@ const GeminiAudioOverlay = ({ transcript, onStop, onCancel, t, isDark }) => {
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 520, width: '100%', textAlign: 'center' }}>
                 <div style={{ position: 'relative', width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 32 }}>
-                    <div style={{ position: 'absolute', inset: -12, borderRadius: '50%', background: 'radial-gradient(circle, rgba(249,115,22,0.4), rgba(239,68,68,0.2), transparent 70%)', filter: 'blur(16px)', animation: 'geminiPulse 2.5s infinite ease-in-out' }} />
+                    <div style={{ position: 'absolute', inset: -12, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,83,14,0.4), rgba(239,68,68,0.2), transparent 70%)', filter: 'blur(16px)', animation: 'geminiPulse 2.5s infinite ease-in-out' }} />
                     <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b2b, #f43f5e)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 36px rgba(255,107,43,0.4)' }}>
                         <IoMic size={42} color="#ffffff" />
                     </div>
@@ -640,7 +637,7 @@ const GeminiAudioOverlay = ({ transcript, onStop, onCancel, t, isDark }) => {
                     ))}
                 </div>
 
-                <p style={{ fontSize: 14, fontWeight: 600, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: '#fb530e', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>
                     {t.listening}
                 </p>
 
@@ -692,7 +689,7 @@ const AnimatedPromptShowcase = ({ onSelectPrompt, isDark, t, lang }) => {
     return (
         <div style={{ maxWidth: 640, width: '100%', margin: '0 auto', textAlign: 'left' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#f97316' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#fb530e' }}>
                     <IoFlashOutline size={16} />
                     <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.demoHeader}</span>
                 </div>
@@ -705,7 +702,7 @@ const AnimatedPromptShowcase = ({ onSelectPrompt, isDark, t, lang }) => {
                                 width: (i === (index % demos.length)) ? 18 : 6,
                                 height: 6,
                                 borderRadius: 3,
-                                background: (i === (index % demos.length)) ? '#f97316' : (isDark ? '#3f3f46' : '#cbd5e1'),
+                                background: (i === (index % demos.length)) ? '#fb530e' : (isDark ? '#3f3f46' : '#cbd5e1'),
                                 cursor: 'pointer',
                                 transition: 'all 0.25s ease',
                             }}
@@ -733,7 +730,7 @@ const AnimatedPromptShowcase = ({ onSelectPrompt, isDark, t, lang }) => {
                     }}
                 >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(249,115,22,0.1)', color: '#ea580c' }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(251,83,14,0.1)', color: '#c43c06' }}>
                             {activeDemo.tag}
                         </span>
                         <span style={{ fontSize: 12, color: isDark ? '#71717a' : '#94a3b8' }}>
@@ -805,7 +802,7 @@ const SidebarItem = ({ s, activeId, menuId, editId, editVal, isDark, onSelect, o
             }}
         >
             {s.pinned ? (
-                <IoPinOutline size={14} color="#f97316" style={{ flexShrink: 0 }} />
+                <IoPinOutline size={14} color="#fb530e" style={{ flexShrink: 0 }} />
             ) : (
                 <IoChatbubbleOutline size={14} color={isDark ? '#71717a' : '#94a3b8'} style={{ flexShrink: 0 }} />
             )}
@@ -882,8 +879,8 @@ const DrawerSidebar = ({ sessions, activeId, onSelect, onNew, onDelete, onRename
     const itemProps = { activeId, menuId, editId, editVal, isDark, onSelect, onRename, onPin, onDelete, setMenuId, setEditId, setEditVal };
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: isDark ? '#121215' : '#FFFFFF', borderRight: isDark ? '1px solid #27272a' : '1.5px solid #EDE8E0' }}>
-            <div style={{ padding: '16px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: isDark ? '1px solid #27272a' : '1.5px solid #EDE8E0' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: isDark ? '#121215' : '#FFFFFF', borderRight: isDark ? '1px solid #27272a' : '1.5px solid #d9dae0' }}>
+            <div style={{ padding: '16px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: isDark ? '1px solid #27272a' : '1.5px solid #d9dae0' }}>
                 <span style={{ fontSize: 14, fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>{t.history}</span>
                 <button
                     onClick={onNew}
@@ -920,11 +917,11 @@ const DrawerSidebar = ({ sessions, activeId, onSelect, onNew, onDelete, onRename
 
 // Clean Minimalist Language Selection Screen shown firstly
 const LanguageSelectionScreen = ({ onSelect, onClose, forceMode, isDark }) => {
-    const bg = isDark ? '#09090b' : '#F7F3EC';
-    const textPrimary = isDark ? '#ffffff' : '#1A1A1A';
-    const textSecondary = isDark ? '#a1a1aa' : '#9B7B5A';
+    const bg = isDark ? '#09090b' : '#f8f8f9';
+    const textPrimary = isDark ? '#ffffff' : '#11131e';
+    const textSecondary = isDark ? '#a1a1aa' : '#575b67';
     const cardBg = isDark ? '#18181b' : '#FFFFFF';
-    const cardBorder = isDark ? '#27272a' : '#EDE8E0';
+    const cardBorder = isDark ? '#27272a' : '#d9dae0';
 
     const langs = [
         { code: 'en', title: 'English', desc: 'Step-by-step solutions & explanations in English' },
@@ -987,14 +984,14 @@ const LanguageSelectionScreen = ({ onSelect, onClose, forceMode, isDark }) => {
                                 justifyContent: 'space-between',
                                 transition: 'all 0.15s ease',
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#f97316'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#fb530e'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
                             onMouseLeave={e => { e.currentTarget.style.borderColor = cardBorder; e.currentTarget.style.transform = 'translateY(0)'; }}
                         >
                             <div style={{ flex: 1 }}>
                                 <p style={{ fontSize: 16, fontWeight: 700, color: textPrimary, margin: '0 0 3px' }}>{l.title}</p>
                                 <p style={{ fontSize: 13, color: textSecondary, margin: 0 }}>{l.desc}</p>
                             </div>
-                            <span style={{ fontSize: 18, color: '#f97316', fontWeight: 700, marginLeft: 12 }}>→</span>
+                            <span style={{ fontSize: 18, color: '#fb530e', fontWeight: 700, marginLeft: 12 }}>→</span>
                         </button>
                     ))}
                 </div>
@@ -1012,7 +1009,7 @@ const AttendanceResultCard = ({ result, onClose }) => {
     const theme = isEntry
         ? { bg: '#ffffff', border: '#a7f3d0', bar: 'linear-gradient(90deg, #34d399, #2dd4bf)', iconBg: 'linear-gradient(135deg,#10b981,#14b8a6)', text: '#059669' }
         : isAlreadyMarked
-            ? { bg: '#ffffff', border: '#fde68a', bar: 'linear-gradient(90deg, #fbbf24, #fb923c)', iconBg: 'linear-gradient(135deg,#f59e0b,#ea580c)', text: '#d97706' }
+            ? { bg: '#ffffff', border: '#fde68a', bar: 'linear-gradient(90deg, #fbbf24, #fb923c)', iconBg: 'linear-gradient(135deg,#f59e0b,#c43c06)', text: '#d97706' }
             : { bg: '#ffffff', border: '#c7d2fe', bar: 'linear-gradient(90deg, #818cf8, #60a5fa)', iconBg: 'linear-gradient(135deg,#6366f1,#3b82f6)', text: '#4f46e5' };
 
     return (
@@ -1110,6 +1107,12 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
         }
         return true;
     });
+    useEffect(() => {
+        const wide = window.matchMedia('(min-width: 768px)');
+        const updateLayout = () => setSidebarOpen(wide.matches);
+        wide.addEventListener('change', updateLayout);
+        return () => wide.removeEventListener('change', updateLayout);
+    }, []);
     const [copiedIdx, setCopiedIdx] = useState(null);
 
     // Attendance state on DoubtBoard (to mark directly and hide when marked)
@@ -1410,14 +1413,14 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
         });
     };
 
-    const pageBg = isDark ? '#09090b' : '#F7F3EC';
-    const textPrimary = isDark ? '#ffffff' : '#1A1A1A';
-    const textSecondary = isDark ? '#a1a1aa' : '#9B7B5A';
+    const pageBg = isDark ? '#09090b' : '#f8f8f9';
+    const textPrimary = isDark ? '#ffffff' : '#11131e';
+    const textSecondary = isDark ? '#a1a1aa' : '#575b67';
     const inputBg = isDark ? '#18181b' : '#FFFFFF';
-    const borderColor = isDark ? '#27272a' : '#EDE8E0';
+    const borderColor = isDark ? '#27272a' : '#d9dae0';
 
     return (
-        <div style={{ position: 'relative', width: '100%', height: '100vh', overflow: 'hidden', background: pageBg, fontFamily: "'DM Sans','Inter',sans-serif" }}>
+        <div className="al-conversation" style={{ position: 'relative', width: '100%', overflow: 'hidden', background: pageBg, fontFamily: "'DM Sans','Inter',sans-serif" }}>
             <style>{`
                 @keyframes blinkC {
                     0%, 100% { opacity: 1; }
@@ -1709,9 +1712,9 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                                 maxWidth: '85%',
                                                 padding: '12px 18px',
                                                 borderRadius: '20px 20px 4px 20px',
-                                                background: isDark ? '#27272a' : '#FFF5EE',
-                                                border: isDark ? 'none' : '1.5px solid #FDDCAE',
-                                                color: isDark ? textPrimary : '#1A1A1A',
+                                                background: isDark ? '#27272a' : '#fff3e8',
+                                                border: isDark ? 'none' : '1.5px solid #ffd1b9',
+                                                color: isDark ? textPrimary : '#11131e',
                                                 fontSize: 15,
                                                 lineHeight: 1.6,
                                                 fontWeight: 500,
@@ -1779,9 +1782,9 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                     <span style={{ fontWeight: 600 }}>{t.thinking}</span>
                                     <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
-                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#f97316', animation: 'bounceDot 1.2s infinite ease-in-out both' }} />
-                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#f97316', animation: 'bounceDot 1.2s infinite ease-in-out both', animationDelay: '0.2s' }} />
-                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#f97316', animation: 'bounceDot 1.2s infinite ease-in-out both', animationDelay: '0.4s' }} />
+                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#fb530e', animation: 'bounceDot 1.2s infinite ease-in-out both' }} />
+                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#fb530e', animation: 'bounceDot 1.2s infinite ease-in-out both', animationDelay: '0.2s' }} />
+                                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#fb530e', animation: 'bounceDot 1.2s infinite ease-in-out both', animationDelay: '0.4s' }} />
                                     </span>
                                 </div>
                             </motion.div>
@@ -1850,7 +1853,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                     >
                                         <span>{creditsLeft <= 0 ? t.chatLocked : animatedPlaceholder}</span>
                                         {creditsLeft > 0 && (
-                                            <span style={{ width: 2, height: 16, background: '#f97316', marginLeft: 2, display: 'inline-block', animation: 'blinkC 0.9s infinite' }} />
+                                            <span style={{ width: 2, height: 16, background: '#fb530e', marginLeft: 2, display: 'inline-block', animation: 'blinkC 0.9s infinite' }} />
                                         )}
                                     </div>
                                 )}
@@ -1993,7 +1996,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                 <button
                                     onClick={handlePinAttendance}
                                     disabled={pinLoading}
-                                    style={{ width: '100%', padding: 12, borderRadius: 12, background: 'linear-gradient(135deg,#f97316,#ea580c)', color: '#ffffff', fontWeight: 800, border: 'none', cursor: pinLoading ? 'not-allowed' : 'pointer', fontSize: 14 }}
+                                    style={{ width: '100%', padding: 12, borderRadius: 12, background: '#e74607', color: '#ffffff', fontWeight: 800, border: 'none', cursor: pinLoading ? 'not-allowed' : 'pointer', fontSize: 14 }}
                                 >
                                     {pinLoading ? 'Verifying PIN...' : 'Submit Attendance'}
                                 </button>

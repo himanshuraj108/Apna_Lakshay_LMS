@@ -71,18 +71,18 @@ const SeatDetailsModal = ({ isOpen, onClose, seat }) => {
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.93, opacity: 0, y: 20 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                    className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 shadow-2xl"
+                    className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#d9dae0] shadow-xl"
                     style={{ background: '#ffffff' }}
                     onClick={e => e.stopPropagation()}
                 >
                     {/* Top accent */}
-                    <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 rounded-t-2xl" />
+                    <div className="absolute top-0 left-0 w-full h-[2px] bg-[#fb530e] rounded-t-2xl" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-16 bg-orange-500/10 blur-2xl pointer-events-none" />
 
                     {/* Header */}
                     <div className="flex items-center justify-between px-6 pt-7 pb-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/25">
+                            <div className="w-10 h-10 bg-[#e74607] rounded-xl flex items-center justify-center shadow-sm">
                                 <IoBedOutline size={20} className="text-white" />
                             </div>
                             <div>

@@ -5,7 +5,7 @@ import api from '../../utils/api';
 
 const SESSION_KEY = 'pin_unlocked';
 
-export default function PinLockScreen({ children }) {
+export default function PinLockScreen({ children, checkingFallback = null }) {
     const { user, logout } = useAuth();
 
     const [pinEnabled, setPinEnabled] = useState(false);
@@ -85,7 +85,7 @@ export default function PinLockScreen({ children }) {
         if (next.length === pinLength) setTimeout(() => handleUnlock(next), 100);
     };
 
-    if (checking) return null;
+    if (checking) return checkingFallback;
     if (!locked) return children;
 
     const initials = (user?.name || 'U').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();

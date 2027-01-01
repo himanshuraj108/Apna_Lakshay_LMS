@@ -58,11 +58,11 @@ const HelpSupportModal = ({ isOpen, onClose }) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 10 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                    className="relative w-full max-w-md rounded-2xl border border-gray-100 shadow-2xl overflow-hidden bg-white"
+                    className="relative w-full max-w-md rounded-2xl border border-[#d9dae0] shadow-xl overflow-hidden bg-white"
                     onClick={e => e.stopPropagation()}
                 >
                     {/* Top accent */}
-                    <div className="absolute top-0 left-0 w-full h-[4px] bg-gradient-to-r from-orange-400 to-orange-600" />
+                    <div className="absolute top-0 left-0 w-full h-[4px] bg-[#fb530e]" />
 
                     {/* Header */}
                     <div className="flex items-center justify-between px-6 pt-7 pb-4">

@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, lazy, Suspense, useRef, useState, Component } from 'react';
 import { useAuth } from './context/AuthContext';
+import StudentWorkspace from './components/portal/StudentWorkspace';
+import { StudentStartup } from './components/portal/StudentLoading';
 import ProtectedRoute from './components/ProtectedRoute';
 import SubAdminPinGuard from './components/admin/SubAdminPinGuard';
 import { useSocket } from './hooks/useSocket';
@@ -299,14 +301,16 @@ function App() {
         }
     }, [systemStatus, loading, user, location.pathname, navigate]);
 
+    const studentRoute = /^\/student(?:\/|$)/.test(location.pathname);
+    const startup = studentRoute ? <StudentStartup /> : null;
     if (loading) {
-        return null; // Don't show spinner, just blank (or nothing) while initializing
+        return startup;
     }
 
     return (
-        <PinLockScreen>
+        <PinLockScreen checkingFallback={startup}>
             <RouteErrorBoundary>
-            <Suspense key={location.pathname} fallback={<PageLoader />}>
+            <Suspense key={studentRoute ? 'student' : location.pathname} fallback={startup || <PageLoader />}>
                 <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<Navigate to="/login" replace />} />
@@ -356,30 +360,30 @@ function App() {
 
                     {/* Student Routes */}
                     <Route path="/student" element={<ProtectedRoute><StudentDashboard /></ProtectedRoute>} />
-                    <Route path="/student/view-seats" element={<ProtectedRoute><ViewSeats /></ProtectedRoute>} />
-                    <Route path="/student/seat" element={<ProtectedRoute><MySeat /></ProtectedRoute>} />
-                    <Route path="/student/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
-                    <Route path="/student/planner" element={<ProtectedRoute><StudyPlanner /></ProtectedRoute>} />
-                    <Route path="/student/fees" element={<ProtectedRoute><FeeStatus /></ProtectedRoute>} />
-                    <Route path="/student/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
-                    <Route path="/student/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                    <Route path="/student/chat" element={<ProtectedRoute><DiscussionRoom /></ProtectedRoute>} />
-                    <Route path="/student/books" element={<ProtectedRoute><BooksPage /></ProtectedRoute>} />
-                    <Route path="/student/notes" element={<ProtectedRoute><NotesPage /></ProtectedRoute>} />
-                    <Route path="/student/mock-test" element={<ProtectedRoute><MockTestPage /></ProtectedRoute>} />
-                    <Route path="/student/report" element={<ProtectedRoute><MonthlyReport /></ProtectedRoute>} />
-                    <Route path="/student/doubt" element={<ProtectedRoute><DoubtBoard /></ProtectedRoute>} />
-                    <Route path="/student/current-affairs" element={<ProtectedRoute><CurrentAffairs /></ProtectedRoute>} />
-                    <Route path="/student/exam-alerts" element={<ProtectedRoute><ExamAlerts /></ProtectedRoute>} />
-                    <Route path="/student/ai/study-planner" element={<ProtectedRoute><AIStudyPlanner /></ProtectedRoute>} />
-                    <Route path="/student/ai/test-analyzer" element={<ProtectedRoute><AITestAnalyzer /></ProtectedRoute>} />
-                    <Route path="/student/ai/note-summarizer" element={<ProtectedRoute><AINoteSummarizer /></ProtectedRoute>} />
-                    <Route path="/student/ai/current-affairs-quiz" element={<ProtectedRoute><AICurrentAffairsQuiz /></ProtectedRoute>} />
-                    <Route path="/student/ai/task-suggestions" element={<ProtectedRoute><AITaskSuggestions /></ProtectedRoute>} />
-                    <Route path="/student/ai/readiness-score" element={<ProtectedRoute><AIReadinessScore /></ProtectedRoute>} />
-                    <Route path="/student/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
-                    <Route path="/student/videos" element={<ProtectedRoute><VideoLearning /></ProtectedRoute>} />
-                    <Route path="/student/find-seat" element={<ProtectedRoute><FindASeat /></ProtectedRoute>} />
+                    <Route path="/student/view-seats" element={<ProtectedRoute><StudentWorkspace><ViewSeats /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/seat" element={<ProtectedRoute><StudentWorkspace><MySeat /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/attendance" element={<ProtectedRoute><StudentWorkspace><Attendance /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/planner" element={<ProtectedRoute><StudentWorkspace><StudyPlanner /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/fees" element={<ProtectedRoute><StudentWorkspace><FeeStatus /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/notifications" element={<ProtectedRoute><StudentWorkspace><Notifications /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/profile" element={<ProtectedRoute><StudentWorkspace><Profile /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/chat" element={<ProtectedRoute><StudentWorkspace><DiscussionRoom /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/books" element={<ProtectedRoute><StudentWorkspace><BooksPage /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/notes" element={<ProtectedRoute><StudentWorkspace><NotesPage /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/mock-test" element={<ProtectedRoute><StudentWorkspace><MockTestPage /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/report" element={<ProtectedRoute><StudentWorkspace><MonthlyReport /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/doubt" element={<ProtectedRoute><StudentWorkspace><DoubtBoard /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/current-affairs" element={<ProtectedRoute><StudentWorkspace><CurrentAffairs /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/exam-alerts" element={<ProtectedRoute><StudentWorkspace><ExamAlerts /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/study-planner" element={<ProtectedRoute><StudentWorkspace><AIStudyPlanner /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/test-analyzer" element={<ProtectedRoute><StudentWorkspace><AITestAnalyzer /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/note-summarizer" element={<ProtectedRoute><StudentWorkspace><AINoteSummarizer /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/current-affairs-quiz" element={<ProtectedRoute><StudentWorkspace><AICurrentAffairsQuiz /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/task-suggestions" element={<ProtectedRoute><StudentWorkspace><AITaskSuggestions /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/ai/readiness-score" element={<ProtectedRoute><StudentWorkspace><AIReadinessScore /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/wallet" element={<ProtectedRoute><StudentWorkspace><WalletPage /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/videos" element={<ProtectedRoute><StudentWorkspace><VideoLearning /></StudentWorkspace></ProtectedRoute>} />
+                    <Route path="/student/find-seat" element={<ProtectedRoute><StudentWorkspace><FindASeat /></StudentWorkspace></ProtectedRoute>} />
 
                     {/* Fallback */}
                     <Route path="*" element={<Navigate to="/" />} />
@@ -388,7 +392,7 @@ function App() {
             </Suspense>
             </RouteErrorBoundary>
             {/* Doubt Board launcher & tour: shown to active students */}
-            {user?.role === 'student' && user?.isActive && !doubtDismissed && location.pathname !== '/student/doubt' && (location.pathname !== '/student' || forceDoubtBoard) && (
+            {user?.role === 'student' && user?.isActive && !doubtDismissed && location.pathname !== '/student/doubt' && (!studentRoute || forceDoubtBoard) && (
                 <ForcedDoubtOverlay onClose={() => setDoubtDismissed(true)} />
             )}
         </PinLockScreen>

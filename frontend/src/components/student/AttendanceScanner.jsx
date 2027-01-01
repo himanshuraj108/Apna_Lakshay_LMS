@@ -272,11 +272,11 @@ const AttendanceScanner = ({ onScanSuccess, onClose, verificationState }) => {
                 />
             )}
 
-            <div className={`bg-white rounded-xl overflow-hidden w-full max-w-md relative ${verificationState ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+            <div className={`bg-white rounded-2xl border border-[#d9dae0] shadow-xl overflow-hidden w-full max-w-md relative ${verificationState ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
                 {/* ... (Existing scanner UI) */}
                 <button
                     onClick={onClose}
-                    className="absolute top-2 right-2 z-50 bg-white/20 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold hover:bg-white/30 backdrop-blur-md"
+                    className="absolute top-3 right-3 z-50 bg-black/50 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold hover:bg-white/30 backdrop-blur-md"
                 >
                     ✕
                 </button>

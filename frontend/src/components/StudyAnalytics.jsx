@@ -47,7 +47,7 @@ const StudyAnalytics = ({ stats }) => {
         <div className="space-y-6">
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="bg-gradient-to-br from-orange-500/10 to-red-500/10 border-orange-500/20">
+                <Card className="bg-white border-[#d9dae0]">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 bg-orange-500/20 rounded-lg text-orange-500">
                             <IoFlame size={20} />
@@ -58,7 +58,7 @@ const StudyAnalytics = ({ stats }) => {
                     <p className="text-xs text-gray-500 mt-1">Best: {stats.longestStreak} Days</p>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
+                <Card className="bg-white border-[#d9dae0]">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 bg-blue-500/20 rounded-lg text-blue-500">
                             <IoTime size={20} />
@@ -69,7 +69,7 @@ const StudyAnalytics = ({ stats }) => {
                     <p className="text-xs text-gray-500 mt-1">Total accumulated</p>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/20">
+                <Card className="bg-white border-[#d9dae0]">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 bg-purple-500/20 rounded-lg text-purple-500">
                             <IoTrophy size={20} />
@@ -80,7 +80,7 @@ const StudyAnalytics = ({ stats }) => {
                     <p className="text-xs text-gray-500 mt-1">Level {stats.level}</p>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-500/20">
+                <Card className="bg-white border-[#d9dae0]">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="p-2 bg-green-500/20 rounded-lg text-green-500">
                             <IoCheckmarkDone size={20} />

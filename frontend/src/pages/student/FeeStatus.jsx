@@ -1,23 +1,16 @@
+import { PageHeading } from '../../components/portal/StudentWorkspace';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FeeStatusSkeleton } from '../../components/ui/SkeletonLoader';
 import api from '../../utils/api';
 import {
-    IoArrowBack, IoCashOutline, IoTimeOutline, IoAlertCircleOutline,
-    IoReceiptOutline, IoInformationCircleOutline, IoCheckmarkCircle,
-    IoCalendarOutline, IoDownloadOutline, IoClose, IoCloseCircle
+    IoCashOutline, IoTimeOutline, IoAlertCircleOutline, IoReceiptOutline, IoInformationCircleOutline,
+    IoCheckmarkCircle, IoCalendarOutline, IoDownloadOutline, IoClose, IoCloseCircle,
 } from 'react-icons/io5';
 import PaymentReceipt from '../../components/admin/PaymentReceipt';
 
 /* ─── Background ────────────────────────────────────────────────────── */
-const PageBg = () => (
-    <>
-        <div className="fixed inset-0 -z-10" style={{ background: '#F7F3EC' }} />
-        <div className="fixed inset-0 -z-10 pointer-events-none"
-            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)', backgroundSize: '28px 28px' }} />
-    </>
-);
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -185,8 +178,7 @@ const FeeStatus = () => {
     const pendingCount = fees.filter(f => f.status === 'pending' || f.status === 'overdue' || f.status === 'partial').length;
 
     return (
-        <div className="min-h-screen text-gray-900" style={{ fontFamily: "'Inter', sans-serif" }}>
-            <PageBg />
+        <div>
 
             {/* ── Toast ─────────────────────────────────────────────── */}
             <AnimatePresence>
@@ -208,23 +200,10 @@ const FeeStatus = () => {
                 )}
             </AnimatePresence>
 
-            <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8">
+            <div className="al-page al-reading">
 
                 {/* ── Header ─────────────────────────────────────────── */}
-                <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-4 mb-7">
-                    <Link to="/student">
-                        <motion.button whileHover={{ x: -3 }} whileTap={{ scale: 0.96 }}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-200">
-                            <IoArrowBack size={15} />
-                            <span className="hidden sm:inline">Dashboard</span>
-                        </motion.button>
-                    </Link>
-                    <div>
-                        <h1 className="text-2xl sm:text-3xl font-black text-gray-900">Fee Status</h1>
-                        <p className="text-gray-500 text-sm mt-0.5">Payment history & dues</p>
-                    </div>
-                </motion.div>
+                <PageHeading />
 
                 {/* ── Stat Chips ─────────────────────────────────────── */}
                 <div className="grid grid-cols-3 gap-3 mb-5">
@@ -234,7 +213,7 @@ const FeeStatus = () => {
                 </div>
 
                 {/* ── Payment History ────────────────────────────────── */}
-                {loading ? <FeeStatusSkeleton /> : (
+                {loading ? <StudentLoading inline /> : (
                     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                         className="rounded-2xl overflow-hidden mb-4 bg-white border border-gray-200 shadow-sm">
 
