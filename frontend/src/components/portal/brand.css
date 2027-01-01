@@ -42,3 +42,16 @@
 .al-button:hover { background: #dc4205; }
 .al-button.al-dark { background: #232b39; }
 .al-button.al-dark:hover { background: #10141f; }
+
+/* Keep the label steady while the highlight draws attention to check-in. */
+@keyframes al-attendance-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(251 83 14 / 0%); }
+    40% { box-shadow: 0 0 0 5px rgb(251 83 14 / 28%), 0 0 18px rgb(251 83 14 / 25%); }
+    75% { box-shadow: 0 0 0 9px rgb(251 83 14 / 0%); }
+}
+.al-login-help .al-attendance-pulse { border-radius: .5em; }
+@media (prefers-reduced-motion: no-preference) {
+    .al-attendance-pulse:enabled:not(:hover, :focus, :active) {
+        animation: al-attendance-pulse 1.8s ease-in-out infinite;
+    }
+}

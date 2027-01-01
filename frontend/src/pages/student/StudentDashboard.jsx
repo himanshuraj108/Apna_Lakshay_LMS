@@ -125,7 +125,7 @@ const LocationPromptModal = ({ onClose, onEnable, enabling }) => (
 );
 
 /* â”€â”€â”€ Attendance Result Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-const AttendanceResultCard = ({ result, onClose, forceDoubtBoard }) => {
+const AttendanceResultCard = ({ result, onClose }) => {
     const isEntry = result.type === 'entry';
     const isAlreadyMarked = result.type === 'already_marked';
     const att = result.attendance || {};
@@ -210,7 +210,7 @@ const _cache = {};
 const bustCache = (...keys) => { keys.forEach(k => { delete _cache[k]; }); };
 
 const StudentDashboard = () => {
-    const { logout, user, forceDoubtBoard, updateUser } = useAuth();
+    const { logout, user, updateUser } = useAuth();
     const owner = [user?.id || user?._id, user?.examTarget].join(':');
     const isFresh = key => _cache[key]?.owner === owner && Date.now() - _cache[key].ts < CACHE_TTL;
     const setCache = (key, data) => { _cache[key] = { owner, data, ts: Date.now() }; };
@@ -1185,7 +1185,6 @@ const StudentDashboard = () => {
                     <AttendanceResultCard
                         result={attendanceResult}
                         onClose={handleDismissAttendanceResult}
-                        forceDoubtBoard={forceDoubtBoard}
                     />
                 )}
                 {/* ── Instant Occupy Modal for Flexible Scholars ── */}
