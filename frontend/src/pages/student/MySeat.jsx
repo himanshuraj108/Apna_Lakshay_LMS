@@ -1,3 +1,5 @@
+import { Panel, Badge, Empty } from '../../components/portal/WorkspaceUI';
+import { Clock3, Wallet, Map } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
@@ -6,11 +8,9 @@ import { motion } from 'framer-motion';
 import useShifts from '../../hooks/useShifts';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import {
-    IoLocationOutline, IoTimeOutline, IoCashOutline, IoCheckmarkCircle, IoSadOutline, IoBedOutline,
-    IoGridOutline, IoDesktopOutline, IoLogOutOutline, IoSwapHorizontalOutline,
-} from 'react-icons/io5';
-import StudentRoomGrid from '../../components/student/StudentRoomGrid';
+import { IoLocationOutline, IoTimeOutline, IoSadOutline, IoDesktopOutline } from 'react-icons/io5';
+import RoomPlan from '../../components/portal/RoomPlan';
+import { shiftPrice } from '../../components/portal/seatAvailability';
 
 /* ─── Background ─────────────────────────────────────────────────── */
 
@@ -34,7 +34,7 @@ const MySeat = () => {
     const [seatData, setSeatData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [releasing, setReleasing] = useState(false);
-    const { shifts, isCustom, getShiftTimeRange } = useShifts();
+    const { shifts, getShiftTimeRange } = useShifts();
 
     useEffect(() => { fetchSeatData(); }, []);
 
@@ -242,7 +242,7 @@ const MySeat = () => {
                     seat: seatData.seat,
                     number: label,
                     shifts: deskShifts.length > 0 ? deskShifts : allShifts,
-                    price: seatData.seat.price || 0,
+                    price: seatData.seat.price,
                     floor: seatData.seat.floor,
                     room: seatData.seat.room,
                 });
@@ -254,7 +254,10 @@ const MySeat = () => {
                 seat: seatData.seat,
                 number: seatData.seat.room?.roomId ? `${seatData.seat.room.roomId} - ${seatData.seat.number}` : seatData.seat.number,
                 shifts: allShifts,
-                price: seatData.seat.shiftPrices?.[seatData.seat.shiftId] || seatData.seat.basePrices?.[seatData.seat.shiftId] || seatData.seat.price || 0,
+                price: seatData.seat.price ?? (allShifts.length === 1
+                    ? seatData.seat.shiftPrices?.[seatData.seat.shiftId ?? allShifts[0]._id] ??
+                        seatData.seat.basePrices?.[seatData.seat.shiftId ?? allShifts[0]._id]
+                    : null),
                 floor: seatData.seat.floor,
                 room: seatData.seat.room,
             });
@@ -289,243 +292,61 @@ const MySeat = () => {
     // Use the primary seat for pricing and map view (if available, else first temp seat)
     const primarySeat = displaySeats[0]?.seat || seatData.seat;
     const room = primarySeat?.room;
-
+    const ordered = [...displaySeats].sort((a, b) => {
+        const first = seat => (seat.shifts || []).map(s => s.startTime || '').sort()[0] || '';
+        return first(a).localeCompare(first(b));
+    });
     return (
         <div>
             <div className="al-page">
-<PageHeading />
-
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-                    {/* LEFT COLUMN */}
-                    <div className="lg:col-span-2 flex flex-col gap-4">
-
-                        {[...displaySeats].sort((a, b) => {
-                            const aT = [...(a.shifts || [])].sort((x, y) => (x.startTime || '').localeCompare(y.startTime || ''))[0]?.startTime || '99:99';
-                            const bT = [...(b.shifts || [])].sort((x, y) => (x.startTime || '').localeCompare(y.startTime || ''))[0]?.startTime || '99:99';
-                            return aT.localeCompare(bT);
-                        }).map((ds, idx) => (
-                            <div key={idx} className="flex flex-col gap-4">
-                                {/* Seat number hero */}
-                                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.1 }}
-                                    className="relative rounded-2xl overflow-hidden"
-                                    style={{
-                                        padding: '20px',
-                                        background: '#FFFFFF',
-                                        border: `1.5px solid ${ds.isTemp ? '#FECACA' : ds.isWalkinClaim ? '#A7F3D0' : '#ffd1b9'}`,
-                                        boxShadow: '0 4px 20px rgba(35,43,57,0.07)'
-                                    }}>
-                                    <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl"
-                                        style={{ background: ds.isTemp ? 'linear-gradient(90deg, #ef4444, #f87171, transparent)' : ds.isWalkinClaim ? 'linear-gradient(90deg, #10b981, #059669, transparent)' : 'linear-gradient(90deg, #fb530e, #fb923c, transparent)' }} />
-                                    <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl pointer-events-none"
-                                        style={{ background: ds.isTemp ? 'rgba(239,68,68,0.06)' : ds.isWalkinClaim ? 'rgba(16,185,129,0.08)' : 'rgba(251,83,14,0.06)' }} />
-
-                                    <div className="relative flex items-center gap-4 pr-28">
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5"
-                                                style={{ color: ds.isTemp ? '#dc2626' : ds.isWalkinClaim ? '#059669' : '#c43c06' }}>
-                                                {ds.isTemp ? 'Temporary Seat No.' : ds.isWalkinClaim ? 'Flexible Desk (Occupied Today)' : 'Seat No.'}
-                                            </p>
-                                            <p className="text-3xl font-black leading-none truncate" title={ds.number} style={{ color: '#11131e' }}>
-                                                {ds.number}
-                                            </p>
-                                        </div>
+                <PageHeading><Link className="ws-btn" to="/student/view-seats"><Map />Seat map</Link></PageHeading>
+                <div className="ws-layout ws-seat-layout">
+                    <div className="ws-stack">
+                        {ordered.map((ds, index) =>
+                            <Panel key={index} className="ws-assignment">
+                                <div className="ws-pad">
+                                    <div className="ws-row">
+                                        <span className="ws-label">{ds.isTemp ? 'Temporary seat' : ds.isWalkinClaim ? 'Flexible desk' : 'Assigned seat'}</span>
+                                        <Badge tone={ds.isTemp ? 'warn' : 'good'}>{ds.isWalkinClaim ? 'Checked in' : ds.isTemp ? 'Temporary' : 'Active'}</Badge>
                                     </div>
-
-                                    {/* Stamp */}
-                                    <div className={`absolute top-1/2 right-10 -translate-y-1/2 flex items-center justify-center w-[96px] h-[96px] transform rotate-[-18deg] border-[4px] rounded-full pointer-events-none mix-blend-multiply opacity-70 ${ds.isTemp ? 'border-red-600 text-red-600' : 'border-emerald-600 text-emerald-600'}`}>
-                                        <div className={`absolute inset-[3px] border-[1.5px] rounded-full ${ds.isTemp ? 'border-red-600' : 'border-emerald-600'}`} />
-                                        <div className="flex flex-col items-center justify-center w-full">
-                                            <p className="font-bold text-[6.5px] tracking-[0.2em] uppercase text-center leading-[1.2] mb-[3px]">
-                                                APNA LAKSHAY<br/>LIBRARY
-                                            </p>
-                                            <div className={`w-[85%] h-[1.5px] mb-[3px] ${ds.isTemp ? 'bg-red-600' : 'bg-emerald-600'}`} />
-                                            <p className="font-black text-[11px] tracking-widest uppercase text-center" style={{ transform: 'scaleY(1.2)' }}>
-                                                {ds.isTemp ? 'TEMPORARY' : ds.isWalkinClaim ? 'OCCUPIED' : 'CONFIRMED'}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="relative mt-4 pt-4" style={{ borderTop: '1px solid #d9dae0' }}>
-                                        <div className="flex items-center gap-2 mb-2 flex-wrap justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <span className={`w-2 h-2 rounded-full animate-pulse ${ds.isTemp ? 'bg-red-400' : 'bg-emerald-400'}`} />
-                                                <span className={`text-xs font-semibold ${ds.isTemp ? 'text-red-600' : 'text-emerald-600'}`}>
-                                                    {ds.isWalkinClaim ? 'Occupied & Checked In' : 'Active'}
-                                                </span>
-                                            </div>
-                                            {ds.isWalkinClaim && (
-                                                <div className="flex items-center gap-2">
-                                                    <button
-                                                        onClick={handleReleaseSeat}
-                                                        disabled={releasing}
-                                                        className="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                                                    >
-                                                        <IoLogOutOutline size={13} />
-                                                        <span>{releasing ? 'Releasing...' : 'Release Desk'}</span>
-                                                    </button>
-                                                    <Link to="/student/find-seat">
-                                                        <button className="px-2.5 py-1 rounded-lg text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 transition-all flex items-center gap-1 cursor-pointer">
-                                                            <IoSwapHorizontalOutline size={13} />
-                                                            <span>Change</span>
-                                                        </button>
-                                                    </Link>
-                                                </div>
-                                            )}
-                                        </div>
-                                        {ds.shifts && ds.shifts.length > 0 ? (
-                                            <div className="flex flex-wrap gap-1.5 mt-1">
-                                                {ds.shifts.map((s, i) => (
-                                                    <span key={i} className="inline-flex flex-col px-3 py-1.5 rounded-xl text-xs font-bold"
-                                                        style={{ 
-                                                            background: ds.isTemp ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.08)', 
-                                                            border: `1px solid ${ds.isTemp ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'}`, 
-                                                            color: ds.isTemp ? '#dc2626' : '#059669' 
-                                                        }}>
-                                                        <span>{s.name}</span>
-                                                        {s.startTime && s.endTime && (
-                                                            <span className={`text-[10px] font-normal mt-0.5 ${ds.isTemp ? 'text-red-500' : 'text-emerald-500'}`}>{s.startTime}–{s.endTime}</span>
-                                                        )}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <span className="text-xs" style={{ color: '#575b67' }}>—</span>
-                                        )}
-                                        {ds.isTemp && ds.note && (
-                                            <p className="mt-3 text-xs italic text-red-500 bg-red-50 p-2 rounded-lg border border-red-100">{ds.note}</p>
-                                        )}
-                                    </div>
-                                </motion.div>
-
-                                {/* Detail chips */}
-                                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 + idx * 0.1 }}
-                                    className="flex flex-col gap-3">
-                                    <DetailChip icon={IoLocationOutline} label="Location" value={`${ds.floor?.name || 'Floor'}, ${ds.room?.roomId || ds.room?.name || 'Room'}`} accentColor="#3b82f6" />
-                                    {ds.shifts && ds.shifts.length > 0 ? (
-                                        <div className="flex flex-col gap-2">
-                                            {ds.shifts.map((s, i) => (
-                                                <div key={i} className="relative flex items-center gap-3.5 rounded-2xl overflow-hidden"
-                                                    style={{ padding: '14px 16px', background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                                    <div className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full ${ds.isTemp ? 'bg-red-500' : 'bg-emerald-500'}`} />
-                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${ds.isTemp ? 'bg-red-50' : 'bg-emerald-50'}`}>
-                                                        <IoTimeOutline size={17} className={ds.isTemp ? 'text-red-500' : 'text-emerald-500'} />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>Shift {i + 1}</p>
-                                                        <p className="font-bold text-sm" style={{ color: '#11131e' }}>{s.name}</p>
-                                                        {s.startTime && s.endTime && (
-                                                            <p className={`text-[11px] font-semibold mt-0.5 ${ds.isTemp ? 'text-red-600' : 'text-emerald-600'}`}>{s.startTime} – {s.endTime}</p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : null}
-                                    {ds.isWalkinClaim ? (
-                                        <DetailChip icon={IoDesktopOutline} label="Membership Type" value="Flexible Seating Allotment" accentColor="#10B981" />
-                                    ) : !ds.isTemp ? (
-                                        <DetailChip icon={IoCashOutline} label="Monthly Fee" value={`₹${ds.price}`} accentColor="#f59e0b" />
-                                    ) : null}
-                                </motion.div>
+                                    <h2>{ds.number}</h2>
+                                    <span>{[ds.floor?.name, ds.room?.name || ds.room?.roomId].filter(Boolean).join(' · ')}</span>
+                                </div>
+                                <div className="ws-list">
+                                    {ds.shifts?.map((s, i) =>
+                                        <div key={i} className="ws-line"><Clock3 /><b>{s.name}</b>
+                                            <span>{s.startTime && s.endTime && s.startTime + ' – ' + s.endTime}</span></div>)}
+                                    {!ds.isWalkinClaim && !ds.isTemp && ds.price != null && <div className="ws-line"><Wallet />Monthly fee<strong>₹{ds.price}</strong></div>}
+                                    {ds.isTemp && ds.note && <p className="ws-line">{ds.note}</p>}
+                                    {ds.isWalkinClaim && <div className="ws-actions ws-pad">
+                                        <button className="ws-btn" onClick={handleReleaseSeat} disabled={releasing}>{releasing ? 'Releasing…' : 'Release desk'}</button>
+                                        <Link className="ws-btn ws-primary" to="/student/find-seat">Change desk</Link>
+                                    </div>}
+                                </div>
+                            </Panel>)}
+                        {seatData.seat && shifts.length > 0 && <Panel title="Shift prices">
+                            <div className="ws-list">
+                                {shifts.map(shift => {
+                                    const shiftIdStr = (shift._id || shift.id || '').toString();
+                                    const isCurrent = seatData.seat.shifts
+                                        ? seatData.seat.shifts.some(s => s._id && s._id.toString() === shiftIdStr)
+                                        : (seatData.seat.shiftId && seatData.seat.shiftId.toString() === shiftIdStr) || seatData.seat.shift === shift.name;
+                                    return <div className="ws-line" key={shiftIdStr}>
+                                        <div><b>{shift.name}</b><p className="ws-caption">{getShiftTimeRange(shift)}</p></div>
+                                        {isCurrent && <Badge tone="good">Current</Badge>}<b>{shiftPrice(seatData.seat, shiftIdStr)}</b>
+                                    </div>;
+                                })}
                             </div>
-                        ))}
-
-                        {/* Pricing plans - Only show for primary seat */}
-                        {seatData.seat && (
-                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }}
-                                className="rounded-2xl overflow-hidden mt-2"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center gap-2.5" style={{ borderBottom: '1px solid #d9dae0' }}>
-                                    <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                                        style={{ background: '#e74607' }}>
-                                        <IoCashOutline size={13} style={{ color: '#FFFFFF' }} />
-                                    </div>
-                                    <p className="font-bold text-sm" style={{ color: '#11131e' }}>Pricing Plans</p>
-                                </div>
-                                <div className="p-4 flex flex-col gap-2">
-                                    {shifts.map(shift => {
-                                        const shiftIdStr = (shift._id || shift.id || '').toString();
-                                        const isCurrent = seatData.seat.shifts
-                                            ? seatData.seat.shifts.some(s => s._id && s._id.toString() === shiftIdStr)
-                                            : (seatData.seat.shiftId && seatData.seat.shiftId.toString() === shiftIdStr) || seatData.seat.shift === shift.name;
-                                        const shiftPrice = seatData.seat.shiftPrices?.[shift.id] || seatData.seat.basePrices?.[shift.id] || 800;
-                                        return (
-                                            <div key={shift.id} className="flex justify-between items-center px-4 py-3 rounded-xl transition-all"
-                                                style={{
-                                                    background: isCurrent ? 'rgba(16,185,129,0.06)' : '#f1f2f5',
-                                                    border: `1px solid ${isCurrent ? 'rgba(16,185,129,0.25)' : '#d9dae0'}`,
-                                                }}>
-                                                <div>
-                                                    <p className="text-sm font-semibold" style={{ color: isCurrent ? '#059669' : '#11131e' }}>{shift.name}</p>
-                                                    <p className="text-[11px]" style={{ color: '#575b67' }}>{getShiftTimeRange(shift)}</p>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    {isCurrent && <IoCheckmarkCircle className="text-emerald-500" size={15} />}
-                                                    <span className="font-black text-sm" style={{ color: isCurrent ? '#059669' : '#575b67' }}>₹{shiftPrice}</span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                    {!isCustom && !shifts.some(s => s.id === 'full') && (
-                                        <div className="flex justify-between items-center px-4 py-3 rounded-xl"
-                                            style={{ background: seatData.seat.shift === 'Full Day' ? 'rgba(16,185,129,0.06)' : '#f1f2f5', border: '1px solid #d9dae0' }}>
-                                            <span className="text-sm" style={{ color: '#575b67' }}>Full Day</span>
-                                            <span className="font-black text-sm" style={{ color: '#575b67' }}>₹{seatData.seat.basePrices?.full || 1200}</span>
-                                        </div>
-                                    )}
-                                </div>
-                            </motion.div>
-                        )}
+                        </Panel>}
                     </div>
-
-                    {/* RIGHT COLUMN — Room map */}
-                    <div className="lg:col-span-3">
-                        {room && room.seats ? (
-                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                                className="rounded-2xl overflow-hidden h-full"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid #d9dae0' }}>
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                                            style={{ background: '#e74607' }}>
-                                            <IoGridOutline size={13} style={{ color: '#FFFFFF' }} />
-                                        </div>
-                                        <p className="font-bold text-sm" style={{ color: '#11131e' }}>Seat Location Map</p>
-                                    </div>
-                                    <span className="text-[11px] font-bold px-3 py-1 rounded-full"
-                                        style={{ background: '#FEF3C7', border: '1px solid #ffd1b9', color: '#c43c06' }}>
-                                        {room?.name || 'Room View'}
-                                    </span>
-                                </div>
-                                <div className="p-6 overflow-x-auto min-h-[600px] flex items-start justify-center">
-                                    <StudentRoomGrid
-                                        room={room}
-                                        highlightSeatNumbers={seatData.seat?.seatNumbers?.length > 0 ? seatData.seat.seatNumbers : (seatData.seat?.number ? [seatData.seat.number] : [])}
-                                        onSeatClick={() => {}}
-                                    />
-                                </div>
-                                <div className="mx-5 mb-5 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm"
-                                    style={{ background: '#FEF3C7', border: '1px solid #ffd1b9' }}>
-                                    <IoBedOutline size={15} style={{ color: '#c43c06' }} className="shrink-0" />
-                                    <p className="text-sm" style={{ color: '#92400E' }}>
-                                        {(seatData.seat?.seatNumbers?.length > 1)
-                                             ? <>Your seats <strong className="font-black" style={{ color: '#232b39' }}>#{seatData.seat.seatNumbers.join(' & #')}</strong> are highlighted on the map.</>
-                                             : <>Your seat <strong className="font-black" style={{ color: '#232b39' }}>#{room.roomId ? `${room.roomId} - ${primarySeat.number}` : primarySeat.number}</strong> is highlighted on the map.</>
-                                        }
-                                    </p>
-                                </div>
-                            </motion.div>
-                        ) : (
-                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                                className="h-64 lg:h-full rounded-2xl flex items-center justify-center text-center"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                <div>
-                                    <IoGridOutline size={36} className="mx-auto mb-3" style={{ color: '#ffd1b9' }} />
-                                    <p className="text-sm" style={{ color: '#575b67' }}>Room map not available</p>
-                                </div>
-                            </motion.div>
-                        )}
-                    </div>
+                    <Panel title={room?.name || 'Room layout'}>
+                        {room?.seats?.some(s => s && typeof s === 'object') ? (
+                            <RoomPlan room={room} shifts={shifts} assigned={seatData.seat?.seatNumbers?.length
+                                ? seatData.seat.seatNumbers : [primarySeat.number]} />
+                        ) : <Empty icon={Map} title="Room layout unavailable">View the seat map to check other rooms.
+                            <Link className="ws-btn" to="/student/view-seats">Explore floors</Link>
+                        </Empty>}
+                    </Panel>
                 </div>
             </div>
         </div>

@@ -1,17 +1,17 @@
+import { Panel, Tabs, Empty } from '../../components/portal/WorkspaceUI';
+import { CalendarClock, Armchair, RefreshCw } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useCallback } from 'react';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import {
-    IoDesktopOutline, IoTimeOutline, IoLayersOutline, IoRefreshOutline, IoCheckmarkCircleOutline,
-    IoCloseCircleOutline, IoCheckmarkDoneOutline, IoHourglassOutline, IoCashOutline, IoPersonOutline,
-    IoAlertCircleOutline, IoLogInOutline, IoLogOutOutline,
+    IoDesktopOutline, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoCheckmarkDoneOutline,
+    IoHourglassOutline, IoCashOutline, IoAlertCircleOutline, IoLogInOutline, IoLogOutOutline,
 } from 'react-icons/io5';
-import useBackPath from '../../hooks/useBackPath';
 
 // ─── Design constants ─────────────────────────────────────────────────────────
-const CARD  = 'bg-white rounded-2xl border border-[#d9dae0] shadow-[0_4px_20px_rgba(35,43,57,0.07)]';
+const CARD = 'ws-panel';
 const BADGE = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold';
 
 // Convert 'HH:MM' to readable AM/PM
@@ -44,7 +44,6 @@ const reqStatusColor = (s) => {
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function FindASeat() {
     const { user } = useAuth();
-    const backPath = useBackPath();
 
     const [slots, setSlots]             = useState([]);
     const [slotsLoading, setSlotsLoading] = useState(true);
@@ -177,31 +176,14 @@ export default function FindASeat() {
     return (
         <div className="al-page al-reading">
             <PageHeading>
-                <button aria-label="Refresh" onClick={() => { fetchAvailSeats(); fetchMyRequests(); }}
-                        className="p-2 rounded-xl bg-white border border-[#d9dae0] text-[#575b67] hover:text-[#c43c06] transition-all">
-                    <IoRefreshOutline size={16} />
+                <button className="ws-btn" onClick={() => { fetchAvailSeats(); fetchMyRequests(); }}>
+                    <RefreshCw />Refresh
                 </button>
             </PageHeading>
 
-            {/* Page tabs */}
-            <div className="al-card p-2 mb-5">
-                <div className="max-w-3xl mx-auto flex gap-1 p-1 rounded-xl" style={{ background: '#f1f2f5' }}>
-                    {[
-                        { id: 'book',    label: 'Book a Seat' },
-                        { id: 'history', label: 'My History'  },
-                    ].map(t => (
-                        <button key={t.id} onClick={() => setPageTab(t.id)}
-                                className="flex-1 py-1.5 rounded-lg text-xs font-black transition-all"
-                                style={pageTab === t.id
-                                    ? { background: '#fff', color: '#c43c06', border: '1.5px solid #ffd1b9', boxShadow: '0 2px 8px rgba(251,83,14,0.08)' }
-                                    : { background: 'transparent', color: '#575b67', border: '1.5px solid transparent' }}>
-                            {t.label}
-                        </button>
-                    ))}
-                </div>
-            </div>
+            <Tabs label="Seat requests" value={pageTab} onChange={setPageTab} items={[['book', 'Book a seat'], ['history', 'Request history']]} />
 
-            <div className="space-y-5">
+            <div className="ws-stack mt-5">
 
             {/* ── HISTORY TAB ─────────────────────────────────────────────────── */}
             {pageTab === 'history' && (() => {
@@ -284,37 +266,19 @@ export default function FindASeat() {
 
             {/* ── BOOK TAB ────────────────────────────────────────────────────── */}
             {pageTab === 'book' && <>
-
-                <div className={`${CARD} px-4 py-3 flex items-center gap-3`}>
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                         style={{ background: 'linear-gradient(135deg,rgba(251,83,14,0.1),rgba(234,88,12,0.1))' }}>
-                        <IoTimeOutline size={18} className="text-[#fb530e]" />
-                    </div>
-                    <div className="flex-1">
-                        <p className="text-xs font-bold text-[#575b67] uppercase tracking-wide">Visiting Date</p>
-                        <input type="date"
-                               value={selectedDate}
-                               min={todayStr()}
-                               onChange={e => setSelectedDate(e.target.value)}
-                               className="mt-0.5 text-sm font-black text-[#11131e] bg-transparent focus:outline-none" />
-                    </div>
-                </div>
-
-                {/* Slot selector */}
-                <div>
-                    <p className="text-xs font-bold text-[#575b67] uppercase tracking-wide mb-2">
-                        Select a Time Slot
-                    </p>
+                <div className="ws-layout ws-booking">
+                    <Panel title="Visit details">
+                        <div className="ws-pad ws-stack">
+                            <label className="ws-field">Visit date
+                                <input type="date" value={selectedDate} min={todayStr()} onChange={e => setSelectedDate(e.target.value)} />
+                            </label>
+                            <h3 className="font-bold">Time slot</h3>
                     {slotsLoading ? (
                         <StudentLoading inline variant="list" />
                     ) : slots.length === 0 ? (
-                        <div className={`${CARD} p-8 text-center`}>
-                            <IoLayersOutline size={32} className="mx-auto text-[#ffd1b9] mb-2" />
-                            <p className="text-sm font-bold text-[#575b67]">No active walkin slots</p>
-                            <p className="text-xs text-[#575b67] mt-1">Ask the library admin to set up walkin slots</p>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <Empty icon={CalendarClock} title="No time slots available">Contact your library to check walk-in hours.</Empty>
+                        ) : (
+                            <div className="ws-stack">
                             {slots.map(slot => {
                                 const active = selectedSlot?._id === slot._id;
                                 return (
@@ -350,17 +314,18 @@ export default function FindASeat() {
                             })}
                         </div>
                     )}
-                </div>
-
-                {/* Seat grid */}
+                    </div>
+                </Panel>
+                <div className="ws-stack">
+                    {!selectedSlot && <Panel title="Choose a desk"><Empty icon={Armchair} title="Select a time slot first">Available desks will appear here.</Empty></Panel>}
                 {selectedSlot && (
                     <div>
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-xs font-bold text-[#575b67] uppercase tracking-wide">Available Seats</p>
-                            <div className="flex items-center gap-3">
+                        <div className="ws-row mb-3">
+                            <h2 className="ws-title">Choose a desk</h2>
+                            <div className="ws-actions">
                                 {/* Legend */}
                                 {Object.entries(SEAT_STATUS).filter(([k]) => k !== 'absent_today').map(([key, val]) => (
-                                    <span key={key} className="flex items-center gap-1 text-[9px] font-bold"
+                                    <span key={key} className="flex items-center gap-1 text-xs font-semibold"
                                           style={{ color: val.text }}>
                                         <span className="w-2 h-2 rounded-full inline-block" style={{ background: val.text }} />
                                         {val.label}
@@ -379,27 +344,29 @@ export default function FindASeat() {
                             </div>
                         ) : (
                             <div className={`${CARD} p-4`}>
-                                <div className="grid grid-cols-5 sm:grid-cols-8 gap-2">
+                                <div className="ws-walkin-grid">
                                     {availSeats.map(item => {
                                         const s = SEAT_STATUS[item.status] || SEAT_STATUS.occupied;
                                         const isClickable = item.status === 'available' || item.status === 'absent' || item.status === 'absent_today' || item.status === 'partial_vacant' || item.isAvailable;
                                         const isSelected = selectedSeat?.seat?._id === item.seat._id;
                                         return (
                                             <button key={item.seat._id}
-                                                    disabled={!isClickable}
+                                                    aria-pressed={isSelected}
+                                                aria-label={`Seat ${item.seat.number}, ${s.label}`}
+                                                disabled={!isClickable}
                                                     onClick={() => isClickable && setSelectedSeat(isSelected ? null : item)}
                                                     className="flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all"
                                                     style={isSelected
                                                         ? { background: 'rgba(251,83,14,0.12)', border: '2px solid #fb530e', color: '#c43c06' }
                                                         : { background: s.bg, border: `1.5px solid ${s.border}`, color: s.text, opacity: isClickable ? 1 : 0.65, cursor: isClickable ? 'pointer' : 'not-allowed' }}>
                                                 <IoDesktopOutline size={16} className="mb-0.5" />
-                                                <span className="text-[10px] font-black leading-tight">{item.seat.number}</span>
+                                                <span className="text-sm font-bold leading-tight">{item.seat.number}</span>
                                                 {(item.isPartial || item.status === 'partial_vacant') && item.partialTiming ? (
-                                                    <span className="text-[7.5px] font-black leading-tight text-amber-800 bg-amber-100/90 px-1 py-0.5 rounded mt-0.5 max-w-full truncate">
+                                                    <span className="text-[11px] font-bold leading-tight text-amber-800 bg-amber-100/90 px-1 py-0.5 rounded mt-0.5 max-w-full truncate">
                                                         {item.partialTiming}
                                                     </span>
                                                 ) : item.seat.room ? (
-                                                    <span className="text-[7px] leading-tight opacity-70 truncate w-full text-center">{item.seat.room}</span>
+                                                    <span className="text-xs leading-tight truncate w-full text-center">{item.seat.room}</span>
                                                 ) : null}
                                             </button>
                                         );
@@ -515,16 +482,13 @@ export default function FindASeat() {
                     </div>
                 )}
 
-                {/* My Requests */}
-                <div>
-                    <p className="text-xs font-bold text-[#575b67] uppercase tracking-wide mb-2">My Requests</p>
+                    </div>
+                </div>
+                <Panel title="My requests">
                     {reqLoading ? (
                         <StudentLoading inline variant="list" />
                     ) : myRequests.length === 0 ? (
-                        <div className={`${CARD} p-8 text-center`}>
-                            <IoPersonOutline size={30} className="mx-auto text-[#ffd1b9] mb-2" />
-                            <p className="text-xs text-[#575b67]">No requests yet. Request a seat above to get started.</p>
-                        </div>
+                        <Empty title="No requests yet">Your seat requests will appear here.</Empty>
                     ) : (
                         <div className="space-y-2">
                             {myRequests.map(req => {
@@ -616,7 +580,7 @@ export default function FindASeat() {
                             })}
                         </div>
                     )}
-                </div>
+                </Panel>
             </>}
 
             </div>

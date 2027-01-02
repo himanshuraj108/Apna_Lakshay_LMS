@@ -1,11 +1,12 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     IoSparkles, IoArrowUp, IoMic, IoClose, IoAdd, IoMenu, IoLanguageOutline, IoCopyOutline, IoRefreshOutline,
     IoTrashOutline, IoSunnyOutline, IoMoonOutline, IoPinOutline, IoChatbubbleOutline, IoSearchOutline,
-    IoEllipsisVertical, IoCheckmarkOutline, IoPlayCircleOutline, IoFlashOutline, IoLockClosed, IoLogInOutline,
-    IoLogOutOutline, IoInformationCircleOutline, IoTimerOutline, IoCloseOutline,
+    IoEllipsisVertical, IoCheckmarkOutline, IoLockClosed, IoLogInOutline, IoLogOutOutline,
+    IoInformationCircleOutline, IoTimerOutline, IoCloseOutline,
 } from 'react-icons/io5';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -18,56 +19,26 @@ const MAX_SESSIONS = 40;
 
 const PROMPT_DEMOS = {
     en: [
-        { tag: 'Science', q: "Explain Newton's third law with everyday examples", hint: 'Physics concepts & real-world applications' },
-        { tag: 'Mathematics', q: 'How do I solve quadratic equations using the discriminant formula?', hint: 'Step-by-step mathematical proofs & formulas' },
-        { tag: 'History & Polity', q: 'Summarize the primary causes and consequences of the 1857 Indian Revolt', hint: 'Historical events, key personalities & dates' },
-        { tag: 'Economics', q: 'What is Gross Domestic Product (GDP) and how is it measured in India?', hint: 'Current affairs, economy & government policies' },
-        { tag: 'Chemistry', q: 'How to balance chemical equations with easy tricks?', hint: 'Equations, periodic table & reactions' },
+        { tag: 'Science', q: "Explain Newton's third law with everyday examples" },
+        { tag: 'Mathematics', q: 'How do I solve quadratic equations using the discriminant formula?' },
+        { tag: 'History & Polity', q: 'Summarize the primary causes and consequences of the 1857 Indian Revolt' },
+        { tag: 'Economics', q: 'What is Gross Domestic Product (GDP) and how is it measured in India?' },
+        { tag: 'Chemistry', q: 'How to balance chemical equations with easy tricks?' },
     ],
     hi: [
-        { tag: 'विज्ञान', q: 'न्यूटन के तीसरे नियम को दैनिक जीवन के उदाहरणों से समझाएं', hint: 'भौतिक विज्ञान के सिद्धांत एवं अनुप्रयोग' },
-        { tag: 'गणित', q: 'द्विघात समीकरण को विविक्तकर सूत्र से कैसे हल करें?', hint: 'चरणबद्ध गणितीय सूत्र एवं प्रमाण' },
-        { tag: 'इतिहास', q: '1857 के प्रथम स्वतंत्रता संग्राम के मुख्य कारण और परिणाम बताएं', hint: 'ऐतिहासिक घटनाएं, तिथियां एवं व्यक्तित्व' },
-        { tag: 'अर्थव्यवस्था', q: 'सकल घरेलू उत्पाद (GDP) क्या है और भारत में इसकी गणना कैसे होती है?', hint: 'समसामयिकी, अर्थव्यवस्था एवं नीतियां' },
-        { tag: 'रसायन विज्ञान', q: 'रासायनिक समीकरणों को संतुलित करने की आसान ट्रिक क्या है?', hint: 'समीकरण, आवर्त सारणी एवं अभिक्रियाएं' },
+        { tag: 'विज्ञान', q: 'न्यूटन के तीसरे नियम को दैनिक जीवन के उदाहरणों से समझाएं' },
+        { tag: 'गणित', q: 'द्विघात समीकरण को विविक्तकर सूत्र से कैसे हल करें?' },
+        { tag: 'इतिहास', q: '1857 के प्रथम स्वतंत्रता संग्राम के मुख्य कारण और परिणाम बताएं' },
+        { tag: 'अर्थव्यवस्था', q: 'सकल घरेलू उत्पाद (GDP) क्या है और भारत में इसकी गणना कैसे होती है?' },
+        { tag: 'रसायन विज्ञान', q: 'रासायनिक समीकरणों को संतुलित करने की आसान ट्रिक क्या है?' },
     ],
     hinglish: [
-        { tag: 'Science', q: "Newton ke third law ko daily life examples ke sath explain karo", hint: 'Physics concepts aur practical applications' },
-        { tag: 'Mathematics', q: 'Quadratic equations ko discriminant formula se kaise solve karte hain?', hint: 'Step-by-step mathematical tricks aur formulas' },
-        { tag: 'History & Polity', q: '1857 Revolt ke main causes aur consequences kya the?', hint: 'Historic events, dates aur freedom movement' },
-        { tag: 'Economics', q: 'GDP kya hota hai aur India me iski calculation kaise ki jaati hai?', hint: 'Current affairs aur Indian economy insights' },
-        { tag: 'Chemistry', q: 'Chemical equations ko balance karne ki best short trick batao', hint: 'Reactions, formulas aur periodic table' },
+        { tag: 'Science', q: "Newton ke third law ko daily life examples ke sath explain karo" },
+        { tag: 'Mathematics', q: 'Quadratic equations ko discriminant formula se kaise solve karte hain?' },
+        { tag: 'History & Polity', q: '1857 Revolt ke main causes aur consequences kya the?' },
+        { tag: 'Economics', q: 'GDP kya hota hai aur India me iski calculation kaise ki jaati hai?' },
+        { tag: 'Chemistry', q: 'Chemical equations ko balance karne ki best short trick batao' },
     ],
-};
-
-const TYPEWRITER_PROMPTS = {
-    en: [
-        'Ask anything...',
-        "Ask: Explain Newton's laws of motion...",
-        'Ask: How to solve quadratic equations easily...',
-        'Ask: Key causes of the 1857 Indian Revolt...',
-        'Ask: What is GDP and how is it calculated...',
-        'Ask: How to balance chemical equations...',
-        'Ask any doubt in Science, Maths, or History...'
-    ],
-    hi: [
-        'कुछ भी पूछें...',
-        'पूछें: न्यूटन के गति के नियम क्या हैं...',
-        'पूछें: द्विघात समीकरण हल करने की आसान विधि...',
-        'पूछें: 1857 की क्रांति के मुख्य कारण क्या थे...',
-        'पूछें: GDP की गणना कैसे की जाती है...',
-        'पूछें: रासायनिक समीकरण कैसे संतुलित करें...',
-        'कोई भी प्रश्न, सिद्धांत या फ़ॉर्मूला पूछें...'
-    ],
-    hinglish: [
-        'Kuch bhi pucho...',
-        'Pucho: Newton ke 3 laws simple example ke sath...',
-        'Pucho: Quadratic equation solve karne ka formula...',
-        'Pucho: 1857 Revolt ke main reasons kya the...',
-        'Pucho: GDP kya hota hai aur kaise calculate hota hai...',
-        'Pucho: Chemical equations balance karne ki easy trick...',
-        'Kisi bhi subject ka formula ya concept pucho...'
-    ]
 };
 
 const T = {
@@ -93,9 +64,7 @@ const T = {
         cancel: 'Cancel',
         selectLang: 'Choose language',
         langSub: 'Responses will match your selection',
-        demoHeader: 'Interactive Demo: See how to ask',
-        demoSub: 'Watch how you can ask any question, formula or concept',
-        tryThis: 'Try this question',
+        placeholder: 'Ask a question…',
     },
     hi: {
         greetingPrefix: 'नमस्ते, ',
@@ -119,9 +88,7 @@ const T = {
         cancel: 'रद्द करें',
         selectLang: 'भाषा चुनें',
         langSub: 'सभी उत्तर आपकी भाषा में मिलेंगे',
-        demoHeader: 'डेमो: पूछने का सरल तरीका देखें',
-        demoSub: 'देखें कि आप कोई भी प्रश्न या फ़ॉर्मूला कैसे पूछ सकते हैं',
-        tryThis: 'यह प्रश्न पूछें',
+        placeholder: 'अपना सवाल पूछें…',
     },
     hinglish: {
         greetingPrefix: 'Hello, ',
@@ -145,9 +112,7 @@ const T = {
         cancel: 'Cancel',
         selectLang: 'Language choose karein',
         langSub: 'Responses aapki bhasha me aayenge',
-        demoHeader: 'Live Demo: Kaise puchen doubt',
-        demoSub: 'Kisi bhi subject ka formula ya concept asani se pucho',
-        tryThis: 'Yeh question pucho',
+        placeholder: 'Apna sawaal puchein…',
     },
 };
 
@@ -185,43 +150,6 @@ const getCreditGauge = (credits, max = 10) => {
         dot: '#ef4444',
         label: 'Low quota',
     };
-};
-
-// Infinite Left-to-Right Animated Typewriter Hook
-const useTypewriter = (prompts, typingSpeed = 50, deletingSpeed = 25, pauseTime = 1600) => {
-    const [displayedText, setDisplayedText] = useState('');
-    const [promptIndex, setPromptIndex] = useState(0);
-    const [isDeleting, setIsDeleting] = useState(false);
-
-    useEffect(() => {
-        const currentFull = prompts[promptIndex % prompts.length];
-
-        let timeout;
-        if (!isDeleting) {
-            if (displayedText.length < currentFull.length) {
-                timeout = setTimeout(() => {
-                    setDisplayedText(currentFull.slice(0, displayedText.length + 1));
-                }, typingSpeed);
-            } else {
-                timeout = setTimeout(() => {
-                    setIsDeleting(true);
-                }, pauseTime);
-            }
-        } else {
-            if (displayedText.length > 0) {
-                timeout = setTimeout(() => {
-                    setDisplayedText(currentFull.slice(0, displayedText.length - 1));
-                }, deletingSpeed);
-            } else {
-                setIsDeleting(false);
-                setPromptIndex(prev => (prev + 1) % prompts.length);
-            }
-        }
-
-        return () => clearTimeout(timeout);
-    }, [displayedText, isDeleting, promptIndex, prompts, typingSpeed, deletingSpeed, pauseTime]);
-
-    return displayedText;
 };
 
 // Mathematical LaTeX & Formula Renderer with KaTeX & Robust Universal Fallback
@@ -672,106 +600,17 @@ const GeminiAudioOverlay = ({ transcript, onStop, onCancel, t, isDark }) => {
     );
 };
 
-// Animated Interactive Prompt Showcase
-const AnimatedPromptShowcase = ({ onSelectPrompt, isDark, t, lang }) => {
-    const [index, setIndex] = useState(0);
-    const demos = PROMPT_DEMOS[lang] || PROMPT_DEMOS.en;
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setIndex(prev => (prev + 1) % demos.length);
-        }, 4200);
-        return () => clearInterval(timer);
-    }, [demos.length]);
-
-    const activeDemo = demos[index % demos.length];
-
-    return (
-        <div style={{ maxWidth: 640, width: '100%', margin: '0 auto', textAlign: 'left' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#fb530e' }}>
-                    <IoFlashOutline size={16} />
-                    <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.demoHeader}</span>
-                </div>
-                <div style={{ display: 'flex', gap: 4 }}>
-                    {demos.map((_, i) => (
-                        <span
-                            key={i}
-                            onClick={() => setIndex(i)}
-                            style={{
-                                width: (i === (index % demos.length)) ? 18 : 6,
-                                height: 6,
-                                borderRadius: 3,
-                                background: (i === (index % demos.length)) ? '#fb530e' : (isDark ? '#3f3f46' : '#cbd5e1'),
-                                cursor: 'pointer',
-                                transition: 'all 0.25s ease',
-                            }}
-                        />
-                    ))}
-                </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-                <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25 }}
-                    style={{
-                        padding: '20px 22px',
-                        borderRadius: 20,
-                        background: isDark ? '#18181b' : '#ffffff',
-                        border: isDark ? '1px solid #27272a' : '1px solid #e2e8f0',
-                        boxShadow: isDark ? 'none' : '0 8px 30px rgba(0,0,0,0.04)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 12,
-                    }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(251,83,14,0.1)', color: '#c43c06' }}>
-                            {activeDemo.tag}
-                        </span>
-                        <span style={{ fontSize: 12, color: isDark ? '#71717a' : '#94a3b8' }}>
-                            {activeDemo.hint}
-                        </span>
-                    </div>
-
-                    <p style={{ fontSize: 16, fontWeight: 600, color: isDark ? '#ffffff' : '#0f172a', lineHeight: 1.5, margin: 0 }}>
-                        "{activeDemo.q}"
-                    </p>
-
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-                        <button
-                            onClick={() => onSelectPrompt(activeDemo.q)}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 6,
-                                padding: '8px 14px',
-                                borderRadius: 10,
-                                background: '#0f172a',
-                                color: '#ffffff',
-                                border: 'none',
-                                fontSize: 12.5,
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                transition: 'transform 0.15s ease',
-                            }}
-                            onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.03)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
-                        >
-                            <IoPlayCircleOutline size={16} />
-                            {t.tryThis}
-                        </button>
-                    </div>
-                </motion.div>
-            </AnimatePresence>
-        </div>
-    );
-};
-
+const PromptSuggestions = ({ onSelectPrompt, lang }) => (
+    <div className="ws-prompts">
+        {(PROMPT_DEMOS[lang] || PROMPT_DEMOS.en).map(({ tag, q }) => (
+            <button type="button" key={tag} onClick={() => onSelectPrompt(q)}>
+                <strong>{tag}</strong>
+                <span>{q}</span>
+                <ArrowUpRight aria-hidden="true" size={16} />
+            </button>
+        ))}
+    </div>
+);
 // Sidebar section label — defined outside to keep stable reference
 const SidebarSectionLabel = ({ label, isDark }) => (
     <p style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#71717a' : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '14px 14px 4px', margin: 0 }}>
@@ -1116,7 +955,6 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
     const [copiedIdx, setCopiedIdx] = useState(null);
 
     // Attendance state on DoubtBoard (to mark directly and hide when marked)
-    const [attendanceMarkedToday, setAttendanceMarkedToday] = useState(false);
     const [attendanceResult, setAttendanceResult] = useState(null);
     const [showScanner, setShowScanner] = useState(false);
     const [showPinModal, setShowPinModal] = useState(false);
@@ -1125,7 +963,6 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
     const [pinLoading, setPinLoading] = useState(false);
     const [directMarkLoading, setDirectMarkLoading] = useState(false);
     const [pinEnabled, setPinEnabled] = useState(false);
-    const [fabOpen, setFabOpen] = useState(false);
     const [typingState, setTypingState] = useState(null); // { sid, fullText, displayedLength }
 
     // Voice recording modal
@@ -1150,10 +987,6 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
     const displayCredits = Math.max(0, Number(creditsLeft) || 0);
     const creditGauge = getCreditGauge(displayCredits, maxLimit);
 
-    // Animated Infinite Left-to-Right Typewriter Placeholder
-    const currentPrompts = TYPEWRITER_PROMPTS[lang] || TYPEWRITER_PROMPTS.en;
-    const animatedPlaceholder = useTypewriter(currentPrompts, 55, 30, 1800);
-
     useEffect(() => {
         api.get('/student/dashboard').then(res => {
             if (res.data?.success && res.data?.student?.doubtCredits != null) {
@@ -1167,7 +1000,6 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
             }
             if (res.data?.data?.attendance) {
                 const isMarked = !!res.data.data.attendance.markedToday;
-                setAttendanceMarkedToday(isMarked);
                 if (isMarked) {
                     localStorage.setItem('attendance_marked_date', new Date().toDateString());
                 } else {
@@ -1185,7 +1017,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
 
     useEffect(() => { saveSessions(sessions); }, [sessions]);
     useEffect(() => { if (lang) localStorage.setItem('doubt_lang', lang); }, [lang]);
-    useEffect(() => { if (bottomRef.current) bottomRef.current.scrollIntoView({ behavior: 'smooth' }); }, [sessions, loading, activeId, typingState]);
+    useEffect(() => { if (activeId && bottomRef.current) bottomRef.current.scrollIntoView({ behavior: 'smooth' }); }, [sessions, loading, activeId, typingState]);
 
     const activeSession = sessions.find(s => s.id === activeId) || null;
     const messages = activeSession?.messages || [];
@@ -1342,7 +1174,6 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
             if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
         }
         localStorage.setItem('attendance_marked_date', new Date().toDateString());
-        setAttendanceMarkedToday(true); // Automatically hides the mark attendance button
         setAttendanceResult({
             type: data.type,
             attendance: data.attendance,
@@ -1417,15 +1248,11 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
     const textPrimary = isDark ? '#ffffff' : '#11131e';
     const textSecondary = isDark ? '#a1a1aa' : '#575b67';
     const inputBg = isDark ? '#18181b' : '#FFFFFF';
-    const borderColor = isDark ? '#27272a' : '#d9dae0';
 
     return (
-        <div className="al-conversation" style={{ position: 'relative', width: '100%', overflow: 'hidden', background: pageBg, fontFamily: "'DM Sans','Inter',sans-serif" }}>
+        <div className={'al-conversation ws-doubt' + (isDark ? ' dark-board' : '')}
+            style={{ background: pageBg, color: textPrimary }}>
             <style>{`
-                @keyframes blinkC {
-                    0%, 100% { opacity: 1; }
-                    50% { opacity: 0; }
-                }
                 @keyframes bounceDot {
                     0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
                     40% { transform: scale(1.1); opacity: 1; }
@@ -1538,35 +1365,16 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
 
             {/* Main Interactive Canvas */}
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, background: pageBg, position: 'relative' }}>
-                {/* Top Header */}
-                <header style={{ height: 58, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${borderColor}`, background: pageBg, flexShrink: 0, zIndex: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <button
-                            onClick={() => setSidebarOpen(p => !p)}
-                            title={sidebarOpen ? "Collapse sidebar" : "Show chat history"}
-                            style={{
-                                width: 36,
-                                height: 36,
-                                borderRadius: 10,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-                                border: `1px solid ${borderColor}`,
-                                cursor: 'pointer',
-                                color: textPrimary,
-                                transition: 'all 0.15s ease',
-                            }}
-                            onMouseEnter={e => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'; }}
-                        >
+                <header className="ws-board-bar">
+                    <div className="ws-actions">
+                        <button className="ws-board-icon" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(p => !p)}
+                            title={sidebarOpen ? 'Collapse sidebar' : 'Show chat history'}>
                             <IoMenu size={20} />
                         </button>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: textPrimary, letterSpacing: '-0.01em' }}>Apna Lakshay</span>
+                        <strong>Doubt Board</strong>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        {/* Dynamic Color Gauge Credit Badge: Green -> Amber -> Red */}
+                    <div className="ws-board-controls">
                         <div
                             title={creditGauge.label}
                             style={{
@@ -1584,7 +1392,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                             }}
                         >
                             <span style={{ width: 6, height: 6, borderRadius: '50%', background: creditGauge.dot, display: 'inline-block' }} />
-                            <span>{displayCredits} / {maxLimit}</span>
+                            <span>{displayCredits} / {maxLimit}<span className="ws-credit-label"> {t.credits}</span></span>
                         </div>
 
                         {/* Language Selector */}
@@ -1599,36 +1407,14 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
 
                         {/* Theme Switcher */}
                         <button
-                            onClick={() => setIsDark(d => !d)}
+                            onClick={() => setIsDark(d => !d)} aria-label={isDark ? 'Light mode' : 'Dark mode'}
                             style={{ padding: 8, borderRadius: 10, background: isDark ? '#27272a' : '#f1f5f9', border: 'none', cursor: 'pointer', color: textSecondary }}
                         >
                             {isDark ? <IoSunnyOutline size={16} color="#f59e0b" /> : <IoMoonOutline size={16} />}
                         </button>
 
-                        {/* Highly Visible Red Cross Close Button */}
-                        <button
-                            onClick={handleClose}
-                            style={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: '50%',
-                                background: '#ef4444',
-                                border: 'none',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                boxShadow: '0 2px 10px rgba(239, 68, 68, 0.45)',
-                                color: '#ffffff',
-                                flexShrink: 0,
-                                transition: 'transform 0.15s ease, background 0.15s ease',
-                                marginLeft: 2,
-                            }}
-                            onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.08)'; e.currentTarget.style.background = '#dc2626'; }}
-                            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = '#ef4444'; }}
-                            title="Close"
-                        >
-                            <IoClose size={18} color="#ffffff" />
+                        <button className="ws-board-icon" onClick={handleClose} aria-label="Close Doubt Board">
+                            <IoClose size={19} />
                         </button>
                     </div>
                 </header>
@@ -1637,17 +1423,9 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                 <div style={{ flex: 1, overflowY: 'auto', padding: '20px 16px', display: 'flex', flexDirection: 'column' }}>
                     {/* Empty State Hero */}
                     {messages.length === 0 && (
-                        <div style={{ maxWidth: 760, width: '100%', margin: 'auto', padding: '24px 0' }}>
-                            <div style={{ marginBottom: 28, textAlign: 'left' }}>
-                                <h1 style={{ fontSize: 32, fontWeight: 800, color: textPrimary, letterSpacing: '-0.02em', margin: '0 0 6px' }}>
-                                    {t.greetingPrefix}{studentName}
-                                </h1>
-                                <p style={{ fontSize: 16, color: textSecondary, margin: 0 }}>
-                                    {t.tagline}
-                                </p>
-                            </div>
-
-                            {/* No Credit Locked Banner or Animated Demo Showcase */}
+                        <div className="ws-board-start">
+                            <p>{t.greetingPrefix}{studentName}</p>
+                            <h1>{t.tagline}</h1>
                             {creditsLeft <= 0 ? (
                                 <div
                                     style={{
@@ -1688,15 +1466,10 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                     </p>
                                 </div>
                             ) : (
-                                <AnimatedPromptShowcase
-                                    onSelectPrompt={q => {
-                                        setQuestion(q);
-                                        textareaRef.current?.focus();
-                                    }}
-                                    isDark={isDark}
-                                    t={t}
-                                    lang={lang}
-                                />
+                                <PromptSuggestions lang={lang} onSelectPrompt={q => {
+                                    setQuestion(q);
+                                    textareaRef.current?.focus();
+                                }} />
                             )}
                         </div>
                     )}
@@ -1794,23 +1567,9 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                     </div>
                 </div>
 
-                {/* Gemini-style Fluid Pill Input Bar with Left-to-Right Animated Typewriter Placeholder */}
-                <footer style={{ padding: '12px 16px 20px', background: pageBg, flexShrink: 0 }}>
+                <footer className="ws-board-footer">
                     <div style={{ maxWidth: 760, margin: '0 auto' }}>
-                        <div
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 10,
-                                background: creditsLeft <= 0 ? (isDark ? '#18181b' : '#f8fafc') : inputBg,
-                                borderRadius: 32,
-                                padding: '8px 14px 8px 18px',
-                                boxShadow: isDark ? 'none' : '0 4px 20px rgba(0, 0, 0, 0.04)',
-                                border: creditsLeft <= 0 ? (isDark ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid #fecaca') : (isDark ? '1px solid #27272a' : '1px solid #e2e8f0'),
-                                position: 'relative',
-                                opacity: creditsLeft <= 0 ? 0.92 : 1,
-                            }}
-                        >
+                        <div className="ws-compose" style={{ background: inputBg }}>
                             {/* Lock Icon indicator when 0 credits left */}
                             {creditsLeft <= 0 && (
                                 <div
@@ -1831,34 +1590,8 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                                 </div>
                             )}
 
-                            <div style={{ flex: 1, position: 'relative', minHeight: 32, display: 'flex', alignItems: 'center' }}>
-                                {/* Animated Typewriter Placeholder overlay or Locked text */}
-                                {!question && (
-                                    <div
-                                        onClick={() => { if (creditsLeft > 0) textareaRef.current?.focus(); }}
-                                        style={{
-                                            position: 'absolute',
-                                            left: 0,
-                                            right: 0,
-                                            pointerEvents: 'none',
-                                            fontSize: 14.5,
-                                            color: creditsLeft <= 0 ? '#ef4444' : textSecondary,
-                                            fontWeight: creditsLeft <= 0 ? 600 : 400,
-                                            whiteSpace: 'nowrap',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                        }}
-                                    >
-                                        <span>{creditsLeft <= 0 ? t.chatLocked : animatedPlaceholder}</span>
-                                        {creditsLeft > 0 && (
-                                            <span style={{ width: 2, height: 16, background: '#fb530e', marginLeft: 2, display: 'inline-block', animation: 'blinkC 0.9s infinite' }} />
-                                        )}
-                                    </div>
-                                )}
-
-                                <textarea
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                                <textarea aria-label={t.placeholder} placeholder={creditsLeft <= 0 ? t.chatLocked : t.placeholder}
                                     ref={textareaRef}
                                     value={question}
                                     onChange={e => {
@@ -1918,7 +1651,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
 
                             {/* Send Query Button */}
                             <button
-                                onClick={() => handleAsk()}
+                                aria-label="Send question" onClick={() => handleAsk()}
                                 disabled={!question.trim() || loading || creditsLeft <= 0}
                                 style={{
                                     width: 36,

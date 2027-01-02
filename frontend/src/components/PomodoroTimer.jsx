@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IoPlay, IoPause, IoRefresh, IoTime, IoCafe, IoSettings, IoClose, IoSave, IoReload } from 'react-icons/io5';
+import { IoPlay, IoPause, IoRefresh, IoSettings, IoClose, IoSave, IoReload } from 'react-icons/io5';
 import api from '../utils/api';
 import Button from './ui/Button';
 
@@ -176,87 +176,22 @@ const PomodoroTimer = ({ onSessionComplete }) => {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm relative overflow-hidden">
-            <div className={`absolute -top-20 -right-20 w-40 h-40 ${MODES[mode].bg} opacity-20 blur-[50px] transition-colors duration-500`}></div>
-
-            <div className="flex justify-between items-center mb-8 relative z-10">
-                <div className="flex gap-2">
-                    {Object.keys(MODES).map((m) => (
-                        <button
-                            key={m}
-                            onClick={() => changeMode(m)}
-                            className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${mode === m
-                                ? `${MODES[m].bg} text-white shadow-lg`
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                }`}
-                        >
-                            {MODES[m].label}
-                        </button>
-                    ))}
-                </div>
-                <button
-                    onClick={() => setShowSettings(true)}
-                    className="text-gray-500 hover:text-gray-900 transition-colors"
-                >
-                    <IoSettings size={20} />
+        <div className="ws-panel ws-timer relative">
+            <div className="ws-row"><h2 className="ws-title">Focus timer</h2>
+                <button className="ws-btn ws-icon" aria-label="Timer settings" onClick={() => setShowSettings(true)}><IoSettings /></button>
+            </div>
+            <div className="ws-tabs">
+                {Object.keys(MODES).map(key => <button key={key} onClick={() => changeMode(key)} aria-pressed={mode === key}>
+                    {key === 'focus' ? 'Focus' : key === 'short_break' ? 'Short break' : 'Long break'}
+                </button>)}
+            </div>
+            <div className="ws-clock">{formatTime(timeLeft)}</div>
+            <div className="ws-progress"><span style={{ width: progress + '%' }} /></div>
+            <div className="ws-actions">
+                <button className="ws-btn ws-primary flex-1" onClick={toggleTimer}>
+                    {isActive ? <><IoPause />Pause</> : <><IoPlay />Start</>}
                 </button>
-            </div>
-
-            <div className="relative flex items-center justify-center mb-8">
-                <svg className="w-64 h-64 -rotate-90 transform">
-                    <circle
-                        cx="128"
-                        cy="128"
-                        r="120"
-                        stroke="currentColor"
-                        strokeWidth="8"
-                        fill="transparent"
-                        className="text-gray-100"
-                    />
-                    <circle
-                        cx="128"
-                        cy="128"
-                        r="120"
-                        stroke="currentColor"
-                        strokeWidth="8"
-                        fill="transparent"
-                        strokeDasharray={2 * Math.PI * 120}
-                        strokeDashoffset={2 * Math.PI * 120 * (1 - progress / 100)}
-                        className={`${MODES[mode].color} transition-all duration-1000 ease-linear`}
-                        strokeLinecap="round"
-                    />
-                </svg>
-
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <motion.div
-                        key={timeLeft}
-                        initial={{ scale: 0.9, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className={`text-6xl font-bold font-mono tracking-tighter ${MODES[mode].color}`}
-                    >
-                        {formatTime(timeLeft)}
-                    </motion.div>
-                    <p className="text-gray-500 mt-2 font-medium tracking-widest uppercase text-xs">
-                        {isActive ? 'Running' : 'Paused'}
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex justify-center gap-4 relative z-10">
-                <Button
-                    onClick={toggleTimer}
-                    className={`w-16 h-16 !rounded-full flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-95 ${isActive ? 'bg-gray-100 hover:bg-gray-200 text-gray-600' : `${MODES[mode].bg} hover:opacity-90`}`}
-                >
-                    {isActive ? <IoPause /> : <IoPlay className="ml-1" />}
-                </Button>
-
-                <Button
-                    onClick={resetTimer}
-                    variant="secondary"
-                    className="w-16 h-16 !rounded-full flex items-center justify-center text-2xl"
-                >
-                    <IoRefresh />
-                </Button>
+                <button className="ws-btn" onClick={resetTimer} aria-label="Reset timer"><IoRefresh /></button>
             </div>
 
             <AnimatePresence>
@@ -265,7 +200,7 @@ const PomodoroTimer = ({ onSessionComplete }) => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 20 }}
-                        className="absolute inset-0 bg-white/95 backdrop-blur-sm z-20 flex flex-col p-6"
+                        className="absolute inset-0 overflow-y-auto bg-white backdrop-blur-sm z-20 flex flex-col p-6"
                     >
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">

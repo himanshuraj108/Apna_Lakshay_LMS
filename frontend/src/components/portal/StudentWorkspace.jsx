@@ -6,12 +6,8 @@ import api from '../../utils/api';
 import PortalShell from './PortalShell';
 import { StudentLoading } from './StudentLoading';
 import { studentPages, studentPath, sectionFor } from './studentPages';
-import books from './art/books.webp';
-import notes from './art/notes.webp';
-import videos from './art/videos.webp';
-import target from './art/target.webp';
+import './workspace.css';
 
-const art = { books, notes, videos, 'mock-test': target, planner: notes, 'ai/note-summarizer': notes };
 export const NotificationContext = createContext(null);
 
 const links = {
@@ -24,17 +20,16 @@ export function PageHeading({ children }) {
     const [title, description] = studentPages[path];
     const learning = sectionFor(path) === 'learning';
     return (
-        <div className={'al-page-heading al-card' + (art[path] ? ' al-spot' : '')}>
+        <header className="ws-heading">
             <div>
-                <Link to={learning ? '/student?view=learning' : '/student'}>
+                <Link to={learning ? '/student?view=learning' : '/student'} className="ws-back">
                     {learning ? 'Learning hub' : 'Overview'} <ChevronRight />
                 </Link>
                 <h1>{title}</h1>
                 <p>{description}</p>
             </div>
-            {children && <div className="al-heading-tools">{children}</div>}
-            {art[path] && <img alt="" src={art[path]} />}
-        </div>
+            {children && <div className="ws-actions">{children}</div>}
+        </header>
     );
 }
 

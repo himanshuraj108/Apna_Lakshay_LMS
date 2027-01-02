@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-    Armchair, Bell, BookOpen, CalendarCheck, CalendarDays, ChartColumn, ChevronDown,
+    Armchair, Bell, BookOpen, CalendarCheck, CalendarDays, ChartColumn, ChevronDown, ChevronRight,
     Headset, IdCard, LayoutGrid, LogOut, Menu, MessageSquare, NotebookText, PanelLeft,
     Settings, Trophy, Users, UserRound, Wallet, X,
 } from 'lucide-react';
@@ -106,7 +106,13 @@ export default function PortalShell({ title, user, view, unread, actions, onLogo
                     <button className="al-desktop" aria-label="Toggle sidebar" aria-expanded={!collapsed}
                         onClick={() => setCollapsed(value => !value)}><PanelLeft /></button>
                     <button className="al-mobile" aria-label="Open navigation" onClick={() => drawer.current.showModal()}><Menu /></button>
-                    <strong className="al-desktop">{title || views[view]}</strong>
+                    {title ? (
+                        <nav className="al-desktop ws-crumb" aria-label="Breadcrumb">
+                            <Link to="/student">Overview</Link>
+                            {view === 'learning' && <><ChevronRight /><Link to="/student?view=learning">Learning hub</Link></>}
+                            <ChevronRight /><span aria-current="page">{title}</span>
+                        </nav>
+                    ) : <strong className="al-desktop">{views[view]}</strong>}
                     <Link to="/student" className="al-mobile"><Brand /></Link>
                     <div className="al-date"><CalendarDays />
                         {new Date().toLocaleDateString('en-IN', {

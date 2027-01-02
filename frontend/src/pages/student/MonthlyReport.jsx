@@ -1,11 +1,8 @@
+import { Panel, Select, Metrics, Badge, Empty, Results, shortDate } from '../../components/portal/WorkspaceUI';
+import { Download, CalendarDays, CalendarCheck, Clock, Trophy } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import {
-    IoDownloadOutline, IoCalendarOutline, IoTimeOutline, IoCashOutline, IoCheckmarkCircle, IoCloseCircle,
-    IoChevronDown,
-} from 'react-icons/io5';
 import api from '../../utils/api';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -127,144 +124,56 @@ const MonthlyReport = () => {
     const years = [];
     for (let y = now.getFullYear(); y >= now.getFullYear() - 2; y--) years.push(y);
 
-    const attColor = !report ? '#111827' : report.percentage >= 75 ? '#16a34a' : report.percentage >= 50 ? '#d97706' : '#dc2626';
-
+    const days = report?.dailyBreakdown || [];
     return (
         <div className="al-page al-reading">
             <PageHeading>
-                <button onClick={handleDownload} disabled={!report || downloading || loading}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
-                    style={{ background: '#e74607', color: '#fff' }}>
-                    {downloading ? <IoTimeOutline size={14} className="animate-spin" /> : <IoDownloadOutline size={14} />}
-                    {downloading ? 'Generating...' : 'Download PDF'}
+                <button className="ws-primary" onClick={handleDownload} disabled={!report || downloading || loading || !!error}>
+                    <Download />{downloading ? 'Generating…' : 'Download PDF'}
                 </button>
             </PageHeading>
-            <div className="space-y-5">
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
-                    <div className="relative flex-1">
-                        <select value={month} onChange={e => setMonth(Number(e.target.value))}
-                            className="w-full appearance-none rounded-xl px-4 py-3 text-sm font-medium pr-9 outline-none cursor-pointer transition-all"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#11131e', boxShadow: '0 2px 8px rgba(35,43,57,0.05)' }}>
-                            {MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-                        </select>
-                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
-                    </div>
-                    <div className="relative">
-                        <select value={year} onChange={e => setYear(Number(e.target.value))}
-                            className="appearance-none rounded-xl px-4 py-3 text-sm font-medium pr-9 outline-none cursor-pointer transition-all"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#11131e', boxShadow: '0 2px 8px rgba(35,43,57,0.05)' }}>
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                        </select>
-                        <IoChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
-                    </div>
-                </motion.div>
-
-                {loading && <StudentLoading inline />}
-                {error && !loading && (
-                    <div className="rounded-xl p-4 text-sm" style={{ color: '#dc2626', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)' }}>{error}</div>
-                )}
-
-                {report && !loading && (
-                    <>
-                        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                            <div className="p-5">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <div className="w-1 h-8 rounded-full" style={{ background: 'linear-gradient(180deg,#fb530e,#c43c06)' }} />
-                                    <div>
-                                        <p className="text-xs font-medium" style={{ color: '#575b67' }}>Report for</p>
-                                        <h2 className="font-black text-lg" style={{ color: '#11131e' }}>{report.monthName} {report.year}</h2>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    {[
-                                        { label: 'Attendance',   value: `${report.percentage}%`,                              color: attColor   },
-                                        { label: 'Days Present', value: `${report.presentDays}/${report.totalDays}`,           color: '#11131e'  },
-                                        { label: 'Study Hours',  value: `${report.totalStudyHours}h ${report.totalStudyMins}m`, color: '#7c3aed' },
-                                        { label: 'Overall Rank', value: report.rank ? `#${report.rank}` : 'N/A',               color: '#b45309'  },
-                                    ].map((s, i) => (
-                                        <div key={i} className="rounded-xl p-3" style={{ background: '#f8f8f9', border: '1px solid #d9dae0' }}>
-                                            <p className="text-[10px] uppercase tracking-wider mb-1 font-semibold" style={{ color: '#575b67' }}>{s.label}</p>
-                                            <p className="text-xl font-black" style={{ color: s.color }}>{s.value}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="px-5 py-3 flex items-center justify-between" style={{ background: '#e74607' }}>
-                                <div className="flex items-center gap-2">
-                                    <IoCashOutline size={16} className="text-white" />
-                                    <span className="text-white font-bold text-sm">Fee Status</span>
-                                </div>
-                                {report.fee ? (
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-white font-black">Rs.{report.fee.amount}</span>
-                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md"
-                                            style={report.fee.status === 'paid'
-                                                ? { background: 'rgba(255,255,255,0.25)', color: '#fff' }
-                                                : { background: '#dc2626', color: '#fff' }}>
-                                            {report.fee.status.toUpperCase()}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <span className="text-white/70 text-sm">No record</span>
-                                )}
-                            </div>
-                        </motion.div>
-
-                        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                            className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                            <div className="px-5 py-4 flex items-center gap-2" style={{ borderBottom: '1px solid #eceef2', background: '#f8f8f9' }}>
-                                <div className="w-1 h-5 rounded-full" style={{ background: 'linear-gradient(180deg,#fb530e,#c43c06)' }} />
-                                <h3 className="font-bold text-sm" style={{ color: '#11131e' }}>Daily Breakdown</h3>
-                                <span className="ml-auto text-xs" style={{ color: '#575b67' }}>{report.dailyBreakdown.length} records</span>
-                            </div>
-                            {report.dailyBreakdown.length === 0 ? (
-                                <div className="py-10 text-center text-sm" style={{ color: '#575b67' }}>No attendance records for this month</div>
-                            ) : (
-                                <div className="max-h-96 overflow-y-auto">
-                                    {report.dailyBreakdown.map((day, i) => {
-                                        const d = new Date(day.date);
-                                        const hrs = Math.floor((day.durationMins || 0) / 60);
-                                        const mins = (day.durationMins || 0) % 60;
-                                        const isNeutralHoliday = day.status === 'holiday' && !day.entryTime;
-                                        const isPresent = day.status === 'present' || (day.status === 'holiday' && !!day.entryTime);
-                                        return (
-                                            <div key={i} className="flex items-center gap-3 px-5 py-3"
-                                                style={{ borderBottom: i < report.dailyBreakdown.length - 1 ? '1px solid #eceef2' : 'none' }}>
-                                                <div className="w-1 h-8 rounded-full flex-shrink-0"
-                                                    style={{ background: isNeutralHoliday ? '#f59e0b' : '#fb530e', opacity: (isPresent || isNeutralHoliday) ? 0.9 : 0.2 }} />
-                                                <div className="min-w-[56px]">
-                                                    <p className="text-sm font-bold" style={{ color: '#11131e' }}>{d.getDate()} {MONTHS[d.getMonth()].slice(0,3)}</p>
-                                                    <p className="text-[10px]" style={{ color: '#575b67' }}>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</p>
-                                                </div>
-                                                <div className="flex-1 flex items-center gap-2 flex-wrap">
-                                                    {isNeutralHoliday && (
-                                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded" style={{ color: '#b45309', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)' }}>
-                                                            Holiday (Neutral)
-                                                        </span>
-                                                    )}
-                                                    {day.entryTime && <span className="text-[11px] px-2 py-0.5 rounded" style={{ color: '#16a34a', background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>In {day.entryTime}</span>}
-                                                    {day.exitTime  && <span className="text-[11px] px-2 py-0.5 rounded" style={{ color: '#dc2626', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>Out {day.exitTime}</span>}
-                                                </div>
-                                                <div className="text-right flex-shrink-0">
-                                                    {isNeutralHoliday
-                                                        ? <IoCalendarOutline size={16} style={{ color: '#d97706', display: 'inline' }} />
-                                                        : isPresent
-                                                            ? <IoCheckmarkCircle size={16} style={{ color: '#10b981', display: 'inline' }} />
-                                                            : <IoCloseCircle size={16} style={{ color: '#ef4444', display: 'inline' }} />}
-                                                    {day.durationMins > 0 && <p className="text-[10px] mt-0.5" style={{ color: '#575b67' }}>{hrs}h {mins}m</p>}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </motion.div>
-                    </>
-                )}
+            <div className="ws-toolrow">
+                <div className="ws-actions">
+                    <Select label="Report month" value={month} onChange={value => setMonth(Number(value))}>
+                        {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                    </Select>
+                    <Select label="Report year" value={year} onChange={value => setYear(Number(value))}>
+                        {years.map(y => <option key={y}>{y}</option>)}
+                    </Select>
+                </div>
+                {!loading && !error && report && <div className="ws-pair">Monthly fee
+                    {report.fee ? <><b>₹{report.fee.amount}</b>
+                        <Badge tone={report.fee.status === 'paid' ? 'good' : 'warn'}>{report.fee.status}</Badge></> : <Badge>No record</Badge>}
+                </div>}
             </div>
+            {loading ? <StudentLoading inline /> : error || !report ?
+                <Panel><Empty icon={CalendarDays} title="Report unavailable">{error || 'Try a different month.'}</Empty></Panel> :
+                <>
+                    <Metrics items={[
+                        ['Attendance', report.percentage + '%', CalendarCheck],
+                        ['Days present', report.presentDays + ' / ' + report.totalDays, CalendarDays],
+                        ['Study time', report.totalStudyHours + 'h ' + report.totalStudyMins + 'm', Clock],
+                        ['Overall rank', report.rank ? '#' + report.rank : '—', Trophy],
+                    ]} />
+                    <Panel title={report.monthName + ' ' + report.year} actions={<Badge>{days.length} records</Badge>}>
+                        {!days.length ? <Empty title="No visits this month" /> :
+                            <Results key={month + '-' + year} rows={days}>{rows =>
+                                <table className="ws-table adapt ws-log">
+                                    <thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Study time</th></tr></thead>
+                                    <tbody>{rows.map(day => {
+                                        const holiday = day.status === 'holiday' && !day.entryTime;
+                                        const present = day.status === 'present' || (day.status === 'holiday' && !!day.entryTime);
+                                        return <tr key={day.date}>
+                                            <td><b>{shortDate(day.date)}</b></td>
+                                            <td><Badge tone={holiday ? 'warn' : present ? 'good' : 'bad'}>{holiday ? 'Holiday' : present ? 'Present' : 'Absent'}</Badge></td>
+                                            <td data-label="Check-in">{day.entryTime || '—'}</td><td data-label="Check-out">{day.exitTime || '—'}</td>
+                                            <td data-label="Duration">{day.durationMins ? Math.floor(day.durationMins / 60) + 'h ' + day.durationMins % 60 + 'm' : '—'}</td>
+                                        </tr>;
+                                    })}</tbody>
+                                </table>
+                            }</Results>}
+                    </Panel>
+                </>}
         </div>
     );
 };

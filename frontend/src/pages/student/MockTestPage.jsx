@@ -1,3 +1,5 @@
+import { Panel, Results, Tabs, Query, Empty, Select, Metrics, Badge } from '../../components/portal/WorkspaceUI';
+import { ClipboardList, Info, ChevronRight, Clock, CheckCheck } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
@@ -285,43 +287,16 @@ const AttemptHistory = ({ onViewHistory }) => {
 
     if (loading) return <StudentLoading inline variant="list" />;
 
-    if (history.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>No Mock Tests attempted yet.</div>;
-
+    if (!history.length) return <Empty icon={ClipboardList} title="No attempts yet">Choose New Exam to start your first test.</Empty>;
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '16px', paddingBottom: '40px' }}>
-            {history.map(att => (
-                <div key={att._id} 
-                    onClick={() => { if (att.status === 'completed') onViewHistory(att); }}
-                    style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', cursor: att.status === 'completed' ? 'pointer' : 'default', transition: 'all 0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}
-                    onMouseOver={(e) => { if (att.status === 'completed') e.currentTarget.style.transform = 'translateY(-2px)' }}
-                    onMouseOut={(e) => { e.currentTarget.style.transform = 'none' }}
-                >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div>
-                            <div style={{ fontWeight: '800', fontSize: '15px', color: '#1e293b' }}>{att.patternName}</div>
-                            <div style={{ fontSize: '12px', color: '#64748b' }}>{new Date(att.startedAt).toLocaleString()}</div>
-                        </div>
-                        <span style={{ fontSize: '11px', fontWeight: 'bold', padding: '4px 8px', borderRadius: '6px', 
-                            background: att.status === 'completed' ? '#dcfce7' : '#fef08a',
-                            color: att.status === 'completed' ? '#166534' : '#854d0e' }}>
-                            {att.status.toUpperCase()}
-                        </span>
-                    </div>
-                    {att.status === 'completed' && (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', background: '#fff7ed', padding: '10px', borderRadius: '8px' }}>
-                            <div>
-                                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>SCORE</div>
-                                <div style={{ fontSize: '16px', fontWeight: '900', color: '#c43c06' }}>{att.score} <span style={{fontSize:'12px', color:'#94a3b8'}}>/ {att.maxScore}</span></div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 'bold' }}>PERCENTAGE</div>
-                                <div style={{ fontSize: '16px', fontWeight: '900', color: att.percentage >= 60 ? '#16a34a' : '#c43c06' }}>{att.percentage}%</div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            ))}
-        </div>
+        <Results rows={history}>{rows => <div className="ws-list">
+            {rows.map(att =>
+                <button key={att._id} className="ws-line ws-attempt" disabled={att.status !== 'completed'} onClick={() => onViewHistory(att)}>
+                    <span><b>{att.patternName}</b><span className="block ws-caption">{new Date(att.startedAt).toLocaleString('en-IN')}</span></span>
+                    {att.status === 'completed' && <strong>{att.score} / {att.maxScore} · {att.percentage}%</strong>}
+                    <Badge tone={att.status === 'completed' ? 'good' : ''}>{att.status}</Badge>
+                </button>)}
+        </div>}</Results>
     );
 };
 
@@ -334,7 +309,11 @@ const ExamSelect = ({ onSelect, onViewHistory }) => {
     const [timeLeftToReset, setTimeLeftToReset] = useState('');
     const [showInstructionsModal, setShowInstructionsModal] = useState(false);
     const [activeTab, setActiveTab] = useState('new'); // new or history
-
+    const [search, setSearch] = useState('');
+    const [group, setGroup] = useState('all');
+    const matches = EXAM_GROUPS.filter(g => group === 'all' || g.id === group)
+        .flatMap(g => g.exams.map(exam => ({ ...exam, category: g.name })))
+        .filter(exam => (exam.name + ' ' + exam.category).toLowerCase().includes(search.trim().toLowerCase()));
     // On mount: call /credits which runs the server-side daily reset and
     // returns the real DB value — fixes stale AuthContext cache.
     useEffect(() => {
@@ -374,62 +353,26 @@ const ExamSelect = ({ onSelect, onViewHistory }) => {
             <InstructionsModal isOpen={showInstructionsModal} onClose={() => setShowInstructionsModal(false)} type="credits" />
 
             <PageHeading>
-                <div className={`exam-credits-label text-sm flex items-center gap-2 font-semibold flex-wrap ${isLocked ? 'text-red-500' : 'text-orange-600'}`}>
-                    <span className="bg-orange-50 px-2 py-1 rounded-md border border-orange-100">Credits: <span className="text-gray-900 font-bold">{credits}/2</span></span>
-                    {isLocked && <span className="text-[11px] bg-red-500 text-white px-2 py-1 rounded-md whitespace-nowrap shadow-sm">Unlocks in {timeLeftToReset}</span>}
-                    <button onClick={() => setShowInstructionsModal(true)} className="text-gray-400 hover:text-orange-500 transition-colors p-1" title="Instructions">
-                        <IoInformationCircleOutline size={20} />
-                    </button>
-                </div>
+                <Badge tone={isLocked ? 'warn' : 'info'}>{credits} / 2 credits{isLocked && ' · Unlocks in ' + timeLeftToReset}</Badge>
+                <button onClick={() => setShowInstructionsModal(true)}><Info /> Instructions</button>
             </PageHeading>
-
-            <div>
-
-                {/* Exam Grid */}
-                <div style={{ width: '100%' }}>
-                    <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '24px', gap: '24px' }}>
-                        <button onClick={() => setActiveTab('new')} style={{ padding: '12px 4px', background: 'none', border: 'none', borderBottom: activeTab === 'new' ? '3px solid #1a3a6a' : '3px solid transparent', color: activeTab === 'new' ? '#1a3a6a' : '#64748b', fontWeight: '800', fontSize: '16px', cursor: 'pointer', transition: 'all 0.2s' }}>
-                            New Exam
-                        </button>
-                        <button onClick={() => setActiveTab('history')} style={{ padding: '12px 4px', background: 'none', border: 'none', borderBottom: activeTab === 'history' ? '3px solid #1a3a6a' : '3px solid transparent', color: activeTab === 'history' ? '#1a3a6a' : '#64748b', fontWeight: '800', fontSize: '16px', cursor: 'pointer', transition: 'all 0.2s' }}>
-                            Attempt History
-                        </button>
+            <Panel>
+                <Tabs label="Mock tests" items={[[ 'new', 'New Exam' ], [ 'history', 'Attempt History' ]]} value={activeTab} onChange={setActiveTab} />
+                {activeTab === 'history' ? <AttemptHistory onViewHistory={onViewHistory} /> : <>
+                    <div className="ws-toolrow">
+                        <Query placeholder="Search exams" value={search} onChange={setSearch} />
+                        <Select label="Exam group" value={group} onChange={setGroup}>
+                            <option value="all">All exam groups</option>
+                            {EXAM_GROUPS.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                        </Select>
                     </div>
-
-                    {activeTab === 'new' ? (
-                        <>
-                            <h2 style={{ color: '#1a3a6a', fontWeight: '800', fontSize: '24px', marginBottom: '8px' }}>Target Your Exam</h2>
-                            <p style={{ color: '#6b7280', fontSize: '14px', marginBottom: '32px' }}>Select the specific exam you are preparing for to view syllabus, marking scheme, and start a section-wise valid mock test.</p>
-
-                            <div style={isLocked ? { opacity: 0.6, pointerEvents: 'none', filter: 'grayscale(100%)' } : {}}>
-                        {EXAM_GROUPS.map(grp => (
-                            <div key={grp.id} style={{ marginBottom: '24px', background: '#FFFFFF', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 20px rgba(35,43,57,0.07)', border: '1.5px solid #d9dae0' }}>
-                                <div style={{ fontWeight: '800', fontSize: '14px', color: grp.color, marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '1px' }}>{grp.name}</div>
-                                <div className="exam-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '12px' }}>
-                                    {grp.exams.map(exam => (
-                                        <button key={exam.code} onClick={() => onSelect(exam.code)}
-                                            style={{
-                                                textAlign: 'left', padding: '14px 16px', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s',
-                                                border: '1.5px solid #d9dae0', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between'
-                                            }}
-                                            onMouseOver={(e) => { e.currentTarget.style.borderColor = grp.color; e.currentTarget.style.background = grp.bg; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                                            onMouseOut={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.background = '#fafafa'; e.currentTarget.style.transform = 'translateY(0)'; }}
-                                        >
-                                            <span style={{ fontWeight: '700', fontSize: '14px', color: '#1f2937' }}>{exam.name}</span>
-                                            <span style={{ color: grp.color, fontSize: '18px' }}>→</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </>
-                ) : (
-                    <AttemptHistory onViewHistory={onViewHistory} />
-                )}
-            </div>
-
-            </div>
+                    {matches.length ? <div className="ws-exams">
+                        {matches.map(exam => <button key={exam.code} disabled={isLocked} onClick={() => onSelect(exam.code)}>
+                            <span><small className="ws-caption">{exam.category}</small><b>{exam.name}</b></span><ChevronRight />
+                        </button>)}
+                    </div> : <Empty title="No matching exams">Try another group or search term.</Empty>}
+                </>}
+            </Panel>
         </div>
     );
 };
@@ -482,36 +425,18 @@ const ExamInfoPage = ({ examCode, onStart, onBack }) => {
     return (
         <div className="al-page">
             <style>{MOBILE_CSS}</style>
-            {/* Header */}
-            <div className="bg-[#232b39] rounded-2xl p-6 relative overflow-hidden">
-                <div className="absolute top-[-50px] right-[-50px] w-[200px] h-[200px] bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div className="max-w-5xl mx-auto relative z-10">
-                    <button onClick={onBack} className="flex items-center gap-2 text-white/80 hover:text-white mb-4 text-sm font-semibold transition-colors">
-                        <IoArrowBack /> Back to Exams
-                    </button>
-                    <h1 className="text-white text-3xl font-black mb-2">{pattern.name}</h1>
-                    <div className="text-orange-100 text-base font-medium mb-6">{pattern.type} — {pattern.desc}</div>
-
-                    <div className="info-stats flex gap-5 flex-wrap">
-                        <div className="info-stat-card bg-black/10 backdrop-blur-md px-5 py-3 rounded-xl text-white flex items-center gap-3 shadow-inner">
-                            <div><div className="text-[11px] text-orange-200 uppercase font-bold tracking-wider">Real Exam Duration</div><div className="font-bold text-[15px]">{pattern.duration} Minutes</div></div>
-                        </div>
-                        <div className="info-stat-card bg-black/10 backdrop-blur-md px-5 py-3 rounded-xl text-white flex items-center gap-3 shadow-inner">
-                            <div><div className="text-[11px] text-orange-200 uppercase font-bold tracking-wider">Real Marking Scheme</div><div className="font-bold text-[15px]">+{pattern.positive} Correct / {pattern.negative > 0 ? `−${pattern.negative} Incorrect` : 'No Ngtv'}</div></div>
-                        </div>
-                        <div className="info-stat-card bg-black/10 backdrop-blur-md px-5 py-3 rounded-xl text-white flex items-center gap-3 shadow-inner">
-                            <div><div className="text-[11px] text-orange-200 uppercase font-bold tracking-wider">Questions</div><div className="font-bold text-[15px]">{pattern.totalQuestions} Questions</div></div>
-                        </div>
-                        <button onClick={() => setShowInstructions(true)} className="bg-white/15 border border-white/30 hover:bg-white/25 px-5 py-3 rounded-xl text-white flex items-center gap-2 font-bold transition-all shadow-sm">
-                            <IoInformationCircleOutline size={22} />
-                            View Instructions
-                        </button>
-                    </div>
-                </div>
+            <div className="ws-toolrow">
+                <button className="ws-btn" onClick={onBack}><IoArrowBack />Back to exams</button>
+                <button className="ws-btn" onClick={() => setShowInstructions(true)}><Info />Instructions</button>
             </div>
-
-            <div className="max-w-5xl mx-auto px-4" style={{ marginTop: '-20px', position: 'relative', zIndex: 20 }}>
-                <div className="info-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '24px' }}>
+            <header className="ws-heading"><div><h1>{pattern.name}</h1><p>{pattern.type} · {pattern.desc}</p></div></header>
+            <Metrics items={[
+                ['Duration', pattern.duration + ' min', Clock],
+                ['Questions', pattern.totalQuestions, ClipboardList],
+                ['Marking', '+' + pattern.positive + ' / ' + (pattern.negative > 0 ? '−' + pattern.negative : '0'), CheckCheck],
+            ]} />
+            <div>
+                <div className="ws-layout">
 
                     {/* Left Col: Syllabus & Sections */}
                     <div style={{ background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0' }}>
