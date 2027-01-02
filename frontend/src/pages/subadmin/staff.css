@@ -280,3 +280,27 @@ body:has(:is(.sa-drawer,.sa-dialog)[open]) { overflow: hidden; }
     .sa-welcome { background-position: center,right -74px center; }
 }
 .sa-tools > .sa-stats { width: 100%; }
+
+/* The original attendance roster is embedded inside the staff navigation. */
+.sa-attendance .roster-controls :is(input,button) { min-height: 40px; font-size: 14px; }
+.sa-attendance .roster-controls input { padding-right: 36px; }
+.sa-attendance .roster-controls button[aria-label="Clear search"] { padding: 0 10px; right: 0; }
+.sa-attendance .roster-student { min-width: 0; overflow-wrap: anywhere; }
+.sa-attendance .roster-student p { white-space: normal; }
+.sa-attendance [role="switch"]::before { content: ""; position: absolute; inset: -8px 0; }
+.sa-attendance [role="switch"]:disabled { cursor: not-allowed; opacity: 1; background: #64748b; }
+@media (max-width: 767px) {
+    .sa-attendance-stats > div, .sa-attendance .roster-controls { padding: 12px; }
+    .sa-attendance-stats > div > div:first-child { margin-bottom: 2px; }
+    .sa-attendance .roster-controls input { font-size: 16px; }
+    .sa-attendance .roster-controls button { font-size: 12px; }
+    .sa-attendance .roster-student { gap: 10px; padding-inline: 12px; }
+}
+@media (max-width: 639px) {
+    .sa-attendance .roster-bulk { width: 100%; }
+    .sa-attendance .roster-bulk button { flex: 1; justify-content: center; padding-inline: 4px; }
+    .sa-attendance .roster-controls [role="status"] { flex-wrap: wrap; gap: 6px; }
+}
+@media (max-width: 385px) {
+    .sa-attendance .roster-bulk svg, .sa-attendance-stats > div > div:first-child > div { display: none; }
+}

@@ -1302,21 +1302,21 @@ const AttendanceManagement = () => {
     };
 
     return (
-        <div className="min-h-screen relative text-slate-900 font-sans pb-24" style={{ background: '#FAF6F0' }}>
+        <div className={isSubAdmin ? 'sa-attendance' : 'min-h-screen relative text-slate-900 font-sans pb-24 bg-[#FAF6F0]'}>
             {/* Top Subtle Brand Gradient */}
-            <div
+            {!isSubAdmin && <div
                 className="fixed inset-0 pointer-events-none z-0"
                 style={{
                     backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(180,120,60,0.07) 1px, transparent 0)',
                     backgroundSize: '28px 28px'
                 }}
-            />
+            />}
 
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className={isSubAdmin ? 'space-y-4' : 'relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6'}>
                 {/* ═════════════════════════════════════════════════════════
                     EXECUTIVE HEADER
                 ═════════════════════════════════════════════════════════ */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#EDE8E0] rounded-2xl p-5 shadow-xs">
+                {!isSubAdmin && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#EDE8E0] rounded-2xl p-5 shadow-xs">
                     <div className="flex items-center gap-3.5">
                         <Link to={backPath}>
                             <motion.button
@@ -1331,7 +1331,7 @@ const AttendanceManagement = () => {
                         <div>
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[11px] font-bold mb-1">
                                 <IoSparkles size={12} className="text-orange-500" />
-                                <span>{isSubAdmin ? 'Sub Admin Roster' : 'Main Campus · Live Desk Roster'}</span>
+                                <span>Main Campus · Live Desk Roster</span>
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                                 Attendance Management
@@ -1385,7 +1385,7 @@ const AttendanceManagement = () => {
                             </Link>
                         )}
                     </div>
-                </div>
+                </div>}
 
                 {/* Toasts */}
                 <AnimatePresence>
@@ -1414,7 +1414,7 @@ const AttendanceManagement = () => {
                 </AnimatePresence>
 
                 {/* ── Tab Switcher ── */}
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 p-1.5 rounded-2xl shadow-xs w-fit">
+                {!isSubAdmin && <div className="flex items-center gap-1.5 bg-white border border-slate-200/90 p-1.5 rounded-2xl shadow-xs w-fit">
                     <button
                         onClick={() => setViewTab('mark')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
@@ -1439,15 +1439,15 @@ const AttendanceManagement = () => {
                             <span>Reports & History</span>
                         </button>
                     )}
-                </div>
+                </div>}
 
                 {/* ═════════════════════════════════════════════════════════
                     TAB 1: MARK ATTENDANCE (DESK VIEW)
                 ═════════════════════════════════════════════════════════ */}
                 {viewTab === 'mark' && (
-                    <div className="space-y-6">
+                    <div className={isSubAdmin ? 'space-y-4' : 'space-y-6'}>
                         {/* 4 Summary Cards */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div className={isSubAdmin ? 'sa-attendance-stats grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3.5' : 'grid grid-cols-2 lg:grid-cols-4 gap-3.5'}>
                             {/* Total In Roster */}
                             <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
                                 <div className="flex items-center justify-between mb-2">
@@ -1495,7 +1495,7 @@ const AttendanceManagement = () => {
                             {/* App Self-Marked */}
                             <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 shadow-xs">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">App / QR Punches</span>
+                                    <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">{isSubAdmin ? 'App / QR' : 'App / QR Punches'}</span>
                                     <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
                                         <IoTimeOutline size={16} />
                                     </div>
@@ -1507,11 +1507,15 @@ const AttendanceManagement = () => {
                         </div>
 
                         {/* Controls Bar */}
-                        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-4">
+                        <div className="roster-controls bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 {/* Date Navigation */}
                                 <div className="flex items-center gap-2">
-                                    {!isSubAdmin && (
+                                    {isSubAdmin ? (
+                                        <time dateTime={selectedDate} className="font-bold text-sm text-slate-700">
+                                            {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                        </time>
+                                    ) : (
                                         <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-0.5">
                                             <button
                                                 onClick={() => changeDateBy(-1)}
@@ -1558,7 +1562,7 @@ const AttendanceManagement = () => {
                                 </div>
 
                                 {/* Live Sync Status */}
-                                <div className="flex items-center gap-3 text-xs">
+                                <div className="flex items-center gap-3 text-xs" role="status">
                                     {autoSaving && (
                                         <span className="text-orange-600 font-bold animate-pulse flex items-center gap-1.5">
                                             <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
@@ -1594,7 +1598,7 @@ const AttendanceManagement = () => {
                                                     className="flex items-center gap-1.5 text-slate-500 font-semibold"
                                                 >
                                                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                                    <span>Live Active</span>
+                                                    <span>{isSubAdmin ? 'Live' : 'Live Active'}</span>
                                                 </motion.span>
                                             )}
                                         </AnimatePresence>
@@ -1610,12 +1614,14 @@ const AttendanceManagement = () => {
                                         type="text"
                                         value={searchQuery}
                                         onChange={e => setSearchQuery(e.target.value)}
-                                        placeholder="Search by student name, desk number, or shift..."
+                                        aria-label="Search by name, desk or shift"
+                                        placeholder={isSubAdmin ? 'Name, desk or shift' : 'Search by student name, desk number, or shift...'}
                                         className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-orange-500 transition-all"
                                     />
                                     {searchQuery && (
                                         <button
                                             onClick={() => setSearchQuery('')}
+                                            aria-label="Clear search"
                                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                         >
                                             <IoClose size={14} />
@@ -1623,7 +1629,7 @@ const AttendanceManagement = () => {
                                     )}
                                 </div>
 
-                                <div className="flex items-center gap-2 self-end sm:self-auto">
+                                <div className="roster-bulk flex items-center gap-2 self-end sm:self-auto">
                                     <button
                                         onClick={markAllSeatsPresent}
                                         className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-bold transition-all shadow-2xs"
@@ -1640,6 +1646,12 @@ const AttendanceManagement = () => {
                                     </button>
                                 </div>
                             </div>
+
+                            {isSubAdmin && searchQuery.trim() && (
+                                <p className="text-sm font-medium text-slate-600">
+                                    “Mark All” applies to the full roster, including students outside this search. Self check-ins stay locked.
+                                </p>
+                            )}
 
                             {selectedHoliday && (
                                 <motion.div
@@ -1737,7 +1749,7 @@ const AttendanceManagement = () => {
                                             }`} />
 
                                             {/* Row Content */}
-                                            <div className="flex items-center gap-3.5 flex-1 px-4 py-3 sm:py-3.5">
+                                            <div className="roster-student flex items-center gap-3.5 flex-1 px-4 py-3 sm:py-3.5">
                                                 {/* Seat / Avatar Box */}
                                                 <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex flex-col items-center justify-center font-black text-sm shrink-0 shadow-2xs ${
                                                     isLocked ? 'bg-slate-100 text-slate-500 border border-slate-200' : palette.badge
@@ -1796,6 +1808,9 @@ const AttendanceManagement = () => {
 
                                                     {/* Smooth 1-Click Toggle Switch */}
                                                     <button
+                                                        role="switch"
+                                                        aria-checked={isPresent}
+                                                        aria-label={`Present — ${displayName}${student.seatNumber ? ', desk ' + student.seatNumber : ''}${isLocked && isSubAdmin ? ', self-marked and locked' : isHolidayStatus ? ', holiday' : ''}`}
                                                         onClick={() => toggleSeatStudent(student._id, student.status, student.selfMarked)}
                                                         disabled={isSubAdmin && isLocked}
                                                         title={(isSubAdmin && isLocked) ? 'Student self-marked — locked for sub-admins' : `Click to mark ${isPresent ? 'Absent' : 'Present'}`}
