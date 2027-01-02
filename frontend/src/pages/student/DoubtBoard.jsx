@@ -1,3 +1,5 @@
+import { ManualAttendance, AttendanceResultCard } from '../../components/portal/AttendanceDialogs';
+import { StudentDialog, useStudentPrompt } from '../../components/portal/StudentDialog';
 import { ArrowUpRight } from 'lucide-react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -5,8 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     IoSparkles, IoArrowUp, IoMic, IoClose, IoAdd, IoMenu, IoLanguageOutline, IoCopyOutline, IoRefreshOutline,
     IoTrashOutline, IoSunnyOutline, IoMoonOutline, IoPinOutline, IoChatbubbleOutline, IoSearchOutline,
-    IoEllipsisVertical, IoCheckmarkOutline, IoLockClosed, IoLogInOutline, IoLogOutOutline,
-    IoInformationCircleOutline, IoTimerOutline, IoCloseOutline,
+    IoEllipsisVertical, IoCheckmarkOutline, IoLockClosed,
 } from 'react-icons/io5';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -503,102 +504,14 @@ const MarkdownRenderer = ({ text, isDark }) => {
     return <div style={{ display: 'flex', flexDirection: 'column' }}>{elements}</div>;
 };
 
-// Gemini-style Live Audio Overlay
-const GeminiAudioOverlay = ({ transcript, onStop, onCancel, t, isDark }) => {
-    return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 99999,
-                background: isDark ? 'rgba(9, 9, 11, 0.82)' : 'rgba(255, 255, 255, 0.88)',
-                backdropFilter: 'blur(20px)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '48px 24px 60px',
-            }}
-        >
-            <style>{`
-                @keyframes geminiWave {
-                    0%, 100% { height: 16px; transform: scaleY(0.7); }
-                    50% { height: 72px; transform: scaleY(1.3); }
-                }
-                @keyframes geminiPulse {
-                    0%, 100% { transform: scale(1); opacity: 0.8; }
-                    50% { transform: scale(1.16); opacity: 1; }
-                }
-            `}</style>
-
-            <div style={{ width: '100%', maxWidth: 520, display: 'flex', justifyContent: 'flex-end' }}>
-                <button
-                    onClick={onCancel}
-                    style={{ width: 42, height: 42, borderRadius: '50%', background: isDark ? '#27272a' : '#f1f5f9', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isDark ? '#fff' : '#0f172a' }}
-                >
-                    <IoClose size={22} />
-                </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 520, width: '100%', textAlign: 'center' }}>
-                <div style={{ position: 'relative', width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 32 }}>
-                    <div style={{ position: 'absolute', inset: -12, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,83,14,0.4), rgba(239,68,68,0.2), transparent 70%)', filter: 'blur(16px)', animation: 'geminiPulse 2.5s infinite ease-in-out' }} />
-                    <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b2b, #f43f5e)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 36px rgba(255,107,43,0.4)' }}>
-                        <IoMic size={42} color="#ffffff" />
-                    </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 80, marginBottom: 28 }}>
-                    {[0.1, 0.4, 0.2, 0.6, 0.35, 0.7, 0.25, 0.5, 0.15].map((delay, idx) => (
-                        <span
-                            key={idx}
-                            style={{
-                                width: 5,
-                                borderRadius: 6,
-                                background: 'linear-gradient(180deg, #ff6b2b, #f43f5e)',
-                                animation: `geminiWave 1.2s ease-in-out ${delay}s infinite`,
-                            }}
-                        />
-                    ))}
-                </div>
-
-                <p style={{ fontSize: 14, fontWeight: 600, color: '#fb530e', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>
-                    {t.listening}
-                </p>
-
-                <p style={{ fontSize: 18, fontWeight: 500, color: isDark ? '#ffffff' : '#0f172a', minHeight: 64, lineHeight: 1.5, margin: 0, padding: '0 16px' }}>
-                    {transcript || 'Speak naturally in Hindi or English...'}
-                </p>
-            </div>
-
-            <motion.button
-                whileTap={{ scale: 0.95 }}
-                onClick={onStop}
-                disabled={!transcript.trim()}
-                style={{
-                    padding: '16px 36px',
-                    borderRadius: 36,
-                    background: transcript.trim() ? '#0f172a' : (isDark ? '#27272a' : '#e2e8f0'),
-                    color: transcript.trim() ? '#ffffff' : (isDark ? '#71717a' : '#94a3b8'),
-                    border: 'none',
-                    fontSize: 15,
-                    fontWeight: 700,
-                    cursor: transcript.trim() ? 'pointer' : 'not-allowed',
-                    boxShadow: transcript.trim() ? '0 12px 32px rgba(0,0,0,0.2)' : 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                }}
-            >
-                <IoArrowUp size={18} />
-                {t.voiceTap}
-            </motion.button>
-        </motion.div>
-    );
-};
+function VoiceInput({ transcript, onStop, onCancel, t }) {
+    return <StudentDialog title={t.listening} icon={IoMic} onClose={onCancel} footer={<>
+        <button className="sd-btn" onClick={onCancel}>Cancel</button>
+        <button className="sd-btn primary" disabled={!transcript.trim()} onClick={onStop}>{t.voiceTap}</button>
+    </>}>
+        <p className="sd-box sd-copy" aria-live="polite">{transcript || 'Speak in Hindi or English…'}</p>
+    </StudentDialog>;
+}
 
 const PromptSuggestions = ({ onSelectPrompt, lang }) => (
     <div className="ws-prompts">
@@ -840,88 +753,8 @@ const LanguageSelectionScreen = ({ onSelect, onClose, forceMode, isDark }) => {
     );
 };
 
-// Attendance Result Popup Card (High z-index to overlay nicely)
-const AttendanceResultCard = ({ result, onClose }) => {
-    const isEntry = result.type === 'entry';
-    const isAlreadyMarked = result.type === 'already_marked';
-    const att = result.attendance || {};
-    const theme = isEntry
-        ? { bg: '#ffffff', border: '#a7f3d0', bar: 'linear-gradient(90deg, #34d399, #2dd4bf)', iconBg: 'linear-gradient(135deg,#10b981,#14b8a6)', text: '#059669' }
-        : isAlreadyMarked
-            ? { bg: '#ffffff', border: '#fde68a', bar: 'linear-gradient(90deg, #fbbf24, #fb923c)', iconBg: 'linear-gradient(135deg,#f59e0b,#c43c06)', text: '#d97706' }
-            : { bg: '#ffffff', border: '#c7d2fe', bar: 'linear-gradient(90deg, #818cf8, #60a5fa)', iconBg: 'linear-gradient(135deg,#6366f1,#3b82f6)', text: '#4f46e5' };
-
-    return (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(8px)' }}>
-            <motion.div
-                initial={{ opacity: 0, scale: 0.85, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                style={{ position: 'relative', width: '100%', maxWidth: 360, borderRadius: 20, overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.35)', background: theme.bg, border: `1.5px solid ${theme.border}` }}
-            >
-                <div style={{ height: 4, width: '100%', background: theme.bar }} />
-                <div style={{ padding: 24 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-                        <div style={{ width: 54, height: 54, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', flexShrink: 0, background: theme.iconBg, color: '#ffffff' }}>
-                            {isEntry ? <IoLogInOutline size={28} /> : isAlreadyMarked ? <IoInformationCircleOutline size={28} /> : <IoLogOutOutline size={28} />}
-                        </div>
-                        <div>
-                            <p style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 2px', color: theme.text }}>
-                                {isEntry ? 'Entry Marked' : isAlreadyMarked ? 'Already Marked' : 'Exit Marked'}
-                            </p>
-                            <h3 style={{ fontSize: 20, fontWeight: 900, color: '#111827', margin: 0 }}>
-                                {isEntry ? 'Welcome In' : isAlreadyMarked ? 'Attendance Complete' : 'See You Next Time'}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-                        {isAlreadyMarked && (
-                            <p style={{ fontSize: 13.5, color: '#4b5563', margin: '0 0 6px', lineHeight: 1.5 }}>
-                                You have already completed your attendance for today.
-                            </p>
-                        )}
-                        {att.entryTime && (
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f9fafb', borderRadius: 12, padding: '10px 14px', border: '1px solid #f3f4f6' }}>
-                                <span style={{ fontSize: 11, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Entry</span>
-                                <span style={{ fontSize: 14, fontWeight: 800, color: '#059669' }}>{att.entryTime}</span>
-                            </div>
-                        )}
-                        {(isAlreadyMarked || result.type === 'exit') && att.exitTime && (
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f9fafb', borderRadius: 12, padding: '10px 14px', border: '1px solid #f3f4f6' }}>
-                                <span style={{ fontSize: 11, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Exit</span>
-                                <span style={{ fontSize: 14, fontWeight: 800, color: '#dc2626' }}>{att.exitTime}</span>
-                            </div>
-                        )}
-                        {(isAlreadyMarked || result.type === 'exit') && att.duration > 0 && (
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 12, padding: '10px 14px', background: '#e0e7ff', border: '1px solid #c7d2fe' }}>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6366f1', fontWeight: 800 }}>
-                                    <IoTimerOutline size={14} />Duration
-                                </span>
-                                <span style={{ fontSize: 14, fontWeight: 900, color: '#4338ca' }}>
-                                    {Math.floor(att.duration / 60)}h {att.duration % 60}m
-                                </span>
-                            </div>
-                        )}
-                    </div>
-
-                    <button
-                        onClick={onClose}
-                        style={{ width: '100%', padding: '13px 0', borderRadius: 14, fontWeight: 800, color: '#ffffff', fontSize: 14, border: 'none', cursor: 'pointer', background: theme.iconBg, boxShadow: '0 4px 14px rgba(0,0,0,0.15)', transition: 'opacity 0.15s ease' }}
-                        onMouseEnter={e => { e.currentTarget.style.opacity = '0.9'; }}
-                        onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
-                    >
-                        Dismiss
-                    </button>
-                </div>
-            </motion.div>
-        </div>
-    );
-};
-
-// Main Component
 const DoubtBoard = ({ forceMode = false, onClose }) => {
+    const { notify } = useStudentPrompt();
     const { user } = useAuth();
     const navigate = useNavigate();
     const handleClose = onClose || (() => navigate('/student'));
@@ -1196,7 +1029,7 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
                 markAttendanceSuccess(res.data);
             }
         } catch (e) {
-            alert(e.response?.data?.message || 'Attendance scan failed');
+            notify(e.response?.data?.message || 'Attendance scan failed');
         }
     };
 
@@ -1279,10 +1112,10 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
             ) : (
                 <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden', background: pageBg }}>
 
-            {/* Gemini-style Audio Overlay */}
+            {/* Voice input */}
             <AnimatePresence>
                 {isVoiceActive && (
-                    <GeminiAudioOverlay
+                    <VoiceInput
                         transcript={voiceText}
                         onStop={handleVoiceDone}
                         onCancel={handleVoiceCancel}
@@ -1685,86 +1518,10 @@ const DoubtBoard = ({ forceMode = false, onClose }) => {
             />
         )}
 
-        {/* ── Manual / PIN Attendance Modal ── */}
-        <AnimatePresence>
-            {showPinModal && (
-                <div style={{ position: 'fixed', inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(0,0,0,0.6)' }}>
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        style={{ width: '100%', maxWidth: 360, background: '#ffffff', borderRadius: 20, padding: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
-                    >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <img
-                                    src="/app-icon-192.png"
-                                    alt="Apna Lakshay Logo"
-                                    style={{ width: 44, height: 44, borderRadius: 14, objectFit: 'contain', padding: 3, border: '1.5px solid #fed7aa', background: 'linear-gradient(135deg,#fff7ed,#ffedd5)', flexShrink: 0 }}
-                                />
-                                <div>
-                                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#111827' }}>Manual Attendance</h3>
-                                    <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b7280' }}>Mark without scanning QR</p>
-                                </div>
-                            </div>
-                            <button onClick={() => setShowPinModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', padding: 4 }}>
-                                <IoCloseOutline size={22} />
-                            </button>
-                        </div>
-
-                        {pinEnabled ? (
-                            <div>
-                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>Enter Your Security PIN</label>
-                                <input
-                                    type="password"
-                                    maxLength={6}
-                                    placeholder="Enter PIN"
-                                    value={pinValue}
-                                    onChange={e => setPinValue(e.target.value)}
-                                    onKeyDown={e => { if (e.key === 'Enter') handlePinAttendance(); }}
-                                    style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1.5px solid #e5e7eb', fontSize: 18, letterSpacing: 4, textAlign: 'center', outline: 'none', marginBottom: 12 }}
-                                    autoFocus
-                                />
-                                {pinError && <p style={{ color: '#ef4444', fontSize: 12, margin: '0 0 12px', fontWeight: 600 }}>{pinError}</p>}
-                                <button
-                                    onClick={handlePinAttendance}
-                                    disabled={pinLoading}
-                                    style={{ width: '100%', padding: 12, borderRadius: 12, background: '#e74607', color: '#ffffff', fontWeight: 800, border: 'none', cursor: pinLoading ? 'not-allowed' : 'pointer', fontSize: 14 }}
-                                >
-                                    {pinLoading ? 'Verifying PIN...' : 'Submit Attendance'}
-                                </button>
-                            </div>
-                        ) : (
-                            <div>
-                                <p style={{ fontSize: 13, color: '#4b5563', marginBottom: 16, lineHeight: 1.5 }}>
-                                    Tap below to record your attendance directly for today.
-                                </p>
-                                {pinError && <p style={{ color: '#ef4444', fontSize: 12, margin: '0 0 12px', fontWeight: 600 }}>{pinError}</p>}
-                                <button
-                                    onClick={handleDirectMark}
-                                    disabled={directMarkLoading}
-                                    style={{ width: '100%', padding: 12, borderRadius: 12, background: 'linear-gradient(135deg,#10b981,#059669)', color: '#ffffff', fontWeight: 800, border: 'none', cursor: directMarkLoading ? 'not-allowed' : 'pointer', fontSize: 14 }}
-                                >
-                                    {directMarkLoading ? 'Marking Attendance...' : 'Mark Attendance Now'}
-                                </button>
-                            </div>
-                        )}
-                    </motion.div>
-                </div>
-            )}
-        </AnimatePresence>
-
-        {/* ── Attendance Result Popup Overlay ── */}
-        <AnimatePresence>
-            {attendanceResult && (
-                <AttendanceResultCard
-                    result={attendanceResult}
-                    onClose={() => setAttendanceResult(null)}
-                />
-            )}
-        </AnimatePresence>
-
-
+        {showPinModal && <ManualAttendance pinEnabled={pinEnabled} value={pinValue} setValue={v => setPinValue(v.slice(0,6))}
+            error={pinError} busy={pinLoading || directMarkLoading} submit={pinEnabled ? handlePinAttendance : handleDirectMark}
+            onClose={() => setShowPinModal(false)} />}
+        {attendanceResult && <AttendanceResultCard result={attendanceResult} onClose={() => setAttendanceResult(null)} />}
     </div>
     );
 };

@@ -1,3 +1,4 @@
+import { useStudentPrompt } from '../../components/portal/StudentDialog';
 import { Panel, Badge, Empty } from '../../components/portal/WorkspaceUI';
 import { Clock3, Wallet, Map } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -30,6 +31,7 @@ const DetailChip = ({ icon: Icon, label, value, accentColor }) => (
 );
 
 const MySeat = () => {
+    const { ask, notify } = useStudentPrompt();
     const { user } = useAuth();
     const [seatData, setSeatData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -47,13 +49,13 @@ const MySeat = () => {
     };
 
     const handleReleaseSeat = async () => {
-        if (!window.confirm('Release this desk? You can select another desk whenever you wish.')) return;
+        if (!await ask('Release this desk?', 'You can choose another available desk later.', 'Release desk')) return;
         setReleasing(true);
         try {
             await api.delete('/walkin/occupy');
             await fetchSeatData();
         } catch (err) {
-            alert(err?.response?.data?.message || 'Failed to release seat');
+            notify(err?.response?.data?.message || 'Failed to release seat');
         } finally {
             setReleasing(false);
         }

@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
 import PortalShell from './PortalShell';
-import { StudentLoading } from './StudentLoading';
+import { StudentLoading, StudentIDLoading } from './StudentLoading';
 import { studentPages, studentPath, sectionFor } from './studentPages';
 import './workspace.css';
 
@@ -86,7 +86,7 @@ export default function StudentWorkspace({ children }) {
                 </NotificationContext.Provider>
             </PortalShell>
             {config && actions['id-card'] && (showIDCard || bookmarked) && (
-                <Suspense fallback={<span role="status" className="sr-only">Loading student ID…</span>}>
+                <Suspense fallback={<StudentIDLoading onClose={closeIDCard} />}>
                     <WorkspaceIDCard key={user.id || user._id} user={user} onClose={closeIDCard} />
                 </Suspense>
             )}

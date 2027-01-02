@@ -14,7 +14,7 @@
 .al-test .sticky { top: var(--bar); z-index: 15; }
 .al-test .session-layout { min-height: 420px; }
 .al-loading, .al-loading div { display: grid; gap: var(--ws-gap, var(--space)); align-content: start; min-width: 0; }
-.al-loading i, .al-ghost-side i {
+.al-loading i, .al-ghost-side i, .al-ghost-bar i {
     display: block;
     min-height: 4.75rem;
     border-radius: var(--radius);
@@ -25,7 +25,10 @@
 @keyframes al-loading { to { background-position: -50% 0; } }
 .al-ghost-side { padding: var(--pad); gap: 1.3rem; }
 .al-ghost-side i { min-height: 1.75rem; width: 80%; }
-.al-ghost-side i:first-child { width: 100%; min-height: 3rem; margin-bottom: 1.5rem; }
+.al-ghost-side .al-brand, .al-ghost-bar .al-brand { font-size: 1.3em; }
+.al-ghost-side .al-brand { margin-bottom: 1em; }
+.al-ghost-bar i { min-height: 16px; width: min(21%,180px); margin-inline-start: auto; }
+.al-ghost-bar i:last-child { min-height: 40px; width: 40px; border-radius: 50%; margin-inline-start: 14px; }
 .al-ghost-title { min-height: 9rem; padding: 2rem; background: white; border-radius: var(--radius); }
 .al-ghost-title i { width: 44%; min-height: 2.25rem; }
 .al-ghost-title i + i { width: 65%; min-height: 1rem; }
@@ -33,8 +36,12 @@
 .al-ghost-dashboard { grid-template-columns: 1.4fr 1fr; }
 .al-ghost-map { grid-template-columns: repeat(8,minmax(0,1fr)); }
 .al-ghost-map i { min-height: 3rem; }
-.al-ghost-dashboard i, .al-ghost-shelf i { min-height: 14rem; }
-.al-ghost-stats i { min-height: 8rem; }
+.al-loading .al-ghost-card { padding: var(--pad); gap: 12px; border-radius: var(--radius); background: white; border: 1px solid #e5e6eb; }
+.al-ghost-card i { min-height: 12px; width: 72%; border-radius: 5px; }
+.al-ghost-card i:nth-child(2) { width: 48%; min-height: 30px; }
+.al-ghost-card i:last-child { width: 85%; }
+.al-ghost-shelf i:first-child { width: 100%; min-height: clamp(92px,11vw,180px); }
+.al-ghost-shelf i:nth-child(2) { min-height: 20px; width: 65%; }
 .al-loading .al-ghost-rows, .al-ghost-fields, .al-ghost-conversation {
     background: white;
     border: 1px solid #e5e6eb;
@@ -68,7 +75,7 @@
     .al-ghost-map { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .al-loading i, .al-ghost-side i { animation: none; }
+    .al-loading i, .al-ghost-side i, .al-ghost-bar i { animation: none; }
 }
 .al-ghost-compact i { min-height: 2.5rem; }
 .al-loading.al-page { padding-bottom: 1rem; }

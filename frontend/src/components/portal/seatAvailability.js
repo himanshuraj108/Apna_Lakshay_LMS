@@ -9,6 +9,13 @@ function overlaps(a, b) {
     return mins(a.startTime) < mins(b.endTime) && mins(b.startTime) < mins(a.endTime);
 }
 
+// Seat-only requests use the desk flag. A combined request checks
+// active bookings that overlap the selected shift.
+export function requestSeatOccupied(seat, shift) {
+    if (!shift) return !!seat.isOccupied;
+    return (seat.assignments || []).some(a => a.status === 'active' && overlaps(shift, a.shift));
+}
+
 export function shiftStatus(seat, shift) {
     const bookings = (seat.assignments || []).filter(a => a.status === 'active');
     // Older public floor plans may expose occupancy without a shift breakdown.

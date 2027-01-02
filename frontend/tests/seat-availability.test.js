@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seatStatus, shiftPrice, shiftStatus } from '../src/components/portal/seatAvailability.js';
+import { requestSeatOccupied, seatStatus, shiftPrice, shiftStatus } from '../src/components/portal/seatAvailability.js';
 
 const morning = { id: 'am', startTime: '06:00', endTime: '12:00' };
 const evening = { id: 'pm', startTime: '12:00', endTime: '21:00' };
@@ -29,4 +29,13 @@ test('prices preserve zero and distinguish it from an unpublished fee', () => {
     assert.equal(shiftPrice({ basePrices: { am: 500 }, shiftPrices: { am: 0 } }, 'am'), '₹0');
     assert.equal(shiftPrice({ basePrices: { pm: 350 } }, 'pm'), '₹350');
     assert.equal(shiftPrice({}, 'pm'), 'Ask at desk');
+});
+
+test('seat-only and combined requests respect their different availability rules', () => {
+    assert.equal(requestSeatOccupied(desk), true);
+    assert.equal(requestSeatOccupied(desk, morning), true);
+    assert.equal(requestSeatOccupied(desk, full), true);
+    assert.equal(requestSeatOccupied(desk, evening), false);
+    assert.equal(requestSeatOccupied({ assignments: [{ status: 'expired', shift: morning }] }, morning), false);
+    assert.equal(requestSeatOccupied({}, morning), false);
 });

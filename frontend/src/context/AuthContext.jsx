@@ -131,6 +131,7 @@ export const AuthProvider = ({ children }) => {
         <AuthContext.Provider value={value}>
             {children}
             <LogoutConfirmationModal
+                student={user?.role === 'student'}
                 isOpen={showLogoutModal}
                 onClose={cancelLogout}
                 onConfirm={executeLogout}

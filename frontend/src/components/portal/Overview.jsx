@@ -1,9 +1,10 @@
+import { AttendanceButton } from './AttendanceDialogs';
 import { StudentLoading } from './StudentLoading';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-    Armchair, ArrowRight, ArrowUpRight, BookOpen, Camera, CameraOff, Check, CirclePlay,
-    FilePenLine, Flame, FlaskConical, Scan, Wallet, X, Zap,
+    Armchair, ArrowRight, ArrowUpRight, BookOpen, Check, CirclePlay, FilePenLine, Flame, FlaskConical, Wallet,
+    Zap,
 } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,32 +16,6 @@ export function learningTitle(card, language) {
     return { 'mock-test': 'AI mock test', videos: 'Video lessons' }[card.id] || card.label;
 }
 
-function AttendanceButton({ loading, onCamera, onManual, manualEnabled, windowText }) {
-    const dialog = useRef(null);
-    const { language } = useLanguage();
-    return (
-        <>
-            <button className={windowText ? 'al-button' : 'al-button al-attendance-pulse'} disabled={loading} onClick={() => {
-                if (!manualEnabled && !windowText) onCamera();
-                else dialog.current.showModal();
-            }}>
-                <Scan />{loading ? 'Checking…' : language === 'hi' ? 'उपस्थिति दर्ज करें' : 'Mark attendance'}
-            </button>
-            <dialog className="al-attendance" ref={dialog} aria-label="Mark attendance">
-                <div className="al-row">
-                    <h2>Mark attendance</h2>
-                    <button aria-label="Close" onClick={() => dialog.current.close()}><X /></button>
-                </div>
-                {windowText ? <p>{windowText}</p> : (
-                    <>
-                        <button onClick={() => { dialog.current.close(); onCamera(); }}><Camera />With camera</button>
-                        {manualEnabled && <button onClick={() => { dialog.current.close(); onManual(); }}><CameraOff />Without camera</button>}
-                    </>
-                )}
-            </dialog>
-        </>
-    );
-}
 
 function TodayPlan({ today, to }) {
     const [tasks, setTasks] = useState(null);

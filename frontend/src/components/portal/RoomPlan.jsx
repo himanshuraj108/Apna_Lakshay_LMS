@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import { DoorOpen, Fan, Snowflake, X } from 'lucide-react';
+import { StudentDialog } from './StudentDialog';
+import { DoorOpen, Fan, Snowflake, Armchair } from 'lucide-react';
 import { Badge, Empty } from './WorkspaceUI';
 import { seatStatus, shiftPrice, shiftStatus } from './seatAvailability';
 
@@ -7,37 +7,24 @@ const walls = ['north', 'west', 'east', 'south'];
 const tones = { Available: 'good', Partial: 'warn', Occupied: 'bad', Unavailable: '' };
 
 export function SeatDetails({ seat, shifts, close, children }) {
-    const ref = useRef(null);
-    useLayoutEffect(() => {
-        const dialog = ref.current;
-        dialog.showModal();
-        return () => dialog.close();
-    }, []);
+    const position = seat.position;
     return (
-        <dialog ref={ref} className="ws-seat-dialog" onCancel={close} aria-labelledby="desk-title"
-            onClick={e => { if (e.target === e.currentTarget) close(); }}>
-            <div>
-                <header className="ws-bar">
-                    <div>
-                        <h2 id="desk-title">Seat {seat.number}</h2>
-                        {seat.position?.wall && <p className="ws-caption capitalize">
-                            {seat.position.wall} wall{seat.position.index != null && ' · Position ' + (seat.position.index + 1)}
-                        </p>}
+        <StudentDialog title={'Seat ' + seat.number} icon={Armchair} onClose={close}
+            size="small" closeLabel="Close seat details"
+            description={position?.wall && <span className="capitalize">
+                {position.wall} wall{position.index != null && ' · Position ' + (position.index + 1)}
+            </span>}>
+            {shifts.length ? <div className="ws-list">{shifts.map(shift => {
+                const status = shiftStatus(seat, shift);
+                return <div key={shift.id} className="ws-line flex justify-between">
+                    <div><b>{shift.name}</b><p className="ws-caption">{shift.startTime} – {shift.endTime}</p></div>
+                    <div className="text-right"><Badge tone={tones[status]}>{status}</Badge>
+                        <p className="mt-1 font-bold">{shiftPrice(seat, shift.id)}</p>
                     </div>
-                    <button className="ws-btn ws-icon" onClick={close} aria-label="Close seat details"><X /></button>
-                </header>
-                {shifts.length ? <div className="ws-list">{shifts.map(shift => {
-                    const status = shiftStatus(seat, shift);
-                    return <div key={shift.id} className="ws-line">
-                        <div><b>{shift.name}</b><p className="ws-caption">{shift.startTime} – {shift.endTime}</p></div>
-                        <div className="text-right"><Badge tone={tones[status]}>{status}</Badge>
-                            <p className="mt-1 font-bold">{shiftPrice(seat, shift.id)}</p>
-                        </div>
-                    </div>;
-                })}</div> : <Empty title="Shift details unavailable" />}
-                {children}
-            </div>
-        </dialog>
+                </div>;
+            })}</div> : <Empty title="Shift details unavailable" />}
+            {children}
+        </StudentDialog>
     );
 }
 

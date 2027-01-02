@@ -1,3 +1,4 @@
+import { useStudentPrompt } from '../../components/portal/StudentDialog';
 import { Panel, Tabs, Empty } from '../../components/portal/WorkspaceUI';
 import { CalendarClock, Armchair, RefreshCw } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -43,6 +44,7 @@ const reqStatusColor = (s) => {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function FindASeat() {
+    const { ask, notify } = useStudentPrompt();
     const { user } = useAuth();
 
     const [slots, setSlots]             = useState([]);
@@ -123,18 +125,18 @@ export default function FindASeat() {
             await api.patch(`/walkin/requests/${reqId}/checkin`, {});
             fetchMyRequests();
         } catch (err) {
-            alert(err?.response?.data?.message || 'Check-in failed');
+            notify(err?.response?.data?.message || 'Check-in failed');
         }
     };
 
     // ─── Check Out ────────────────────────────────────────────────────────
     const handleCheckOut = async (reqId) => {
-        if (!window.confirm('Check out and complete this session?')) return;
+        if (!await ask('Check out?', 'This will complete the current session.', 'Check out', false)) return;
         try {
             await api.patch(`/walkin/requests/${reqId}/checkout`, {});
             fetchMyRequests();
         } catch (err) {
-            alert(err?.response?.data?.message || 'Check-out failed');
+            notify(err?.response?.data?.message || 'Check-out failed');
         }
     };
 
@@ -166,7 +168,7 @@ export default function FindASeat() {
             fetchAvailSeats();
             fetchMyRequests();
         } catch (err) {
-            alert(err?.response?.data?.message || 'Request failed');
+            notify(err?.response?.data?.message || 'Request failed');
         } finally {
             setRequesting(false);
         }
