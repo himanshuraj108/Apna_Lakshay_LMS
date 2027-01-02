@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import StaffKiosk from '../subadmin/StaffKiosk';
 import { QRCodeCanvas } from 'qrcode.react';
 import api from '../../utils/api';
 import { Link } from 'react-router-dom';
@@ -230,7 +231,8 @@ const QrKiosk = () => {
     };
 
     return (
-        <div className="relative min-h-screen flex flex-col items-center justify-center p-6 overflow-hidden" style={PAGE_BG}>
+        <div className={isSuperAdmin ? "relative min-h-screen flex flex-col items-center justify-center p-6 overflow-hidden" : "relative overflow-hidden"} style={isSuperAdmin ? PAGE_BG : undefined}>
+            {!isSuperAdmin ? <StaffKiosk qrData={qrData} loading={loading} retry={() => fetchQrToken()} download={handleDownload} lastUpdated={lastUpdated} /> : <>
             {/* Unified Warm 28px Dot Grid */}
             <div
                 className="fixed inset-0 pointer-events-none z-0"
@@ -355,6 +357,7 @@ const QrKiosk = () => {
                 </div>
             </motion.div>
 
+            </>}
             {/* Hidden A5 Template for Hindi PDF - dimensions: 559.37x793.7 (scaled to 559x794 to simulate A5 at 96dpi) */}
             <div id="hindi-pdf-template" className="absolute left-[-9999px] top-0 w-[559px] h-[794px] overflow-hidden" style={{ backgroundColor: '#0a0c1c', fontFamily: 'helvetica, sans-serif' }}>
                 {/* Background elements */}
