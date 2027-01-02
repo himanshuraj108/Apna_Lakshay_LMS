@@ -1,55 +1,15 @@
+import { Metrics, Panel, Select, Results, Empty, Badge, shortDate } from '../../components/portal/WorkspaceUI';
+import { CalendarDays, CalendarCheck, ChartNoAxesColumn, Clock3, Trophy, List } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import {
-    IoCalendar, IoCheckmarkCircle, IoCloseCircle, IoTimeOutline, IoHourglassOutline, IoDocumentTextOutline,
-    IoAnalytics, IoTrophyOutline, IoAlertCircleOutline, IoFlashOutline,
-} from 'react-icons/io5';
+import { IoCheckmarkCircle, IoCloseCircle, IoAlertCircleOutline } from 'react-icons/io5';
 import { motion, AnimatePresence } from 'framer-motion';
 import AttendanceScanner from '../../components/student/AttendanceScanner';
 
-/* ─── Background ────────────────────────────────────────────────────── */
-
-/* ─── Stat Chip ─────────────────────────────────────────────────────── */
-const StatChip = ({ label, value, accentColor, icon: Icon, delay = 0 }) => (
-    <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay, type: 'spring', stiffness: 120 }}
-        className="relative flex flex-col justify-between overflow-hidden rounded-2xl"
-        style={{
-            background: '#FFFFFF',
-            border: '1.5px solid #d9dae0',
-            boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
-            padding: '16px',
-            minHeight: '100px',
-        }}
-    >
-        {/* Accent top line */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl"
-            style={{ background: `linear-gradient(90deg, ${accentColor}, transparent)` }} />
-        {/* Ghost icon */}
-        <Icon size={48} className="absolute -bottom-1 -right-1 opacity-[0.06]"
-            style={{ color: accentColor }} />
-        {/* Icon box */}
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center mb-3"
-            style={{ background: `${accentColor}18` }}>
-            <Icon size={15} style={{ color: accentColor }} />
-        </div>
-        <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>{label}</p>
-            <p className="text-xl font-black leading-none" style={{ color: '#11131e' }}>{value}</p>
-        </div>
-    </motion.div>
-);
-
-/* ════════════════════════════════════════════════════════════════════
-   MAIN PAGE
-   ════════════════════════════════════════════════════════════════════ */
 const Attendance = () => {
-    const { user } = useAuth();
+    const [filter, setFilter] = useState('all');
     const [attendanceData, setAttendanceData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [showAnalytics, setShowAnalytics] = useState(false);
@@ -124,7 +84,19 @@ const Attendance = () => {
     const totalHrs = Math.floor(totalMinutes / 60);
     const totalMins = totalMinutes % 60;
     const pct = summary.percentage || 0;
-    const pctColor = pct >= 76 ? '#22c55e' : pct >= 61 ? '#3b82f6' : pct >= 41 ? '#fb530e' : '#ef4444';
+    const logs = myAttendance.slice().reverse().map(record => {
+        const holiday = getHolidayObjForDate(record.date);
+        const closed = !!holiday || record.status === 'holiday';
+        const status = closed ? (record.entryTime ? 'present' : 'holiday') : record.status === 'present' ? 'present' : 'absent';
+        const note = closed ? holiday?.name || record.notes?.replace('Holiday - ', '') || 'Holiday' : record.notes;
+        return { ...record, status, note, holiday };
+    });
+    const filtered = logs.filter(item => filter === 'all' || item.status === filter);
+    const now = new Date();
+    const hours = Array.from({ length: now.getDate() }, (_, i) =>
+        myAttendance.filter(r => new Date(r.date).toDateString() === new Date(now.getFullYear(), now.getMonth(), i + 1).toDateString())
+            .reduce((sum, r) => sum + (r.duration || 0), 0) / 60);
+    const maxHours = Math.max(1, ...hours);
 
     return (
         <div>
@@ -164,17 +136,10 @@ const Attendance = () => {
 
                 {/* ── Header ───────────────────────────────────────── */}
                 <PageHeading>
-                    <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-                        onClick={() => setShowAnalytics(!showAnalytics)}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all"
-                        style={{
-                            background: showAnalytics ? '#fff3e8' : '#FFFFFF',
-                            border: showAnalytics ? '1.5px solid #ffd1b9' : '1.5px solid #d9dae0',
-                            color: showAnalytics ? '#c43c06' : '#575b67',
-                        }}>
-                        <IoAnalytics size={15} />
+                    <button onClick={() => setShowAnalytics(!showAnalytics)} className="ws-primary">
+                        {showAnalytics ? <List /> : <ChartNoAxesColumn />}
                         {showAnalytics ? 'Show Logs' : 'Analytics'}
-                    </motion.button>
+                    </button>
                 </PageHeading>
 
                 {/* ── Scan toast ───────────────────────────────────── */}
@@ -194,315 +159,76 @@ const Attendance = () => {
                     )}
                 </AnimatePresence>
 
-                {/* ── Stat chips ───────────────────────────────────── */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                    <StatChip label="Days Logged" value={summary.total || 0} accentColor="#94a3b8" icon={IoCalendar} delay={0} />
-                    <StatChip label="Present" value={summary.present || 0} accentColor="#22c55e" icon={IoCheckmarkCircle} delay={0.07} />
-                    <StatChip label="Attendance" value={`${pct}%`} accentColor={pctColor} icon={IoAnalytics} delay={0.13} />
-                    <StatChip label="Study Hours" value={`${totalHrs}h ${totalMins}m`} accentColor="#a855f7" icon={IoHourglassOutline} delay={0.19} />
-                </div>
-
-                {/* ── Progress bar ─────────────────────────────────── */}
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                    className="mb-5 rounded-2xl overflow-hidden"
-                    style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)', padding: '16px 20px' }}>
-                    <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                            <IoFlashOutline size={14} style={{ color: pctColor }} />
-                            <span className="text-gray-900 text-sm font-semibold">Attendance Progress</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            {pct < 76 && <span className="text-[11px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">Below target</span>}
-                            <span className="text-sm font-black" style={{ color: pctColor }}>{pct}%</span>
-                        </div>
-                    </div>
-                    <div className="h-2 rounded-full overflow-hidden" style={{ background: '#eceef2' }}>
-                        <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }}
-                            transition={{ duration: 1.1, ease: 'easeOut', delay: 0.3 }}
-                            className="h-full rounded-full"
-                            style={{ background: `linear-gradient(90deg, ${pctColor}, ${pctColor}aa)` }} />
-                    </div>
-                    <div className="flex justify-between mt-2 text-[11px]" style={{ color: 'rgba(107,114,128,0.8)' }}>
-                        <span>0%</span><span>Target: 76%</span><span>100%</span>
-                    </div>
-                </motion.div>
-
-                {/* ── Main content (Log / Analytics) ───────────────── */}
-                <AnimatePresence mode="wait">
-                    {showAnalytics ? (
-                        /* ── ANALYTICS ── */
-                        <motion.div key="analytics" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
-                            className="rounded-2xl overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                            <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
-                                <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(99,102,241,0.15)' }}>
-                                    <IoAnalytics size={13} className="text-indigo-400" />
-                                </div>
-                                <p className="text-gray-900 font-bold text-sm">Monthly Trends</p>
-                            </div>
-                            <div className="p-5">
-                                <div className="h-56 flex items-stretch gap-1 overflow-x-auto pb-2">
-                                    {(() => {
-                                        const now = new Date();
-                                        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-                                        const durations = myAttendance.map(r => (r.duration || 0) / 60);
-                                        const maxVal = Math.max(5, ...durations);
-                                        const data = [];
-                                        for (let i = 1; i <= daysInMonth; i++) {
-                                            const d = new Date(now.getFullYear(), now.getMonth(), i);
-                                            if (d > now && d.getDate() !== now.getDate()) break;
-                                            const dayRecords = myAttendance.filter(r => new Date(r.date).toDateString() === d.toDateString());
-                                            const totalDuration = dayRecords.reduce((acc, curr) => acc + (curr.duration || 0), 0);
-                                            data.push({ label: d.getDate(), value: totalDuration / 60 });
-                                        }
-                                        return data.map((item, idx) => (
-                                            <div key={idx} className="flex-1 min-w-[18px] h-full flex flex-col justify-end items-center gap-1 group relative">
-                                                <div className="absolute -top-9 left-1/2 -translate-x-1/2 text-[10px] px-2 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap z-10"
-                                                    style={{ background: 'white', border: '1px solid #e2e8f0', color: '#111827' }}>
-                                                    Day {item.label}: {item.value.toFixed(1)}h
-                                                </div>
-                                                <motion.div
-                                                    initial={{ height: 0 }}
-                                                    animate={{ height: `${(item.value / maxVal) * 100}%` }}
-                                                    transition={{ delay: idx * 0.02, duration: 0.5 }}
-                                                    className="w-full rounded-t-sm"
-                                                    style={{
-                                                        background: item.value > 8 ? '#22c55e' : item.value > 4 ? '#6366f1' : item.value > 0 ? '#a855f7' : '#f8fafc',
-                                                        opacity: item.value > 0 ? 0.85 : 1,
-                                                    }}
-                                                />
-                                                <span className="text-[9px]" style={{ color: 'rgba(107,114,128,0.7)' }}>{item.label}</span>
-                                            </div>
-                                        ));
-                                    })()}
-                                </div>
-                            </div>
-                        </motion.div>
-                    ) : (
-                        /* ── LOGS + RANKINGS ── */
-                        <motion.div key="logs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-
-                            {/* Daily Log */}
-                            <div className="rounded-2xl overflow-hidden"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
-                                    <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.12)' }}>
-                                        <IoCalendar size={13} className="text-emerald-400" />
-                                    </div>
-                                    <p className="text-gray-900 font-bold text-sm">Daily Log</p>
-                                </div>
-                                <div className="p-4 space-y-2 max-h-[520px] overflow-y-auto">
-                                    {myAttendance.length === 0 && (
-                                        <div className="text-center py-12 text-gray-600 text-sm">No attendance records yet</div>
-                                    )}
-                                    {myAttendance.slice().reverse().map((record, idx) => {
-                                        const holidayObj = getHolidayObjForDate(record.date);
-                                        const holidayName = holidayObj?.name || null;
-                                        const isHoliday = record.status === 'holiday' || !!holidayName;
-                                        const holidayFestivalName = holidayName || (record.notes?.startsWith('Holiday - ') ? record.notes.replace('Holiday - ', '') : 'Holiday');
-                                        const attendedOnHoliday = isHoliday && !!record.entryTime;
-
-                                        let cardBg, borderColor, iconColor, badgeStyle, badgeText;
-                                        if (isHoliday && !attendedOnHoliday) {
-                                            cardBg = 'rgba(245,158,11,0.06)'; borderColor = 'rgba(245,158,11,0.25)';
-                                            iconColor = '#d97706'; badgeStyle = { background: 'rgba(245,158,11,0.14)', color: '#b45309', border: '1px solid rgba(245,158,11,0.3)' };
-                                            badgeText = 'HOLIDAY (NEUTRAL)';
-                                        } else if (record.status === 'present' || attendedOnHoliday) {
-                                            cardBg = '#FFFFFF'; borderColor = '#d9dae0';
-                                            iconColor = '#22c55e'; badgeStyle = { background: 'rgba(34,197,94,0.1)', color: '#16a34a', border: '1px solid rgba(34,197,94,0.2)' };
-                                            badgeText = 'PRESENT';
-                                        } else {
-                                            cardBg = 'rgba(239,68,68,0.04)'; borderColor = 'rgba(239,68,68,0.12)';
-                                            iconColor = '#ef4444'; badgeStyle = { background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' };
-                                            badgeText = 'ABSENT';
-                                        }
-
-                                        return (
-                                            <motion.div key={record._id}
-                                                initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: idx * 0.025 }}
-                                                className="flex items-center gap-3 p-3 rounded-xl transition-all"
-                                                style={{ background: cardBg, border: `1px solid ${borderColor}` }}>
-                                                {/* Icon */}
-                                                <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                                                    style={{ background: `${iconColor}18` }}>
-                                                    {isHoliday && !attendedOnHoliday
-                                                        ? <IoCalendar size={15} style={{ color: iconColor }} />
-                                                        : (record.status === 'present' || attendedOnHoliday)
-                                                            ? <IoCheckmarkCircle size={15} style={{ color: iconColor }} />
-                                                            : <IoCloseCircle size={15} style={{ color: iconColor }} />}
-                                                </div>
-                                                {/* Date + badge */}
-                                                <div className="shrink-0 min-w-[110px]">
-                                                    <p className="font-bold text-gray-900 text-sm leading-snug">
-                                                        {new Date(record.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
-                                                    </p>
-                                                    {badgeText && (
-                                                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wide mt-0.5 inline-block"
-                                                            style={badgeStyle}>{badgeText}</span>
-                                                    )}
-                                                </div>
-
-                                                {/* Time chips */}
-                                                <div className="flex items-center gap-1.5 flex-1 overflow-x-auto text-sm">
-                                                    {(record.status === 'present' || attendedOnHoliday) && (
-                                                        <>
-                                                            {[
-                                                                { icon: <IoTimeOutline className="text-emerald-400" />, label: 'Entry', value: record.entryTime || '--:--' },
-                                                                { icon: <IoTimeOutline className="text-red-400" />, label: 'Exit', value: record.exitTime || '--:--' },
-                                                                { icon: <IoHourglassOutline className="text-amber-400" />, label: 'Duration', value: record.duration ? `${Math.floor(record.duration / 60)}h ${record.duration % 60}m` : '--' },
-                                                            ].map(({ icon, label, value }) => (
-                                                                <div key={label} className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] shrink-0"
-                                                                    style={{ background: '#f8f8f9', border: '1px solid #d9dae0' }}>
-                                                                    {icon}
-                                                                    <span className="text-gray-600 uppercase">{label}</span>
-                                                                    <span className="font-mono font-bold text-gray-900">{value}</span>
-                                                                </div>
-                                                            ))}
-                                                        </>
-                                                    )}
-                                                    {isHoliday && (
-                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs shrink-0"
-                                                            style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)' }}>
-                                                            <IoCalendar size={13} className="text-amber-600" />
-                                                            <span className="text-amber-900 font-bold">{holidayFestivalName}</span>
-                                                            {holidayObj?.isPartial && holidayObj?.startTime && holidayObj?.endTime && (
-                                                                <span className="text-[10px] font-semibold text-amber-700 ml-1">
-                                                                    ({holidayObj.startTime} - {holidayObj.endTime})
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                    {!isHoliday && record.notes && (
-                                                        <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs ml-auto"
-                                                            style={{ background: '#ffffff', border: '1px solid #e2e8f0' }}>
-                                                            <IoDocumentTextOutline className="text-gray-600" />
-                                                            <p className="italic text-gray-600 max-w-[130px] truncate">"{record.notes}"</p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </motion.div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Rankings */}
-                            <div className="rounded-2xl overflow-hidden"
-                                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                <div className="px-5 py-4 flex items-center justify-between gap-2.5" style={{ background: '#f8f8f9', borderBottom: '1.5px solid #d9dae0' }}>
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(234,179,8,0.12)' }}>
-                                            <IoTrophyOutline size={13} className="text-yellow-400" />
+                <Metrics items={[
+                    ['Attendance', pct + '%', ChartNoAxesColumn],
+                    ['Days present', summary.present || 0, CalendarCheck],
+                    ['Days logged', summary.total || 0, CalendarDays],
+                    ['Study time', totalHrs + 'h ' + totalMins + 'm', Clock3],
+                ]} />
+                <div className="ws-layout">
+                    <div className="ws-stack">
+                        {showAnalytics ? (
+                            <Panel title="Study hours" actions={<span className="ws-muted">{now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>}>
+                                <div className="ws-chart">
+                                    {hours.map((h, i) => (
+                                        <div key={i} title={'Day ' + (i + 1) + ' · ' + h.toFixed(1) + ' hours'}>
+                                            <span style={{ height: Math.max(1, h / maxHours * 85) + '%' }} />
+                                            <small>{i % Math.ceil(hours.length / 10) === 0 ? i + 1 : ''}</small>
                                         </div>
-                                        <p className="text-gray-900 font-bold text-sm">Attendance Rankings</p>
-                                    </div>
-                                    {/* LIVE badge */}
-                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200">
-                                        <span className="relative flex h-2 w-2">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                                        </span>
-                                        <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Live</span>
-                                    </div>
+                                    ))}
                                 </div>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full">
-                                        <thead>
-                                            <tr style={{ borderBottom: '1.5px solid #d9dae0' }}>
-                                                {['Rank', 'Student', '%'].map(h => (
-                                                    <th key={h} className={`px-5 py-3 text-[11px] uppercase tracking-widest font-semibold ${h === '%' ? 'text-right' : 'text-left'}`}
-                                                        style={{ color: 'rgba(107,114,128,0.8)' }}>{h}</th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {(() => {
-                                                // Rank value at the 5th position — include all ties at that boundary
-                                                const top5Cutoff = rankings.length >= 5
-                                                    ? rankings[4].rank
-                                                    : (rankings[rankings.length - 1]?.rank ?? 5);
-
-                                                return rankings.map((student) => {
-                                                    const isTop5 = student.rank <= top5Cutoff;
-                                                    const rankColors = {
-                                                        1: { bg: 'rgba(234,179,8,0.15)', color: '#fbbf24', label: '1st' },
-                                                        2: { bg: 'rgba(156,163,175,0.12)', color: '#d1d5db', label: '2nd' },
-                                                        3: { bg: 'rgba(251,83,14,0.13)', color: '#fb923c', label: '3rd' },
-                                                    };
-                                                    const rc = rankColors[student.rank] || { bg: '#f8fafc', color: '#6b7280', label: `#${student.rank}` };
-
-                                                    let rowBg = 'transparent';
-                                                    if (student.isMe) rowBg = '#fff3e8';
-                                                    else if (isTop5) rowBg = '#f8f8f9';
-
-                                                    return (
-                                                        <tr key={student.studentId}
-                                                            style={{
-                                                                borderBottom: '1px solid #d9dae0',
-                                                                background: rowBg,
-                                                                borderLeft: isTop5 && !student.isMe ? '3px solid #22c55e' : student.isMe ? '3px solid #fb530e' : '3px solid transparent',
-                                                            }}>
-                                                            <td className="px-5 py-3.5">
-                                                                <div className="flex items-center gap-2">
-                                                                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black"
-                                                                        style={{ background: rc.bg, color: rc.color }}>
-                                                                        {student.rank}
-                                                                    </div>
-                                                                    {student.rank <= 3 && (
-                                                                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
-                                                                            style={{ background: rc.bg, color: rc.color }}>
-                                                                            {rc.label}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-5 py-3.5 text-sm font-medium">
-                                                                <div className="flex items-center gap-2">
-                                                                    {isTop5 && !student.isMe && (
-                                                                        // Dot size & animation speed decreases from rank 1→5
-                                                                        (() => {
-                                                                            const dotSizes  = { 1: 'h-2.5 w-2.5', 2: 'h-2 w-2', 3: 'h-2 w-2', 4: 'h-1.5 w-1.5', 5: 'h-1.5 w-1.5' };
-                                                                            const dotOpacity = { 1: 'opacity-90', 2: 'opacity-75', 3: 'opacity-60', 4: 'opacity-50', 5: 'opacity-40' };
-                                                                            const sz  = dotSizes[student.rank]  || 'h-1.5 w-1.5';
-                                                                            const op  = dotOpacity[student.rank] || 'opacity-40';
-                                                                            // Rank 1 pings fast, rank 5 pings slow via custom durations
-                                                                            const pingDuration = { 1: '0.75s', 2: '1s', 3: '1.3s', 4: '1.7s', 5: '2.2s' }[student.rank] || '2.2s';
-                                                                            return (
-                                                                                <span className={`relative flex shrink-0 ${sz}`}>
-                                                                                    <span
-                                                                                        className={`animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 ${op}`}
-                                                                                        style={{ animationDuration: pingDuration }}
-                                                                                    />
-                                                                                    <span className={`relative inline-flex rounded-full h-full w-full bg-emerald-500`} />
-                                                                                </span>
-                                                                            );
-                                                                        })()
-                                                                    )}
-                                                                    <span className={isTop5 ? 'text-gray-900 font-semibold' : 'text-gray-600'}>{student.name}</span>
-                                                                    {student.isMe && (
-                                                                        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold"
-                                                                            style={{ background: 'rgba(124,58,237,0.15)', color: '#a78bfa', border: '1px solid rgba(124,58,237,0.25)' }}>You</span>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-5 py-3.5 text-right">
-                                                                <span className="text-base font-black"
-                                                                    style={{ color: student.percentage >= 90 ? '#4ade80' : student.percentage >= 75 ? '#fbbf24' : '#f87171' }}>
-                                                                    {student.percentage}%
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                });
-                                            })()}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <p className="ws-muted ws-pad">Daily total for the current month. Each bar combines all visits that day.</p>
+                            </Panel>
+                        ) : (
+                            <Panel title="Attendance log" actions={
+                                <Select label="Attendance status" value={filter} onChange={setFilter}>
+                                    <option value="all">All days</option><option value="present">Present</option>
+                                    <option value="absent">Absent</option><option value="holiday">Holiday</option>
+                                </Select>
+                            }>
+                                {!filtered.length ? <Empty icon={CalendarDays} title="No matching days">Visits will appear here after check-in.</Empty> :
+                                    <Results rows={filtered} key={filter}>{rows =>
+                                        <table className="ws-table adapt ws-log">
+                                            <thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Duration</th></tr></thead>
+                                            <tbody>{rows.map(r => (
+                                                <tr key={r._id || r.date}>
+                                                    <td><strong>{shortDate(r.date)}</strong>
+                                                        {r.note && <span className="ws-caption">{r.note}
+                                                            {r.holiday?.isPartial && r.holiday.startTime && r.holiday.endTime && ' · ' + r.holiday.startTime + ' – ' + r.holiday.endTime}
+                                                        </span>}
+                                                    </td>
+                                                    <td><Badge tone={{ present: 'good', holiday: 'warn', absent: 'bad' }[r.status]}>
+                                                        {{ present: 'Present', holiday: 'Holiday', absent: 'Absent' }[r.status]}
+                                                    </Badge></td>
+                                                    <td data-label="Check-in">{r.entryTime || '—'}</td>
+                                                    <td data-label="Check-out">{r.exitTime || '—'}</td>
+                                                    <td data-label="Duration">{r.duration ? Math.floor(r.duration / 60) + 'h ' + r.duration % 60 + 'm' : '—'}</td>
+                                                </tr>
+                                            ))}</tbody>
+                                        </table>
+                                    }</Results>}
+                            </Panel>
+                        )}
+                    </div>
+                    <aside className="ws-stack">
+                        <Panel className="ws-pad">
+                            <div className="ws-row"><h2 className="ws-title">Attendance goal</h2>
+                                <Badge tone={pct >= 76 ? 'good' : 'warn'}>{pct >= 76 ? 'On track' : 'Below target'}</Badge>
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                            <div className="ws-progress"><span style={{ width: Math.min(pct, 100) + '%' }} /><i style={{ left: '76%' }} /></div>
+                            <div className="ws-row ws-caption"><span>{pct}% attended</span><span>Target 76%</span></div>
+                        </Panel>
+                        <Panel title="Attendance ranking">
+                            {!rankings.length ? <Empty icon={Trophy} title="No rankings yet" /> :
+                                <Results rows={rankings} pageSize={6}>{rows =>
+                                    <ol className="ws-list">{rows.map(r =>
+                                        <li key={r.studentId} className={'ws-line' + (r.isMe ? ' me' : '')}>
+                                            <span className="ws-caption">#{r.rank}</span><b>{r.name}{r.isMe && ' (you)'}</b><span>{r.percentage}%</span>
+                                        </li>)}</ol>
+                                }</Results>}
+                        </Panel>
+                    </aside>
+                </div>
             </div>
         </div>
     );

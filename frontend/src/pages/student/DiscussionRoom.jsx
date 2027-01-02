@@ -1,13 +1,14 @@
+import { Tabs, Empty, Badge } from '../../components/portal/WorkspaceUI';
+import { MessageSquare, Plus, Users, UserRound, Settings2 } from 'lucide-react';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    IoArrowBack, IoChatbubblesOutline, IoSend, IoAttach, IoPeople, IoPersonOutline, IoClose, IoCloudDownload,
-    IoAddCircle, IoEllipsisVertical, IoTrash, IoEyeOff, IoSkull, IoLockClosed, IoBan,
+    IoArrowBack, IoSend, IoAttach, IoClose, IoCloudDownload, IoEllipsisVertical, IoTrash, IoEyeOff, IoSkull,
+    IoLockClosed, IoBan,
 } from 'react-icons/io5';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
 import Toast from '../../components/ui/Toast';
 import api from '../../utils/api';
 import { useSocket } from '../../hooks/useSocket';
@@ -728,35 +729,21 @@ const DiscussionRoom = () => {
     }, []);
     if (loading) return <StudentLoading />;
     return (
-        <div className={`al-conversation overflow-hidden flex flex-col overscroll-none touch-manipulation ${isShaking ? 'shake-screen' : ''}`} style={{ background: '#f8f8f9', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 pt-4 pb-3 md:px-6 md:pt-5 shrink-0">
-                <div className="flex items-center gap-3">
-                    <h1 className="text-lg md:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <span className="p-1.5 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg shadow-lg shadow-orange-500/30">
-                            <IoChatbubblesOutline size={18} className="text-white" />
-                        </span>
-                        <span className="hidden sm:inline">Discussions</span>
-                        <span className="sm:hidden text-gray-900">Chat</span>
-                    </h1>
+        <div className={'al-conversation ws-chat ' + (isShaking ? 'shake-screen' : '')}>
+            <div className="ws-row">
+                <div className="ws-actions">
+                    <h1>Discussions</h1>
+                    {isConnected && <Badge tone="good">Live</Badge>}
                 </div>
-                <div className="flex items-center gap-3">
-                    {isConnected && (
-                        <span className="flex items-center gap-1.5 text-green-400 text-xs bg-green-500/10 px-2.5 py-1 rounded-full border border-green-500/20">
-                            <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-                            <span className="hidden sm:inline">Live</span>
-                        </span>
-                    )}
-                    {pendingInvitations.length > 0 && (
-                        <button onClick={() => { setCurrentInvitation(pendingInvitations[0]); setShowInvitationPopup(true); }}
-                            className="relative p-2 text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 rounded-xl border border-orange-500/20 transition-all" title="Group invitations">
-                            <IoPeople size={20} />
-                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{pendingInvitations.length}</span>
-                        </button>
-                    )}
-                </div>
+                {pendingInvitations.length > 0 && (
+                    <button className="ws-btn" onClick={() => {
+                        setCurrentInvitation(pendingInvitations[0]);
+                        setShowInvitationPopup(true);
+                    }}>
+                        Invitations ({pendingInvitations.length})
+                    </button>
+                )}
             </div>
-
             {/* Guidelines Modal */}
             <DiscussionGuidelinesModal
                 isOpen={showGuidelines}
@@ -766,234 +753,119 @@ const DiscussionRoom = () => {
                 }}
             />
 
-            {/* Tab Navigation */}
-            <div className="shrink-0 px-4 md:px-6 mb-3">
-                <div className="flex items-center rounded-2xl p-1 gap-1" style={{ background: "#f1f2f5", border: "1.5px solid #d9dae0" }}>
-                    {[['public', <IoPeople size={15} />, 'Public'],
-                    ['groups', <IoPeople size={15} />, 'Groups'],
-                    ['private', <IoPersonOutline size={15} />, 'Private']
-                    ].map(([tab, icon, label]) => (
-                        <button key={tab}
-                            onClick={() => {
-                                setActiveTab(tab);
-                                if (tab === 'public') {
-                                    const publicRoom = rooms.find(r => r.type === 'public');
-                                    if (publicRoom) { setCurrentRoom(publicRoom); loadMessages(publicRoom._id); }
-                                } else {
-                                    setCurrentRoom(null);
-                                }
-                            }}
-                            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-sm font-medium transition-all ${activeTab === tab
-                                ? 'bg-white text-orange-600 border border-[#ffd1b9] shadow-sm font-bold'
-                                : 'text-[#575b67] hover:text-gray-900 font-medium'
-                                }`}
-                        >
-                            {icon} <span>{label}</span>
-                            {tab === 'groups' && groups.length > 0 && (
-                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${activeTab === tab ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'
-                                    }`}>{groups.length}</span>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Create Group button for groups tab */}
-            {activeTab === 'groups' && (
-                <div className="px-4 md:px-6 mb-3 flex justify-end">
-                    <button onClick={() => setShowGroupModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:scale-[1.02] transition-all">
-                        <IoAddCircle size={18} /> Create New Group
-                    </button>
-                </div>
-            )}
-
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 overflow-hidden px-4 md:px-6 pb-4">
-                {/* Sidebar */}
-                <div className={`w-full lg:w-72 flex flex-col gap-3 h-full ${currentRoom ? 'hidden lg:flex' : 'flex'}`}>
-                    {/* Groups List (when on groups tab and no group selected) */}
-                    {
-                        activeTab === 'groups' && !currentRoom && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 mb-6 overflow-y-auto flex-1">
-                                {groups.length === 0 ? (
-                                    <Card className="col-span-full text-center py-20">
-                                        <IoPeople size={48} className="mx-auto mb-4 opacity-50" />
-                                        <p className="text-gray-400 mb-4">You haven't joined any groups yet</p>
-                                        <Button
-                                            variant="primary"
-                                            onClick={() => setShowGroupModal(true)}
-                                            className="bg-gradient-to-r from-orange-500 to-red-500"
-                                        >
-                                            <IoAddCircle size={20} className="inline mr-2" />
-                                            Create Your First Group
-                                        </Button>
-                                    </Card>
-                                ) : (
+            <div className="ws-panel ws-inbox">
+                <Tabs label="Conversation type" value={activeTab}
+                    items={[['public', 'Public'], ['groups', 'Groups', groups.length], ['private', 'Private']]}
+                    onChange={tab => {
+                        if (tab === activeTab) return;
+                        setActiveTab(tab);
+                        setShowPrivateMenu(false);
+                        const room = tab === 'public' ? rooms.find(r => r.type === 'public') : null;
+                        setCurrentRoom(room || null);
+                        if (room) {
+                            loadMessages(room._id);
+                            joinRoom(room._id);
+                        }
+                    }} />
+                <div className="ws-chat-columns">
+                    {activeTab !== 'public' && (
+                        <aside className={'ws-inbox-list' + (currentRoom ? ' has-chat' : '')}>
+                            <button className="ws-btn ws-primary" onClick={() => {
+                                setGroupModalMode(activeTab === 'groups' ? 'group' : 'private');
+                                setShowGroupModal(true);
+                            }}>
+                                <Plus /> {activeTab === 'groups' ? 'Create group' : 'New private chat'}
+                            </button>
+                            {activeTab === 'groups' ? (
+                                groups.length === 0 ? <Empty icon={Users} title="No groups yet" /> :
                                     groups.map(group => (
-                                        <Card
-                                            key={group._id}
-                                            className="cursor-pointer hover:border-orange-500/50 transition-all"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-
-                                                switchToGroup(group);
-                                            }}
-                                        >
-                                            <div className="flex items-start justify-between mb-3">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white font-bold">
-                                                        {group.name.charAt(0).toUpperCase()}
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="font-bold text-lg">{group.name}</h3>
-                                                        <p className="text-sm text-gray-400">{group.participants?.length || 0} members</p>
-                                                    </div>
-                                                </div>
-                                                {group.creator._id === user?.id && (
-                                                    <span className="text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">Admin</span>
-                                                )}
-                                            </div>
-                                            {group.description && (
-                                                <p className="text-sm text-gray-400 mb-2">{group.description}</p>
-                                            )}
-                                        </Card>
-                                    ))
-                                )}
-                            </div>
-                        )
-                    }
-
-                    {/* Private Chat List */}
-                    {
-                        activeTab === 'private' && (
-                            <div className="flex-1 overflow-y-auto p-4 space-y-2">
-                                <div className="mb-4">
-                                    <Button
-                                        onClick={() => {
-                                            setGroupModalMode('private');
-                                            setShowGroupModal(true);
-                                        }}
-                                        className="w-full justify-center bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white shadow-xl shadow-orange-500/20 border-0 py-8 rounded-2xl group transition-all duration-500 transform hover:scale-[1.02] relative overflow-hidden"
-                                    >
-                                        <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                        <div className="flex flex-col items-center gap-3 relative z-10">
-                                            <div className="bg-white/20 p-3 rounded-full group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-lg backdrop-blur-sm">
-                                                <IoAddCircle size={32} className="text-white drop-shadow-md" />
-                                            </div>
-                                            <div className="flex flex-col items-center">
-                                                <span className="font-bold text-lg tracking-wider uppercase text-white/90 group-hover:text-white">Start New Chat</span>
-                                                <span className="text-xs text-orange-100 group-hover:text-white/80 font-medium mt-1">Direct Message a Student</span>
-                                            </div>
-                                        </div>
-                                    </Button>
-                                </div>
-                                {rooms.filter(r => r.type === 'private').length === 0 ? (
-                                    <div className="text-center py-10">
-                                        <IoPersonOutline size={32} className="mx-auto mb-2 opacity-30 text-gray-400" />
-                                        <p className="text-gray-500 text-sm">No private chats yet</p>
-                                    </div>
-                                ) : (
-                                    rooms.filter(r => r.type === 'private').map(room => {
-                                        const otherUser = room.participants.find(p => p._id !== user.id);
-                                        return (
-                                            <div
-                                                key={room._id}
-                                                onClick={() => {
-                                                    if (room.isActive) {
-                                                        setCurrentRoom(room);
-                                                        loadMessages(room._id);
-                                                        joinRoom(room._id);
-                                                    } else {
-                                                        // Check if I have a pending invitation for this room
-                                                        const invite = pendingInvitations.find(inv => (inv.group._id || inv.group) === room._id);
-
-                                                        if (invite) {
-                                                            // Open invitation popup
-                                                            setCurrentInvitation(invite);
-                                                            setShowInvitationPopup(true);
-                                                        } else {
-                                                            showToast('Waiting for the other user to accept your request.', 'info');
-                                                        }
-                                                    }
-                                                }}
-                                                className={`p-3 rounded-xl cursor-pointer transition-all ${currentRoom?._id === room._id
-                                                    ? 'bg-gradient-to-r from-orange-500 to-red-500 shadow-md text-white border border-orange-300'
-                                                    : 'bg-white hover:bg-gray-50 border border-gray-200'
-                                                    }`}
-                                            >
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-12 h-12 rounded-full flex-shrink-0 overflow-hidden border border-white/10 bg-gray-700">
-                                                        {otherUser?.profileImage ? (
-                                                            <img
-                                                                src={otherUser.profileImage.startsWith('http') ? otherUser.profileImage : `http://localhost:5000${otherUser.profileImage}`}
-                                                                alt={otherUser.name}
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <div className="w-full h-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
-                                                                {otherUser?.name?.charAt(0) || '?'}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="font-bold text-gray-900">{otherUser?.name || 'Unknown User'}</h3>
-                                                        {/* Seat Info */}
-                                                        {(() => {
-                                                            const studentInfo = students?.find(s => s._id === otherUser?._id);
-                                                            if (studentInfo?.seatInfo) {
-                                                                return <p className={`text-xs ${currentRoom?._id === room._id ? 'text-white/80' : 'text-gray-500'}`}>{studentInfo.seatInfo.number} | {studentInfo.seatInfo.shift}</p>;
-                                                            }
-                                                            return <p className={`text-xs ${currentRoom?._id === room._id ? 'text-white/80' : 'text-gray-400'}`}>{room.isActive ? 'Private Chat' : 'Request Pending'}</p>;
-                                                        })()}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })
-                                )}
-                            </div>
-                        )}
-                </div>
-                {/* Main Chat Area */}
-                {
-                    (activeTab === 'public' || ((activeTab === 'groups' || activeTab === 'private') && currentRoom)) && (
-                        <div className={`flex-1 flex flex-col h-full z-20 ${!currentRoom && 'hidden lg:flex'}`}>
-                            <div className="flex flex-col h-full rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
-                                {/* Chat Header */}
-                                <div className="flex items-center justify-between px-4 py-3 shrink-0" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
-                                    <div className="flex items-center gap-3">
-                                        <button onClick={() => setCurrentRoom(null)} className="lg:hidden p-1.5 -ml-1 text-gray-400 hover:text-gray-700 transition-colors">
-                                            <IoArrowBack size={22} />
+                                        <button className="ws-thread" key={group._id} onClick={() => switchToGroup(group)}
+                                            aria-pressed={currentRoom?._id === group._id}>
+                                            <Users />
+                                            <span><strong>{group.name}</strong>
+                                                <small>{group.participants?.length || 0} members
+                                                    {group.creator?._id === user?.id && ' · Admin'}</small>
+                                                {group.description && <small>{group.description}</small>}
+                                            </span>
                                         </button>
-                                        <div className="p-2 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl shadow-lg shadow-orange-500/30">
-                                            <IoPeople size={18} className="text-white" />
-                                        </div>
-                                        <div onClick={() => currentRoom?.type === 'group' && setShowGroupSettings(true)}
-                                            className={currentRoom?.type === 'group' ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}>
-                                            <h3 className="font-bold text-gray-900">
+                                    ))
+                            ) : !rooms.some(r => r.type === 'private') ? (
+                                <Empty icon={MessageSquare} title="No private chats yet" />
+                            ) : (
+                                rooms.filter(r => r.type === 'private').map(room => {
+                                    const otherUser = room.participants.find(p => p._id !== user.id);
+                                    const seat = students?.find(s => s._id === otherUser?._id)?.seatInfo;
+                                    return (
+                                        <button className="ws-thread" key={room._id} aria-pressed={currentRoom?._id === room._id}
+                                            onClick={() => {
+                                                if (room.isActive) {
+                                                    setCurrentRoom(room);
+                                                    loadMessages(room._id);
+                                                    joinRoom(room._id);
+                                                } else {
+                                                    // Check if I have a pending invitation for this room
+                                                    const invite = pendingInvitations.find(inv => (inv.group._id || inv.group) === room._id);
+
+                                                    if (invite) {
+                                                        // Open invitation popup
+                                                        setCurrentInvitation(invite);
+                                                        setShowInvitationPopup(true);
+                                                    } else {
+                                                        showToast('Waiting for the other user to accept your request.', 'info');
+                                                    }
+                                                }
+                                            }} >
+                                            {otherUser?.profileImage ? <img alt="" src={otherUser.profileImage.startsWith('http')
+                                                ? otherUser.profileImage : BASE_URL + otherUser.profileImage} /> : <UserRound />}
+                                            <span><strong>{otherUser?.name || 'Student'}</strong>
+                                                <small>{!room.isActive ? 'Request pending' :
+                                                    seat ? [seat.number, seat.shift].filter(Boolean).join(' · ') : 'Private chat'}</small>
+                                            </span>
+                                        </button>
+                                    );
+                                })
+                            )}
+                        </aside>
+                    )}
+                    {activeTab !== 'public' && !currentRoom ? (
+                        <div className="ws-select-chat">
+                            <Empty icon={MessageSquare} title={activeTab === 'groups' ? 'Select a group' : 'Select a conversation'}>
+                                Choose a conversation from the list or start a new one.
+                            </Empty>
+                        </div>
+                    ) : (
+                            <div className="ws-chat-window">
+                                <div className="ws-chat-head">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        {activeTab !== 'public' && (
+                                            <button className="ws-btn ws-icon" aria-label="Back to conversations" onClick={() => setCurrentRoom(null)}>
+                                                <IoArrowBack size={18} />
+                                            </button>
+                                        )}
+                                        {activeTab === 'public' && <Users size={21} />}
+                                        <div className="min-w-0">
+                                            <h3 className="font-bold truncate">
                                                 {currentRoom?.type === 'group' ? currentRoom.name
                                                     : currentRoom?.type === 'private' ? (currentRoom.participants.find(p => p._id !== user.id)?.name || 'Private Chat')
                                                         : 'Public Study Chat'}
                                             </h3>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="ws-caption">
                                                 {currentRoom?.type === 'group' ? `${currentRoom.participants?.length || 0} members`
                                                     : currentRoom?.type === 'private' ? 'Private Conversation'
-                                                        : 'All students online'}
+                                                        : 'Open to library members'}
                                             </p>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        {(currentRoom?.type === 'group' || currentRoom?.type === 'private') && (
-                                            <button onClick={() => setCurrentRoom(null)}
-                                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all">
-                                                <IoArrowBack size={13} /> Back
+                                        {currentRoom?.type === 'group' && (
+                                            <button className="ws-btn ws-icon" aria-label="Group settings" onClick={() => setShowGroupSettings(true)}>
+                                                <Settings2 />
                                             </button>
                                         )}
                                         {currentRoom?.type === 'private' && (
                                             <div className="relative">
                                                 <button onClick={() => setShowPrivateMenu(!showPrivateMenu)}
-                                                    className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400 hover:text-gray-700">
+                                                    aria-label="Conversation options" className="ws-btn ws-icon">
                                                     <IoEllipsisVertical size={18} />
                                                 </button>
                                                 {showPrivateMenu && (
@@ -1012,12 +884,9 @@ const DiscussionRoom = () => {
                                 </div>
 
                                 {/* Messages Area */}
-                                <div className="flex-1 overflow-y-auto p-4 space-y-3" style={{ background: "#FFFCF8" }} onClick={() => setShowPrivateMenu(false)}>
+                                <div className="ws-stream" onClick={() => setShowPrivateMenu(false)}>
                                     {messages.length === 0 ? (
-                                        <div className="text-center py-20 text-gray-400">
-                                            <IoChatbubblesOutline size={48} className="mx-auto mb-4 opacity-30" />
-                                            <p className="text-gray-400">No messages yet. Start the conversation!</p>
-                                        </div>
+                                        <Empty icon={MessageSquare} title="No messages yet">Be the first to start the conversation.</Empty>
                                     ) : (
                                         messages.map((msg) => {
                                             const isOwnMessage = msg.sender?._id === user?.id;
@@ -1283,7 +1152,7 @@ const DiscussionRoom = () => {
                                         </div>
                                     )}
 
-                                    <div className={`flex items-center gap-2 md:gap-3 border rounded-xl px-2 md:px-4 py-2 ${(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? 'bg-gray-100 border-gray-200 opacity-60' : 'bg-[#f8f8f9] border-[#d9dae0]'}`}>
+                                    <div className="ws-compose">
                                         {/* File Input Hidden */}
                                         <input
                                             ref={fileInputRef}
@@ -1301,7 +1170,7 @@ const DiscussionRoom = () => {
                                             onChange={(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? undefined : handleInputChange}
                                             onKeyPress={(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? undefined : handleKeyPress}
                                             placeholder={isGlobalChatEnabled && !user?.isChatBlocked && !currentRoom?.isDisabled ? `Message...` : ""}
-                                            className="flex-1 min-w-0 bg-transparent border-none text-gray-900 focus:ring-0 focus:outline-none placeholder-gray-400 text-sm md:text-base py-1"
+                                            className="min-w-0 flex-1 bg-transparent outline-none" aria-label="Message"
                                             readOnly={!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled}
                                         />
 
@@ -1309,7 +1178,7 @@ const DiscussionRoom = () => {
                                             <button
                                                 onClick={() => fileInputRef.current?.click()}
                                                 disabled={uploadingFile || !isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled}
-                                                className="p-1.5 md:p-2 text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+                                                className="ws-btn ws-icon"
                                                 title="Attach file"
                                             >
                                                 <IoAttach size={20} className="md:w-6 md:h-6" />
@@ -1318,7 +1187,7 @@ const DiscussionRoom = () => {
                                             <button
                                                 onClick={(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? undefined : sendMessage}
                                                 disabled={(!messageInput.trim() && !selectedFile) || uploadingFile || !isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled}
-                                                className="p-1.5 md:p-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg md:rounded-xl text-white hover:shadow-lg hover:shadow-orange-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                                className="ws-btn ws-icon ws-accent" aria-label="Send message"
                                             >
                                                 {(!isGlobalChatEnabled || user?.isChatBlocked || currentRoom?.isDisabled) ? <IoLockClosed size={18} className="md:w-5 md:h-5" /> : <IoSend size={18} className="md:w-5 md:h-5" />}
                                             </button>
@@ -1326,9 +1195,8 @@ const DiscussionRoom = () => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    )
-                }
+                    )}
+                </div>
             </div>
 
             {/* Group Creation Modal */}

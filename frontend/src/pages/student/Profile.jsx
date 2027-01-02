@@ -1,17 +1,19 @@
+import { Panel, Badge, Tabs } from '../../components/portal/WorkspaceUI';
+import { LogOut, Receipt, FileText } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
 import api, { BASE_URL, getDeterministicAvatar } from '../../utils/api';
 import {
-    IoPerson, IoMail, IoCall, IoLocation, IoCalendar, IoTime, IoCamera, IoTrash, IoCloudUpload, IoClose,
-    IoHelpCircle, IoLogOut, IoQrCode, IoSend, IoLockClosed, IoCheckmarkCircleOutline, IoCloseCircleOutline,
-    IoBed as IoBedOutline, IoShieldCheckmark, IoChevronForward, IoDocumentTextOutline, IoReceiptOutline,
-    IoMaleFemale, IoSparkles, IoFlash, IoTrendingUp, IoGift, IoKeypad, IoWarning, IoBulb,
+    IoPerson, IoMail, IoCall, IoLocation, IoCalendar, IoTime, IoClose, IoHelpCircle, IoQrCode, IoSend,
+    IoLockClosed, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoBed as IoBedOutline, IoShieldCheckmark,
+    IoChevronForward, IoDocumentTextOutline, IoReceiptOutline, IoMaleFemale, IoSparkles, IoFlash, IoTrendingUp,
+    IoGift, IoKeypad, IoWarning, IoBulb,
 } from 'react-icons/io5';
 import { QRCodeSVG } from 'qrcode.react';
 import SeatChangeModal from '../../components/student/SeatChangeModal';
@@ -50,7 +52,6 @@ const EXAM_TARGETS = [
 
 const Profile = () => {
     const { user, updateUser, logout } = useAuth();
-    const navigate = useNavigate();
     const location = useLocation();
     const [failedAvatar, setFailedAvatar] = useState(null);
     const selectRef = useRef(null);
@@ -58,7 +59,7 @@ const Profile = () => {
     const [showQrZoom, setShowQrZoom] = useState(false);
     const [isCardFlipped, setIsCardFlipped] = useState(false);
     // ... existing hooks ...
-    const { shifts, isCustom, getShiftTimeRange } = useShifts();
+    const { shifts, getShiftTimeRange } = useShifts();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [showAdmissionModal, setShowAdmissionModal] = useState(false);
@@ -76,7 +77,7 @@ const Profile = () => {
     const [loadingShifts, setLoadingShifts] = useState(false);
     const [streakStats, setStreakStats] = useState(null);
     const [loadingStreak, setLoadingStreak] = useState(true);
-    const [coverQuote, setCoverQuote] = useState({ content: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" });
+    const [tab, setTab] = useState('details');
 
     // ── App PIN state ──
     const [pinEnabled, setPinEnabled] = useState(false);
@@ -108,26 +109,17 @@ const Profile = () => {
         fetchFirstFee();
         fetchStreakStats();
         fetchPinStatus();
-        // Choose random motivation quote for card cover
-        const quotes = [
-            { content: "The expert in anything was once a beginner.", author: "Helen Hayes" },
-            { content: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
-            { content: "Strive for progress, not perfection.", author: "Unknown" },
-            { content: "It always seems impossible until it's done.", author: "Nelson Mandela" },
-            { content: "The future belongs to those who prepare for it today.", author: "Malcolm X" },
-            { content: "Doubt kills more dreams than failure ever will.", author: "Suzy Kassem" },
-            { content: "The beautiful thing about learning is that nobody can take it away from you.", author: "B.B. King" }
-        ];
-        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-        setCoverQuote(randomQuote);
     }, []);
 
     useEffect(() => {
         const queryParams = new URLSearchParams(location.search);
         if (location.hash === '#id-card' && profile) {
-            document.getElementById('id-card')?.scrollIntoView({ block: 'center' });
+            setTab('details');
+            const frame = requestAnimationFrame(() => document.getElementById('id-card')?.scrollIntoView({ block: 'center' }));
+            return () => cancelAnimationFrame(frame);
         }
         if (queryParams.get('focus') === 'examTarget') {
+            setTab('details');
             if (profile) {
                 const timer = setTimeout(() => {
                     if (selectRef.current) {
@@ -346,16 +338,8 @@ const Profile = () => {
     })();
     const isDefaultAvatar = !profile?.profileImage || profile.profileImage.startsWith('/uploads/avatars/');
 
-    const InfoRow = ({ icon: Icon, label, value, color = 'text-gray-400' }) => (
-        <div className="flex items-center gap-4 py-3.5 border-b border-gray-100 last:border-0 group">
-            <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center shrink-0 transition-colors">
-                <Icon size={15} className={color} />
-            </div>
-            <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: '#9CA3AF' }}>{label}</p>
-                <p className="text-sm font-medium truncate mt-0.5" style={{ color: '#111827' }}>{value || '—'}</p>
-            </div>
-        </div>
+    const InfoRow = ({ label, value }) => (
+        <div className="ws-data"><span className="ws-muted">{label}</span><strong>{value || '—'}</strong></div>
     );
 
     return (
@@ -365,8 +349,8 @@ const Profile = () => {
             {/* ── Content ── */}
             <div className="al-page al-reading">
 
-                <PageHeading />
-                <div className="al-profile-main mb-5">
+                <PageHeading><button className="ws-btn" onClick={handleLogout}><LogOut />Sign out</button></PageHeading>
+                <div className="ws-stack">
 
                     {/* ── Toast alerts ── */}
                     {success && (
@@ -380,147 +364,32 @@ const Profile = () => {
                         </motion.div>
                     )}
 
-                    {/* ── Redesigned Premium Profile Card (Like Screenshot Mockup) ── */}
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-                        className="relative rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 8px 30px rgba(35,43,57,0.08)" }}
-                    >
-                        {/* Orange/Yellow Gradient stripe and Motivation Quote Cover */}
-                        <div className="h-32 relative overflow-hidden bg-[#fff3e8] flex items-center px-4 sm:px-8 select-none">
-                            {/* Gradient thin top stripe */}
-                            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#fb530e] to-orange-300" />
-                            
-                            {/* Decorative grid pattern overlay */}
-                            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_1px_1px,_#F39C12_1px,_transparent_0)] bg-[size:16px_16px]" />
-                            
-                            {/* Responsive Motivation Quote (Restricted to right side to avoid avatar overlap) */}
-                            <div className="relative z-10 flex gap-3 items-center ml-auto max-w-[calc(100%-120px)] sm:max-w-md pr-2">
-                                {/* Sparkle Icon (hidden on extra small mobile screens) */}
-                                <div className="shrink-0 p-2 rounded-xl bg-orange-100/80 border border-orange-200/60 text-orange-600 shadow-sm hidden xs:flex">
-                                    <IoSparkles size={16} className="animate-pulse" />
-                                </div>
-                                
-                                {/* Quote Content */}
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-gray-800 text-[10px] sm:text-xs italic leading-relaxed font-semibold">
-                                        "{coverQuote.content}"
-                                    </p>
-                                    <p className="text-orange-600 text-[8px] sm:text-[10px] font-bold mt-0.5 tracking-wide uppercase">
-                                        — {coverQuote.author}
-                                    </p>
-                                </div>
+                    <Panel className="ws-identity">
+                        <div className="ws-avatar">
+                            {imgSrc && failedAvatar !== imgSrc ? <img alt="" src={imgSrc} onError={() => setFailedAvatar(imgSrc)} /> :
+                                <span>{initials}</span>}
+                        </div>
+                        <div>
+                            <div className="ws-actions"><h2>{profile?.name}</h2>
+                                <Badge tone={memberStatus === 'active' ? 'good' : 'warn'}>{statusConfig.label}</Badge>
+                            </div>
+                            <p className="ws-muted">{profile?.email}</p>
+                            <div className="ws-actions">
+                                <input type="file" id="image-upload" accept="image/*" onChange={handleImageUpload} hidden />
+                                <button className="ws-link" onClick={() => document.getElementById('image-upload').click()}>Upload photo</button>
+                                {profile?.profileImage && !isDefaultAvatar && <button className="ws-link" onClick={handleImageDelete}>Remove photo</button>}
                             </div>
                         </div>
-
-                        <div className="px-4 sm:px-8 pb-6 relative">
-                            {/* Avatar & Remove Photo Button */}
-                            <div className="flex items-start justify-between gap-4 -mt-14 mb-6">
-                                <div className="relative shrink-0 z-10">
-                                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-[#232b39] flex items-center justify-center">
-                                        {imgSrc && failedAvatar !== imgSrc ? (
-                                            <img 
-                                                src={imgSrc} 
-                                                alt={profile?.name} 
-                                                className="w-full h-full object-cover"
-                                                onError={() => setFailedAvatar(imgSrc)}
-                                            />
-                                        ) : (
-                                            <IoPerson size={44} className="text-white/70" />
-                                        )}
-                                    </div>
-                                    {/* Upload overlay clickable area */}
-                                    <label htmlFor="image-upload" className="absolute inset-0 flex items-center justify-center rounded-[20px] cursor-pointer transition-all group hover:bg-black/45 bg-transparent">
-                                        <IoCamera size={22} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    </label>
-                                    <input type="file" id="image-upload" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                                    
-                                    {/* Green Active Dot */}
-                                    {memberStatus === 'active' && (
-                                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#2ECC71] rounded-full border-4 border-white shadow-md z-20" />
-                                    )}
-                                </div>
-
-                                <div className="pt-16">
-                                    {profile?.profileImage && !isDefaultAvatar ? (
-                                        <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={handleImageDelete}
-                                            className="flex items-center gap-1.5 px-4 py-2 border border-red-200 bg-[#FFF5F5] hover:bg-[#FFEBEB] text-[#E53E3E] rounded-full text-xs font-bold transition-all shadow-sm"
-                                        >
-                                            <IoTrash size={14} /> Remove Photo
-                                        </motion.button>
-                                    ) : (
-                                        <label htmlFor="image-upload" className="flex items-center gap-1.5 px-4 py-2 border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer">
-                                            <IoCloudUpload size={14} /> Upload Photo
-                                        </label>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Name, Email and Actions */}
-                            <div className="text-left">
-                                <h1 className="text-3xl font-extrabold tracking-tight text-[#11131e] break-words mb-1 leading-tight font-sans">
-                                    {profile?.name}
-                                </h1>
-                                <div className="flex items-center gap-2 text-gray-400 mb-6">
-                                    <IoMail size={16} />
-                                    <span className="text-sm font-medium text-gray-500 break-all">{profile?.email}</span>
-                                </div>
-
-                                <div className="flex flex-col gap-3.5">
-                                    {/* Download Admission Form */}
-                                    <motion.button
-                                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                        onClick={() => setShowAdmissionModal(true)}
-                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#232b39] hover:bg-black text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
-                                    >
-                                        <IoDocumentTextOutline size={18} /> Download Admission Form
-                                    </motion.button>
-
-                                    {/* Download Receipt */}
-                                    <motion.button
-                                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                        onClick={() => { fetchFirstFee(); setShowReceiptModal(true); }}
-                                        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-[#e74607] hover:bg-[#c43c06] text-white rounded-2xl text-sm font-bold transition-all shadow-sm"
-                                    >
-                                        <IoReceiptOutline size={18} /> Download Receipt
-                                    </motion.button>
-
-                                    {/* Dynamic Active/Pending/Inactive Badge */}
-                                    <div className={`w-full flex items-center justify-center gap-2.5 py-3.5 ${
-                                        memberStatus === 'active' ? 'bg-[#EAFBF1] border-[#D5F5E3] text-[#27AE60]' :
-                                        memberStatus === 'pending' ? 'bg-amber-50 border-amber-200 text-amber-600' :
-                                        'bg-red-50 border-red-200 text-red-500'
-                                    } border rounded-2xl text-sm font-bold shadow-sm`}>
-                                        <span className={`w-2.5 h-2.5 rounded-full ${
-                                            memberStatus === 'active' ? 'bg-[#2ECC71]' :
-                                            memberStatus === 'pending' ? 'bg-amber-400' :
-                                            'bg-red-400'
-                                        }`} />
-                                        {statusConfig.label}
-                                    </div>
-                                </div>
-                            </div>
+                        <div className="ws-actions">
+                            <button className="ws-btn" onClick={() => setShowAdmissionModal(true)}><FileText />Admission form</button>
+                            <button className="ws-btn" onClick={() => { fetchFirstFee(); setShowReceiptModal(true); }}><Receipt />Receipt</button>
                         </div>
-                    </motion.div>
-                </div>
-
-                {/* ── Avatar Selection Grid ── */}
+                    </Panel>
+                    <Tabs label="Profile settings" value={tab} onChange={setTab}
+                        items={[['details', 'Personal details'], ['activity', 'Activity'], ['requests', 'Requests'], ['security', 'Security']]} />
+                    <div hidden={tab !== 'details'}>
                 {isDefaultAvatar && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.08 }}
-                        className="rounded-2xl p-5 mb-6 relative overflow-hidden"
-                        style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
-                    >
-                        <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #fb530e, #FBBF24, transparent)' }} />
-                        <div className="flex items-center gap-2 mb-2">
-                            <div className="w-6 h-6 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-500 animate-pulse">
-                                <IoPerson size={13} />
-                            </div>
-                            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Choose Your Study Avatar</span>
-                        </div>
-                        <p className="text-xs text-gray-500 mb-4">
-                            Select one of the premium study-themed face avatars below. If you upload your own profile photo, this list will be hidden.
-                        </p>
+                    <details className="ws-panel ws-pad mb-4"><summary className="cursor-pointer font-bold">Choose a study avatar</summary>
                         <div className="grid grid-cols-5 sm:grid-cols-10 gap-3">
                             {getStudyAvatars().map((avatarPath, index) => {
                                 const isSelected = profile?.profileImage === avatarPath;
@@ -553,21 +422,21 @@ const Profile = () => {
                                 );
                             })}
                         </div>
-                    </motion.div>
+                    </details>
                 )}
 
-                {/* ── Main Grid ── */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+                <div className="ws-layout ws-details">
 
-                    {/* ── Flip ID Card ── */}
+                    <Panel className="ws-id"><h2 className="ws-title">Digital ID</h2>
                     <motion.div id="id-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                         className="flex flex-col items-center"
                         style={{ perspective: '1000px' }}
                     >
                         <style>{`
-                            .id-card-wrap { width: 280px; height: 175px; position: relative; cursor: pointer; }
-                            .id-card-wrap:hover .id-card-inner { box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
-                            .id-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.4,0.2,0.2,1), box-shadow 0.3s; border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.28); }
+                            .id-card-wrap { width: min(100%, 300px); height: 184px; position: relative; cursor: pointer; }
+                            .id-card-wrap:hover .id-card-inner { box-shadow: 0 10px 24px rgba(20,30,50,0.19); }
+                            .id-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.4,0.2,0.2,1), box-shadow 0.3s; border-radius: 14px; box-shadow: 0 6px 15px rgba(20,30,50,0.14); }
+                            @media (prefers-reduced-motion: reduce) { .id-card-inner { transition: none; } }
                             .id-card-inner.flipped { transform: rotateY(180deg); }
                             .id-card-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
                             .id-card-back { transform: rotateY(180deg); }
@@ -588,8 +457,8 @@ const Profile = () => {
                                     {/* Header */}
                                     <div style={{ position:'absolute', top:'10px', left:'12px', right:'12px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                                         <div>
-                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHYA</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
+                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHAY</p>
+                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
                                         </div>
                                         <div style={{ width:'22px', height:'22px', borderRadius:'6px', background:'linear-gradient(135deg,#fb530e,#FB923C)', display:'flex', alignItems:'center', justifyContent:'center' }}>
                                             <IoShieldCheckmark size={12} style={{ color:'#fff' }} />
@@ -601,21 +470,21 @@ const Profile = () => {
                                         {/* Left: avatar + info */}
                                         <div style={{ flex:1, minWidth:0 }}>
                                             <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'linear-gradient(135deg,#fb530e,#FBBF24)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'6px', border:'2px solid rgba(255,255,255,0.2)', overflow:'hidden' }}>
-                                                {imgSrc ? (
-                                                    <img src={imgSrc} alt={profile?.name} className="w-full h-full object-cover" crossOrigin="anonymous" />
+                                                {imgSrc && failedAvatar !== imgSrc ? (
+                                                    <img src={imgSrc} onError={() => setFailedAvatar(imgSrc)} alt={profile?.name} className="w-full h-full object-cover" crossOrigin="anonymous" />
                                                 ) : (
-                                                    <IoPerson size={18} style={{ color:'#fff' }} />
+                                                    <strong className="text-white">{initials}</strong>
                                                 )}
                                             </div>
-                                            <p style={{ fontSize:'9px', fontWeight:900, color:'#ffffff', letterSpacing:'0.04em', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.name}</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:'0 0 3px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.email}</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.35)', margin:0, fontFamily:'monospace', letterSpacing:'0.08em' }}>
+                                            <p style={{ fontSize:'11px', fontWeight:900, color:'#ffffff', letterSpacing:'0.04em', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.name}</p>
+                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:'0 0 3px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.email}</p>
+                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:0, fontFamily:'monospace', letterSpacing:'0.08em' }}>
                                                 AL-{(profile?._id || profile?.id || '').slice(-6).toUpperCase()}
                                             </p>
                                             {/* Status badge */}
                                             <div style={{ display:'inline-flex', alignItems:'center', gap:'4px', background: !profile?.isActive ? 'rgba(248,113,113,0.12)' : isTemporary ? 'rgba(245,158,11,0.15)' : 'rgba(74,222,128,0.12)', border:`1px solid ${!profile?.isActive ? 'rgba(248,113,113,0.35)' : isTemporary ? 'rgba(245,158,11,0.45)' : 'rgba(74,222,128,0.35)'}`, borderRadius:'99px', padding:'2px 7px', marginTop:'5px' }}>
                                                 <span style={{ width:'5px', height:'5px', borderRadius:'50%', background: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', display:'inline-block', boxShadow: profile?.isActive ? `0 0 5px ${isTemporary ? '#f59e0b' : '#4ade80'}` : 'none' }} />
-                                                <span style={{ fontSize:'6px', fontWeight:800, color: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', textTransform:'uppercase', letterSpacing:'0.06em' }}>
+                                                <span style={{ fontSize:'8px', fontWeight:800, color: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', textTransform:'uppercase', letterSpacing:'0.06em' }}>
                                                     {!profile?.isActive ? 'Inactive' : isTemporary ? 'Active (Temp)' : 'Active'}
                                                 </span>
                                             </div>
@@ -645,13 +514,13 @@ const Profile = () => {
 
                                     {/* Bottom row */}
                                     <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.4)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>
+                                        <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.4)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>
                                             {(profile?.seat || isTemporary) 
                                                 ? `Seat: ${profile.seatNumber || profile.seat?.number || profile.tempAssignments?.[0]?.seat?.number || 'Temp'} ${isTemporary ? '(TEMPORARY)' : ''}`
                                                 : 'No Seat Assigned'
                                             }
                                         </span>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.65)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>TAP TO FLIP →</span>
+                                        <span style={{ fontSize:'8px', color:'rgba(255,140,0,0.65)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>TAP TO FLIP →</span>
                                     </div>
                                 </div>
 
@@ -665,13 +534,13 @@ const Profile = () => {
                                     <div style={{ position:'absolute', top:'16px', left:0, right:0, height:'22px', background:'linear-gradient(to bottom,#111,#000)', boxShadow:'inset 0 2px 4px rgba(0,0,0,0.8)' }} />
 
                                     {/* Tap back hint */}
-                                    <div style={{ position:'absolute', top:'6px', right:'10px', fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>← TAP TO FLIP BACK</div>
+                                    <div style={{ position:'absolute', top:'6px', right:'10px', fontSize:'8px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>← TAP TO FLIP BACK</div>
 
                                     {/* Rules content */}
                                     <div style={{ position:'absolute', top:'44px', left:'12px', right:'12px', bottom:'24px', overflow:'hidden' }}>
                                         <div style={{ display:'flex', alignItems:'center', gap:'5px', marginBottom:'7px' }}>
                                             <IoQrCode size={9} style={{ color:'#fb530e', flexShrink:0 }} />
-                                            <span style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
+                                            <span style={{ fontSize:'8px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
                                         </div>
                                         {[
                                             { icon: <IoFlash size={10} style={{ color: '#fb530e' }} />, title:'Daily Streak', desc:'Check-in daily to keep your streak alive.' },
@@ -682,8 +551,8 @@ const Profile = () => {
                                             <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:'5px', marginBottom:'5px' }}>
                                                 <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:'1px' }}>{item.icon}</span>
                                                 <div>
-                                                    <p style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', margin:'0 0 1px', letterSpacing:'0.03em' }}>{item.title}</p>
-                                                    <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:0, lineHeight:1.4 }}>{item.desc}</p>
+                                                    <p style={{ fontSize:'8px', fontWeight:900, color:'#ffffff', margin:'0 0 1px', letterSpacing:'0.03em' }}>{item.title}</p>
+                                                    <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:0, lineHeight:1.4 }}>{item.desc}</p>
                                                 </div>
                                             </div>
                                         ))}
@@ -691,42 +560,33 @@ const Profile = () => {
 
                                     {/* Bottom bar */}
                                     <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>APNA LAKSHYA LMS</span>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.6)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>COMPETE &amp; EXCEL</span>
+                                        <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>APNA LAKSHAY LMS</span>
+                                        <span style={{ fontSize:'8px', color:'rgba(255,140,0,0.6)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>COMPETE &amp; EXCEL</span>
                                     </div>
                                 </div>
 
                             </div>
                         </div>
 
-                        <p className="text-xs mt-3 text-gray-400">Tap card to flip · Tap QR to zoom</p>
-                    </motion.div>
-
-
-
-                    {/* Info Card */}
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                        className="rounded-2xl p-5 md:col-span-2 relative overflow-hidden"
-                        style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
-                    >
-                        <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #3B82F6, #6366F1, transparent)' }} />
-                        <div className="flex items-center gap-2 mb-4">
-                            <IoPerson className="text-blue-500" size={16} />
-                            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#9CA3AF' }}>Profile Information</span>
+                        <div className="ws-actions mt-4">
+                            <button className="ws-btn" onClick={() => setIsCardFlipped(f => !f)}>
+                                {isCardFlipped ? 'Show front' : 'Flip card'}
+                            </button>
+                            {profile?.isActive && (profile?.seat || isTemporary) && (
+                                <button className="ws-btn" onClick={() => setShowQrZoom(true)}><IoQrCode />Expand QR</button>
+                            )}
                         </div>
-
+                    </motion.div>
+                    </Panel>
+                    <Panel title="Personal details" className="ws-account">
                         <InfoRow icon={IoPerson}    label="Full Name"    value={profile?.name}                    color="text-purple-500" />
                         <InfoRow icon={IoMail}      label="Email Address" value={profile?.email}                  color="text-blue-500" />
                         <InfoRow icon={IoCall}      label="Phone Number"  value={profile?.mobile || 'Not provided'} color="text-green-500" />
                         <InfoRow icon={IoLocation}  label="Address"       value={profile?.address || 'Not provided'} color="text-orange-500" />
-                        <div className="flex items-center gap-4 py-3.5 border-b border-gray-100 group">
-                            <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center shrink-0 transition-colors text-orange-500 animate-pulse">
-                                <IoSend size={15} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Exam Target (For Daily Quiz & Mock Tests)</p>
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                                    <select
+                        <div className="ws-data">
+                            <label htmlFor="exam-target" className="ws-muted">Exam target</label>
+                            <div className="min-w-0">
+                                <select id="exam-target"
                                         ref={selectRef}
                                         value={profile?.examTarget || 'generic'}
                                         onChange={handleExamTargetChange}
@@ -754,9 +614,8 @@ const Profile = () => {
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
                         <InfoRow 
                             icon={IoMaleFemale} 
                             label="Gender" 
@@ -779,10 +638,10 @@ const Profile = () => {
                                 : 'Not available'
                             } color="text-pink-500"
                         />
-                    </motion.div>
-                </div>
-
-                {/* ── Activity Stats & Achievements ── */}
+                    </Panel>
+                    </div>
+                    </div>
+                    <div hidden={tab !== 'activity'}>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                     className="rounded-2xl overflow-hidden mb-5"
                     style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
@@ -894,8 +753,8 @@ const Profile = () => {
                         )}
                     </div>
                 </motion.div>
-
-                {/* ── Change Requests ── */}
+                </div>
+                <div hidden={tab !== 'requests'}>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                     className="rounded-2xl overflow-hidden mb-4" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
                 >
@@ -963,8 +822,8 @@ const Profile = () => {
                     )}
                     </div>
                 </motion.div>
-
-                {/* ── Security Settings ── */}
+                </div>
+                <div hidden={tab !== 'security'}>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                     className="rounded-2xl overflow-hidden"
                     style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
@@ -1047,6 +906,8 @@ const Profile = () => {
 
                     </div>
                 </motion.div>
+                    </div>
+                </div>
             </div>
 
             {/* ── Request Modal ── */}
@@ -1303,18 +1164,6 @@ const Profile = () => {
                 </div>
             )}
 
-            {/* ── Logout Section at bottom of profile ── */}
-            <div className="mt-8 pt-6 border-t border-gray-200/80 flex justify-center">
-                <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleLogout}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-3.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 rounded-2xl text-sm font-bold transition-all shadow-xs cursor-pointer"
-                >
-                    <IoLogOut size={18} />
-                    <span>Sign Out of Account</span>
-                </motion.button>
-            </div>
         </div >
 
         {/* ──────── App PIN Modal ──────── */}

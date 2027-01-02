@@ -1,3 +1,5 @@
+import '../../components/portal/workspace.css';
+import { Tabs, Panel, Empty, Badge } from '../../components/portal/WorkspaceUI';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -2302,90 +2304,82 @@ const StudentDashboard = () => {
                     <LearningHub resources={visibleLearningCards} actions={actions} ai={visibleAiCards} insight={aiInsight} />
                 )}
                 {view === 'leaderboard' && (
-                    <section>
-                        <div className="al-row mb-4">
-                            <h1>Leaderboard</h1>
-                            <select value={leaderboardSortBy} aria-label="Sort leaderboard" className="al-card p-2"
-                                onChange={event => setLeaderboardSortBy(event.target.value)}>
-                                <option value="xp">By XP</option>
-                                <option value="streak">By Streak</option>
-                                <option value="focus">By Focus</option>
-                            </select>
-                        </div>
-                        <div className="al-card p-4">
+                    <section className="ws-dashboard ws-stack">
+                        <h1>Leaderboard</h1>
+                        <Panel className="ws-ranking">
+                            <Tabs label="Sort leaderboard" value={leaderboardSortBy} onChange={setLeaderboardSortBy}
+                                items={[['xp', 'XP'], ['streak', 'Streak'], ['focus', 'Focus time']]} />
                             {leaderboardLoading ? (
                                 <StudentLoading inline variant="list" />
                             ) : leaderboard.length === 0 ? (
-                                <div className="text-center py-10">
-                                    <IoTrophyOutline size={28} className="mx-auto mb-2" style={{ color: '#ffd1b9' }} />
-                                    <p className="text-sm font-bold" style={{ color: '#575b67' }}>No students on the board yet.</p>
-                                </div>
+                                <Empty icon={IoTrophyOutline} title="No students on the board yet" />
                             ) : (
-                                <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                                    {leaderboard.map((item) => {
-                                        const isCurrentUser = item.userId === user?.id;
-                                        const rankTheme = item.rank === 1
-                                            ? { bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.25)', text: '#92400e', badge: '#1' }
-                                            : item.rank === 2
-                                            ? { bg: 'rgba(148,163,184,0.08)', border: 'rgba(148,163,184,0.25)', text: '#475569', badge: '#2' }
-                                            : item.rank === 3
-                                            ? { bg: 'rgba(251,83,14,0.08)', border: 'rgba(251,83,14,0.25)', text: '#9a3412', badge: '#3' }
-                                            : { bg: 'transparent', border: '#d9dae0', text: '#575b67', badge: `#${item.rank}` };
-                                        return (
-                                            <div key={item.userId}
-                                                className="flex items-center justify-between p-3 rounded-xl transition-all duration-150"
-                                                style={{ background: isCurrentUser ? 'rgba(251,83,14,0.06)' : rankTheme.bg, border: `1px solid ${isCurrentUser ? '#ffd1b9' : rankTheme.border}` }}>
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
-                                                        style={{ background: rankTheme.bg, border: `1px solid ${rankTheme.border}`, color: rankTheme.text }}>{rankTheme.badge}</div>
-                                                    <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 uppercase"
-                                                        style={{ background: 'linear-gradient(135deg,#FFF0E0,#ffd1b9)', border: '1px solid #ffd1b9', color: '#92400E' }}>
-                                                        {item.name ? item.name.split(' ').map(w => w[0]).join('').slice(0, 2) : '?'}
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-1.5">
-                                                            <span className="text-xs font-bold truncate" style={{ color: isCurrentUser ? '#7C2D12' : '#11131e' }}>{item.name}</span>
-                                                            {isCurrentUser && <span className="text-[7px] font-black px-1 py-0.5 rounded" style={{ background: '#fb530e', color: '#fff' }}>YOU</span>}
-                                                        </div>
-                                                        <p className="text-[10px] font-medium" style={{ color: '#575b67' }}>{item.studentId || 'No ID'}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right shrink-0">
-                                                    <span className="text-xs font-black text-gray-800 block">
-                                                        {leaderboardSortBy === 'xp' ? `${item.value || 0} XP` : leaderboardSortBy === 'streak' ? `${item.value || 0}d` : `${((item.value || 0) / 60).toFixed(1)}h`}
-                                                    </span>
-                                                    <span className="text-[9px] text-gray-400 font-semibold uppercase tracking-wide">Lv {item.level || 1}</span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                <table className="ws-table">
+                                    <thead>
+                                        <tr><th>Rank</th><th>Student</th><th>Level</th>
+                                            <th>{{ xp: 'Total XP', streak: 'Streak', focus: 'Focus time' }[leaderboardSortBy]}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {leaderboard.map(item => {
+                                            const isMe = item.userId === user?.id;
+                                            return (
+                                                <tr key={item.userId} className={isMe ? 'ws-me' : ''}>
+                                                    <td><strong>#{item.rank}</strong></td>
+                                                    <td><strong>{item.name}</strong> {isMe && <Badge>You</Badge>}
+                                                        <span className="ws-caption">{item.studentId}
+                                                            <span className="ws-mobile-level"> · Lv {item.level || 1}</span>
+                                                        </span>
+                                                    </td>
+                                                    <td>{item.level || 1}</td>
+                                                    <td><strong>{leaderboardSortBy === 'xp' ? `${item.value || 0} XP` :
+                                                        leaderboardSortBy === 'streak' ? `${item.value || 0}d` :
+                                                            `${((item.value || 0) / 60).toFixed(1)}h`}</strong></td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
                             )}
-                        </div>
-
+                        </Panel>
                     </section>
                 )}
                 {view === 'support' && <>
-                    <h1>Help &amp; support</h1>
-                    <div className="al-card al-tools">
-                        {actions.support && <>
-                            <button onClick={actions.support.action}><IoHelpCircleOutline />Contact support</button>
-                            <button onClick={() => setShowHistoryModal(true)}><IoTimeOutline />Request history</button>
-                        </>}
-                        {showWhatsAppGroup && import.meta.env.VITE_WHATSAPP_GROUP_URL && (
-                            <a href={import.meta.env.VITE_WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">
-                                <IoChatbubblesOutline />Join the library WhatsApp group
-                            </a>
-                        )}
-                        {referralEnabled && (
-                            <button onClick={() => { setModalLang(language); setShowReferralModal(true); }}>
-                                <IoGiftOutline />Referral rewards
-                            </button>
-                        )}
-                        <Link to="/contact"><IoPersonOutline />Contact admin</Link>
-                    </div>
-                    <LmsGuideSection />
-                    <Footer />
+                    <section className="ws-dashboard ws-stack">
+                        <h1>Help &amp; support</h1>
+                        <div className="ws-layout">
+                            <LmsGuideSection />
+                            <aside className="ws-stack">
+                                {actions.support && (
+                                    <Panel title="Support requests">
+                                        <div className="ws-pad ws-stack">
+                                            <p className="ws-muted">Report issues with your seat, Wi-Fi or library facilities.</p>
+                                            <button className="ws-btn ws-primary" onClick={actions.support.action}>
+                                                <IoHelpCircleOutline />Contact support
+                                            </button>
+                                            <button className="ws-btn" onClick={() => setShowHistoryModal(true)}>
+                                                <IoTimeOutline />Request history
+                                            </button>
+                                        </div>
+                                    </Panel>
+                                )}
+                                <Panel title="Library contacts" className="ws-links">
+                                    <Link to="/contact"><IoPersonOutline />Contact admin</Link>
+                                    {showWhatsAppGroup && import.meta.env.VITE_WHATSAPP_GROUP_URL && (
+                                        <a href={import.meta.env.VITE_WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">
+                                            <IoChatbubblesOutline />Join the library WhatsApp group
+                                        </a>
+                                    )}
+                                    {referralEnabled && (
+                                        <button onClick={() => { setModalLang(language); setShowReferralModal(true); }}>
+                                            <IoGiftOutline />Referral rewards
+                                        </button>
+                                    )}
+                                </Panel>
+                            </aside>
+                        </div>
+                    </section>
+                    <Footer compact />
                 </>}
             </PortalShell>
             {/* Language Selector Modal */}

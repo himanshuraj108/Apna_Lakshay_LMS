@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import api from '../../utils/api';
 
-const Footer = () => {
+const Footer = ({ compact = false }) => {
     const [visitorCount, setVisitorCount] = useState(null);
 
     useEffect(() => {
@@ -29,6 +29,17 @@ const Footer = () => {
         };
         fetchVisitorCount();
     }, []);
+
+    if (compact) {
+        return (
+            <footer className="ws-footer">
+                <span>© {new Date().getFullYear()} Apna Lakshay</span>
+                {Number.isFinite(visitorCount) && <span>{visitorCount.toLocaleString('en-IN')} visitors</span>}
+                <Link to="/privacy">Privacy policy</Link>
+                <Link to="/terms">Terms of service</Link>
+            </footer>
+        );
+    }
 
     return (
         <footer className="mt-16 relative overflow-hidden" style={{ borderTop: '1px solid rgba(249,115,22,0.12)' }}>

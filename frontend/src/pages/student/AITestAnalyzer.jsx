@@ -1,11 +1,9 @@
+import ToolForm from '../../components/portal/ToolForm';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    IoAlertCircleOutline, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoBulbOutline, IoTrendingUpOutline,
-    IoTrendingDownOutline, IoTimeOutline,
-} from 'react-icons/io5';
+import { IoCheckmarkCircleOutline, IoCloseCircleOutline, IoBulbOutline, IoTrendingUpOutline, IoTrendingDownOutline } from 'react-icons/io5';
 import api from '../../utils/api';
 
 const EXAM_GROUPS = [
@@ -79,22 +77,6 @@ const AITestAnalyzer = () => {
     const rating = analysis?.overallRating;
     const rs = RATING_STYLE[rating] || RATING_STYLE['Average'];
 
-    /* ── shared input style ── */
-    const inputStyle = {
-        width: '100%',
-        background: '#f8f8f9',
-        border: '1.5px solid #d9dae0',
-        borderRadius: '12px',
-        padding: '12px 16px',
-        fontSize: '14px',
-        fontWeight: 600,
-        color: '#11131e',
-        outline: 'none',
-        transition: 'border-color 0.2s, box-shadow 0.2s',
-        fontFamily: "'DM Sans','Inter',sans-serif",
-    };
-
-    /* ── shared card style ── */
     const cardStyle = {
         background: '#FFFFFF',
         border: '1.5px solid #d9dae0',
@@ -139,186 +121,26 @@ const AITestAnalyzer = () => {
                 <AnimatePresence mode="wait">
 
                     {step === 'form' && (
-                        <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                            className="space-y-5">
-                            <div style={cardStyle}>
-                                {/* Card top accent bar */}
-                                <div style={{ height: '3px', background: '#e74607', borderRadius: '16px 16px 0 0' }} />
-                                <div style={{ padding: '16px 20px', borderBottom: '1.5px solid #d9dae0', background: '#f8f8f9' }}>
-                                    <p style={{ fontSize: '14px', fontWeight: 700, color: '#11131e', margin: 0 }}>Enter Your Test Results</p>
-                                    <p style={{ fontSize: '12px', color: '#575b67', marginTop: '2px', marginBottom: 0 }}>
-                                        AI will identify weak areas and give you a revision strategy
-                                    </p>
-                                </div>
-                                <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                    <div>
-                                        <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#575b67', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-                                            Exam Type
-                                        </label>
-                                        <div style={{ position: 'relative' }}>
-                                            <select
-                                                value={form.examType}
-                                                onChange={e => setForm(f => ({ ...f, examType: e.target.value }))}
-                                                style={{ ...inputStyle, appearance: 'none', WebkitAppearance: 'none' }}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.15)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}
-                                            >
-                                                <option value="">Select exam...</option>
-                                                {EXAM_GROUPS.map(e => <option key={e} value={e}>{e}</option>)}
-                                                <option value="Other">Other (Type custom exam...)</option>
-                                            </select>
-                                        </div>
-                                        {form.examType === 'Other' && (
-                                            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: '12px' }}>
-                                                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#575b67', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-                                                    Custom Exam Name
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    value={customExam}
-                                                    onChange={e => setCustomExam(e.target.value)}
-                                                    placeholder="e.g. UPSC NDA, GATE, CAT..."
-                                                    style={inputStyle}
-                                                    onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.15)'; }}
-                                                    onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}
-                                                />
-                                            </motion.div>
-                                        )}
-                                    </div>
-
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#575b67', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-                                                Score Obtained
-                                            </label>
-                                            <input
-                                                type="number"
-                                                value={form.totalScore}
-                                                onChange={e => setForm(f => ({ ...f, totalScore: e.target.value }))}
-                                                placeholder="e.g. 145"
-                                                style={inputStyle}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.15)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}
-                                            />
-                                        </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#575b67', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-                                                Max Score
-                                            </label>
-                                            <input
-                                                type="number"
-                                                value={form.maxScore}
-                                                onChange={e => setForm(f => ({ ...f, maxScore: e.target.value }))}
-                                                placeholder="e.g. 200"
-                                                style={inputStyle}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.15)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {error && (
-                                        <div style={{
-                                            display: 'flex', alignItems: 'center', gap: '8px',
-                                            fontSize: '13px', color: '#dc2626',
-                                            background: 'rgba(239,68,68,0.08)',
-                                            border: '1.5px solid rgba(239,68,68,0.2)',
-                                            borderRadius: '12px', padding: '12px 16px',
-                                        }}>
-                                            <IoAlertCircleOutline size={16} />{error}
-                                        </div>
-                                    )}
-
-                                    <button
-                                        onClick={handleAnalyze}
-                                        style={{
-                                            width: '100%',
-                                            padding: '14px',
-                                            borderRadius: '12px',
-                                            fontWeight: 800,
-                                            fontSize: '14px',
-                                            color: '#FFFFFF',
-                                            background: '#e74607',
-                                            border: 'none',
-                                            cursor: 'pointer',
-                                            transition: 'opacity 0.2s, transform 0.1s',
-                                            boxShadow: '0 4px 14px rgba(251,83,14,0.3)',
-                                        }}
-                                        onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
-                                        onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-                                        onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'}
-                                        onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
-                                    >
-                                        Analyze My Performance
-                                    </button>
-                                </div>
+                        <ToolForm key="form" title="Test details" cta="Analyse test" submit={handleAnalyze} error={error}
+                            history={history} loading={historyLoading} fallback="Test analysis" open={item => { setAnalysis(item); setStep('result'); }}>
+                            <label className="ws-field">Exam
+                                <select value={form.examType} onChange={e => setForm({ ...form, examType: e.target.value })}>
+                                    <option value="">Select exam</option>
+                                    {EXAM_GROUPS.map(exam => <option key={exam}>{exam}</option>)}
+                                    <option value="Other">Other exam</option>
+                                </select>
+                            </label>
+                            {form.examType === 'Other' && <label className="ws-field">Exam name<input value={customExam} onChange={e => setCustomExam(e.target.value)} /></label>}
+                            <div className="ws-fields">
+                                <label className="ws-field">Marks scored<input type="number" step="any" placeholder="145" value={form.totalScore}
+                                    onChange={e => setForm({ ...form, totalScore: e.target.value })} /></label>
+                                <label className="ws-field">Maximum marks<input type="number" step="any" min="0.01" placeholder="200" value={form.maxScore}
+                                    onChange={e => setForm({ ...form, maxScore: e.target.value })} /></label>
                             </div>
-
-                            {/* Recent History Card */}
-                            {historyLoading && <StudentLoading inline variant="compact" message="Loading history…" />}
-                            {!historyLoading && history.length > 0 && (
-                                <div style={{ ...cardStyle, marginTop: '24px' }}>
-                                    <div style={cardHeaderStyle}>
-                                        <div style={{ width: '26px', height: '26px', borderRadius: '8px', background: 'rgba(251,83,14,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            <IoTimeOutline size={14} style={{ color: '#c43c06' }} />
-                                        </div>
-                                        <div>
-                                            <p style={{ fontSize: '13px', fontWeight: 700, color: '#11131e', margin: 0 }}>Recent Analyses</p>
-                                            <p style={{ fontSize: '11px', color: '#575b67', margin: 0 }}>Click any past analysis to restore and view it instantly</p>
-                                        </div>
-                                    </div>
-                                    <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-                                        {history.map((item, idx) => (
-                                            <button
-                                                key={item._id || idx}
-                                                type="button"
-                                                onClick={() => {
-                                                    setAnalysis(item.payload);
-                                                    setStep('result');
-                                                }}
-                                                style={{
-                                                    width: '100%',
-                                                    textAlign: 'left',
-                                                    padding: '14px 20px',
-                                                    display: 'flex',
-                                                    justifyContent: 'space-between',
-                                                    alignItems: 'center',
-                                                    borderBottom: '1.5px solid #d9dae0',
-                                                    background: 'transparent',
-                                                    border: 'none',
-                                                    borderBottomColor: '#d9dae0',
-                                                    borderBottomWidth: '1px',
-                                                    borderBottomStyle: 'solid',
-                                                    cursor: 'pointer',
-                                                    transition: 'background 0.15s',
-                                                }}
-                                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(251,83,14,0.04)'}
-                                                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                <div style={{ paddingRight: '16px', minWidth: 0, flex: 1 }}>
-                                                    <p style={{ fontSize: '12px', fontWeight: 700, color: '#11131e', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                        {item.payload?.summary || item.details || 'Test Analysis'}
-                                                    </p>
-                                                    <p style={{ fontSize: '10px', color: '#575b67', fontWeight: 500, marginTop: '4px', marginBottom: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                        {new Date(item.createdAt).toLocaleString()}
-                                                    </p>
-                                                </div>
-                                                <span style={{
-                                                    fontSize: '10px', fontWeight: 700, color: '#c43c06',
-                                                    background: 'rgba(251,83,14,0.08)',
-                                                    border: '1.5px solid #ffd1b9',
-                                                    padding: '2px 10px', borderRadius: '8px', flexShrink: 0,
-                                                }}>
-                                                    Restore
-                                                </span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </motion.div>
+                            {form.totalScore !== '' && Number(form.maxScore) > 0 && <p className="ws-row">Percentage
+                                <strong>{(Number(form.totalScore) / Number(form.maxScore) * 100).toFixed(1)}%</strong></p>}
+                        </ToolForm>
                     )}
-
                     {step === 'loading' && (
                         <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="al-card p-6">
                             <p className="text-lg font-bold mb-5">Analysing your test results…</p>
@@ -328,7 +150,7 @@ const AITestAnalyzer = () => {
 
                     {step === 'result' && analysis && (
                         <motion.div key="result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            className="space-y-4">
+                            className="ws-results ws-stack">
 
                             {/* Rating Banner */}
                             <div style={{ borderRadius: '16px', padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', background: rs.bg, border: `1.5px solid ${rs.border}` }}>

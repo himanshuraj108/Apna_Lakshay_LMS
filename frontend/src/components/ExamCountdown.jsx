@@ -58,15 +58,15 @@ const ExamCountdown = () => {
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+        <div className="ws-panel ws-pad">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-gray-900 font-bold flex items-center gap-2">
-                    <IoTimeOutline className="text-blue-400" />
+                    <IoTimeOutline className="text-slate-600" />
                     Exam Countdown
                 </h3>
                 <button
                     onClick={() => setShowModal(true)}
-                    className="p-1 rounded-full bg-blue-500/20 text-blue-400 hover:bg-blue-500 hover:text-white transition-all"
+                    aria-label="Add exam" className="ws-btn ws-icon"
                 >
                     <IoAdd size={18} />
                 </button>
@@ -120,11 +120,11 @@ const ExamCountdown = () => {
                     <div className="w-full text-center py-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50/50">
                         <button
                             onClick={() => setShowModal(true)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 mb-3 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-400 hover:text-blue-300 rounded-xl text-xs font-semibold transition-all"
+                            className="ws-btn mx-auto mb-3"
                         >
                             <IoAdd size={14} /> Add your first exam
                         </button>
-                        <p className="text-gray-500 text-xs italic">No upcoming exams.</p>
+                        <p className="ws-muted text-sm">No upcoming exams.</p>
                     </div>
                 )}
             </div>

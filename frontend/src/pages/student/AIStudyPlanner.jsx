@@ -1,11 +1,9 @@
+import ToolForm from '../../components/portal/ToolForm';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    IoCalendarOutline, IoSparklesOutline, IoChevronDownOutline, IoCheckmarkCircleOutline, IoAlertCircleOutline,
-    IoTimeOutline, IoBulbOutline,
-} from 'react-icons/io5';
+import { IoCalendarOutline, IoSparklesOutline, IoCheckmarkCircleOutline, IoTimeOutline, IoBulbOutline } from 'react-icons/io5';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -99,6 +97,7 @@ const AIStudyPlanner = () => {
                 studyHoursPerDay: form.studyHoursPerDay,
                 weakSubjects: form.weakSubjects,
             });
+            setActiveWeek(0);
             setPlan(res.data.plan);
             setStep('result');
             fetchHistory();
@@ -128,180 +127,37 @@ const AIStudyPlanner = () => {
 
                     {/* FORM */}
                     {step === 'form' && (
-                        <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
-                            className="space-y-5">
-                            <div className="rounded-2xl overflow-hidden" style={{
-                                background: '#FFFFFF',
-                                border: '1.5px solid #d9dae0',
-                                boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
-                            }}>
-                                <div className="px-5 py-4" style={{
-                                    borderBottom: '1.5px solid #d9dae0',
-                                    background: '#f8f8f9',
-                                }}>
-                                    <p className="text-sm font-bold" style={{ color: '#11131e' }}>Configure Your Plan</p>
-                                    <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>AI will create a personalized week-wise study schedule</p>
-                                </div>
-                                <div className="p-5 space-y-5">
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Target Exam</label>
-                                        <div className="relative">
-                                            <select value={form.examTarget} onChange={e => setForm(f => ({ ...f, examTarget: e.target.value }))}
-                                                className="w-full appearance-none rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
-                                                style={{
-                                                    background: '#f8f8f9',
-                                                    border: '1.5px solid #d9dae0',
-                                                    color: '#11131e',
-                                                }}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}>
-                                                <option value="">Select exam...</option>
-                                                {EXAM_OPTIONS.map(e => <option key={e} value={e}>{e}</option>)}
-                                                <option value="Other">Other (Type custom exam...)</option>
-                                            </select>
-                                            <IoChevronDownOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
-                                        </div>
-                                        {form.examTarget === 'Other' && (
-                                            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
-                                                <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Custom Target Exam</label>
-                                                <input type="text" value={customExam}
-                                                    onChange={e => setCustomExam(e.target.value)}
-                                                    placeholder="e.g. UPSC NDA, GATE, CAT..."
-                                                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
-                                                    style={{
-                                                        background: '#f8f8f9',
-                                                        border: '1.5px solid #d9dae0',
-                                                        color: '#11131e',
-                                                    }}
-                                                    onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                                    onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
-                                            </motion.div>
-                                        )}
-                                    </div>
-
-                                    {/* Exam Date */}
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Exam Date</label>
-                                        <div className="relative">
-                                            <input type="date" value={form.examDate}
-                                                min={new Date().toISOString().split('T')[0]}
-                                                onChange={e => setForm(f => ({ ...f, examDate: e.target.value }))}
-                                                className="w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none"
-                                                style={{
-                                                    background: '#f8f8f9',
-                                                    border: '1.5px solid #d9dae0',
-                                                    color: '#11131e',
-                                                }}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
-                                            <IoCalendarOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
-                                        </div>
-                                    </div>
-
-                                    {/* Study Hours */}
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>
-                                            Study Hours Per Day — <span style={{ color: '#c43c06' }}>{form.studyHoursPerDay} hrs</span>
-                                        </label>
-                                        <input type="range" min={2} max={12} step={1}
-                                            value={form.studyHoursPerDay}
-                                            onChange={e => setForm(f => ({ ...f, studyHoursPerDay: parseInt(e.target.value) }))}
-                                            className="w-full accent-orange-500" />
-                                        <div className="flex justify-between text-[10px] mt-1" style={{ color: '#575b67' }}>
-                                            <span>2 hrs</span><span>12 hrs</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Weak Subjects */}
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Weak Subjects (optional)</label>
-                                        <div className="flex flex-wrap gap-2">
-                                            {SUBJECTS.map(sub => (
-                                                <button key={sub} onClick={() => toggleSubject(sub)}
-                                                    className="px-3 py-1.5 rounded-full text-xs font-bold border transition-all"
-                                                    style={{
-                                                        background: form.weakSubjects.includes(sub) ? 'rgba(251,83,14,0.1)' : 'transparent',
-                                                        borderColor: form.weakSubjects.includes(sub) ? 'rgba(251,83,14,0.4)' : '#d9dae0',
-                                                        color: form.weakSubjects.includes(sub) ? '#fb530e' : '#575b67',
-                                                    }}>
-                                                    {sub}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {error && (
-                                        <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-                                            <IoAlertCircleOutline size={16} className="flex-shrink-0" />
-                                            {error}
-                                        </div>
-                                    )}
-
-                                    <button onClick={handleGenerate}
-                                        className="w-full py-3.5 rounded-xl font-extrabold text-white text-sm transition-all hover:opacity-90 active:scale-[0.98]"
-                                        style={{ background: '#e74607' }}>
-                                        Generate Study Plan with AI
-                                    </button>
-                                </div>
+                        <ToolForm key="form" title="Plan your schedule" cta="Create study plan" submit={handleGenerate} error={error}
+                            history={history} loading={historyLoading} fallback="Study plan" open={item => { setActiveWeek(0); setPlan(item); setStep('result'); }}>
+                            <div className="ws-fields">
+                                <label className="ws-field">Target exam
+                                    <select value={form.examTarget} onChange={e => setForm({ ...form, examTarget: e.target.value })}>
+                                        <option value="">Select exam</option>
+                                        {form.examTarget && form.examTarget !== 'Other' && !EXAM_OPTIONS.includes(form.examTarget) && <option>{form.examTarget}</option>}
+                                        {EXAM_OPTIONS.map(exam => <option key={exam}>{exam}</option>)}
+                                        <option value="Other">Other exam</option>
+                                    </select>
+                                </label>
+                                <label className="ws-field">Exam date
+                                    <input type="date" value={form.examDate} min={new Date().toISOString().split('T')[0]}
+                                        onChange={e => setForm({ ...form, examDate: e.target.value })} />
+                                </label>
                             </div>
-
-                            {/* Recent History Card */}
-                            {historyLoading && <StudentLoading inline variant="compact" message="Loading history…" />}
-                            {!historyLoading && history.length > 0 && (
-                                <div className="rounded-2xl overflow-hidden mt-6" style={{
-                                    background: '#FFFFFF',
-                                    border: '1.5px solid #d9dae0',
-                                    boxShadow: '0 4px 20px rgba(35,43,57,0.07)',
-                                }}>
-                                    <div className="px-5 py-4 flex justify-between items-center" style={{
-                                        borderBottom: '1.5px solid #d9dae0',
-                                        background: '#f8f8f9',
-                                    }}>
-                                        <div>
-                                            <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#11131e' }}>
-                                                <IoTimeOutline style={{ color: '#fb530e' }} />
-                                                Recent Study Plans
-                                            </p>
-                                            <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>Click any past plan to restore and view it instantly</p>
-                                        </div>
-                                    </div>
-                                    <div className="max-h-60 overflow-y-auto">
-                                        {history.map((item, idx) => (
-                                            <button
-                                                key={item._id || idx}
-                                                type="button"
-                                                onClick={() => {
-                                                    setPlan(item.payload);
-                                                    setStep('result');
-                                                }}
-                                                className="w-full text-left px-5 py-3.5 transition-colors flex justify-between items-center group"
-                                                style={{ borderBottom: '1px solid #eceef2' }}
-                                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(251,83,14,0.04)'}
-                                                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                <div className="pr-4 min-w-0 flex-1">
-                                                    <p className="text-xs font-bold truncate" style={{ color: '#11131e' }}>
-                                                        {item.payload?.summary || item.details || 'Study Plan'}
-                                                    </p>
-                                                    <p className="text-[10px] font-medium mt-1 truncate" style={{ color: '#575b67' }}>
-                                                        {new Date(item.createdAt).toLocaleString()}
-                                                    </p>
-                                                </div>
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0" style={{
-                                                    background: 'rgba(251,83,14,0.08)',
-                                                    border: '1px solid #ffd1b9',
-                                                    color: '#c43c06',
-                                                }}>
-                                                    Restore
-                                                </span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </motion.div>
+                            {form.examTarget === 'Other' && <label className="ws-field">Exam name<input value={customExam} onChange={e => setCustomExam(e.target.value)} /></label>}
+                            <label className="ws-field">
+                                <span className="ws-row">Daily study time <b>{form.studyHoursPerDay} hours</b></span>
+                                <input type="range" min="2" max="12" step="1" value={form.studyHoursPerDay}
+                                    onChange={e => setForm({ ...form, studyHoursPerDay: Number(e.target.value) })} />
+                                <span className="ws-row ws-caption"><span>2 hours</span><span>12 hours</span></span>
+                            </label>
+                            <fieldset>
+                                <legend className="font-bold">Subjects to prioritise</legend>
+                                <p className="ws-muted mb-3">Choose the areas you want to spend more time on.</p>
+                                <div className="ws-actions">{SUBJECTS.map(s =>
+                                    <button type="button" key={s} className="ws-btn" aria-pressed={form.weakSubjects.includes(s)} onClick={() => toggleSubject(s)}>{s}</button>)}</div>
+                            </fieldset>
+                        </ToolForm>
                     )}
-
                     {/* LOADING */}
                     {step === 'loading' && (
                         <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="al-card p-6">
@@ -313,7 +169,7 @@ const AIStudyPlanner = () => {
                     {/* RESULT */}
                     {step === 'result' && plan && (
                         <motion.div key="result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            className="space-y-4">
+                            className="ws-results ws-stack">
                             {/* Summary Card */}
                             <div className="rounded-2xl overflow-hidden" style={{
                                 background: '#FFFFFF',

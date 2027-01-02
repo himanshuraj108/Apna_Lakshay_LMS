@@ -1,3 +1,5 @@
+import { Panel, Tabs, Metrics, Empty, Badge } from '../../components/portal/WorkspaceUI';
+import { Wallet, TrendingUp, TrendingDown, Gift, Copy, Users, RefreshCw } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useCallback } from 'react';
@@ -5,9 +7,8 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
 import {
-    IoArrowBack, IoWallet, IoPeople, IoGift, IoCopy, IoCheckmark, IoTrendingUp, IoTrendingDown, IoClose,
-    IoInformationCircle, IoLogoWhatsapp, IoAlert, IoRefreshOutline, IoTimeOutline, IoSparkles, IoChevronDown,
-    IoChevronUp, IoArrowUp, IoArrowDown, IoHardwareChip, IoDocumentText, IoBarChart, IoFlame, IoHandLeft,
+    IoArrowBack, IoWallet, IoPeople, IoCheckmark, IoClose, IoInformationCircle, IoAlert, IoChevronDown,
+    IoChevronUp, IoHardwareChip, IoDocumentText, IoBarChart, IoFlame, IoHandLeft,
 } from 'react-icons/io5';
 
 /* ───── helpers ─────────────────────────────────────────── */
@@ -30,22 +31,6 @@ const activityLabel = {
     expiry:            'Coins Expired',
 };
 
-const activityIcon = {
-    referral:          IoPeople,
-    daily_quiz:        IoDocumentText,
-    streak:            IoFlame,
-    attendance:        IoCheckmark,
-    mock_test:         IoBarChart,
-    ai_tool:           IoHardwareChip,
-    fee_discount:      IoWallet,
-    mock_test_credit:  IoBarChart,
-    doubt_credit:      IoHandLeft,
-    study_planner:     IoDocumentText,
-    note_summarizer:   IoDocumentText,
-    manual:            IoSparkles,
-    expiry:            IoAlert,
-};
-
 const statusColor = {
     rewarded: { bg: '#dcfce7', text: '#16a34a', label: 'Rewarded' },
     pending:  { bg: '#fef9c3', text: '#b45309', label: 'Pending' },
@@ -54,35 +39,6 @@ const statusColor = {
 };
 
 /* ── Coin chip — replaces all 🪙 occurrences ── */
-const CoinChip = ({ count, size = 'sm', color = '#fb530e' }) => (
-    <span className="inline-flex items-center gap-1 font-black" style={{ color }}>
-        <IoWallet size={size === 'lg' ? 18 : 13} style={{ color }} />
-        {count}
-    </span>
-);
-
-/* ───── StatCard ────────────────────────────────────────── */
-const StatCard = ({ icon: Icon, label, value, color, delay = 0 }) => (
-    <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay, type: 'spring', stiffness: 120 }}
-        className="relative rounded-2xl p-4 overflow-hidden"
-        style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}
-    >
-        <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl" style={{ background: color }} />
-        <Icon size={40} className="absolute -bottom-1 -right-1 opacity-5" style={{ color }} />
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center mb-3" style={{ background: `${color}18` }}>
-            <Icon size={15} style={{ color }} />
-        </div>
-        <p className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>{label}</p>
-        <p className="text-xl font-black leading-none" style={{ color: '#11131e' }}>{value}</p>
-    </motion.div>
-);
-
-/* ═══════════════════════════════════════════════════════════
-   MAIN PAGE
-═══════════════════════════════════════════════════════════ */
 const WalletPage = () => {
     const [tab, setTab] = useState('wallet');
     const [wallet, setWallet] = useState(null);
@@ -260,24 +216,11 @@ const WalletPage = () => {
                 {/* ── Header ─ */}
                 <PageHeading />
 
-                {/* ── Tabs ─ */}
-                <div className="al-switch flex gap-1.5 mb-6 p-1 rounded-2xl w-fit max-w-full overflow-auto" style={{ background: '#f1f2f5', border: '1.5px solid #d9dae0' }}>
-                    {[
-                        { key: 'wallet',   label: 'Coin Wallet', icon: IoWallet,      show: true },
-                        { key: 'referral', label: 'Referral',    icon: IoPeople,      show: referral?.enabled === true },
-                        { key: 'history',  label: 'History',     icon: IoTimeOutline, show: true },
-                    ].filter(t => t.show).map(({ key, label, icon: Icon }) => (
-                        <button key={key} onClick={() => setTab(key)}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
-                            style={tab === key
-                                ? { background: '#FFFFFF', color: '#c43c06', border: '1.5px solid #ffd1b9', boxShadow: '0 2px 6px rgba(251,83,14,0.1)' }
-                                : { color: '#575b67', border: '1.5px solid transparent' }}>
-                            <Icon size={14} /> {label}
-                        </button>
-                    ))}
+                <div className="mb-5">
+                    <Tabs label="Wallet" value={tab} onChange={setTab} items={[
+                        ['wallet', 'Balance'], ...(referral?.enabled ? [['referral', 'Referral']] : []), ['history', 'History']
+                    ]} />
                 </div>
-
-
                 {/* ══════════════════════════ WALLET TAB ══════════════════════════ */}
                 <AnimatePresence mode="wait">
                 {tab === 'wallet' && (
@@ -292,58 +235,27 @@ const WalletPage = () => {
                             </motion.div>
                         )}
 
-                        {/* Stat cards */}
-                        <div className="grid grid-cols-3 gap-3 mb-6">
-                            <StatCard icon={IoWallet}      label="Balance"      value={fmt(wallet?.coinBalance)}      color="#6366f1" delay={0} />
-                            <StatCard icon={IoTrendingUp}  label="Total Earned"  value={fmt(wallet?.totalCoinsEarned)} color="#22c55e" delay={0.06} />
-                            <StatCard icon={IoTrendingDown} label="Total Spent"  value={fmt(wallet?.totalCoinsSpent)}  color="#f59e0b" delay={0.12} />
-                        </div>
-
-                        {/* Big balance display */}
-                        <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}
-                            className="relative rounded-3xl overflow-hidden mb-6 text-white"
-                            style={{ background: 'linear-gradient(135deg, #c43c06 0%, #fb530e 50%, #F59E0B 100%)', boxShadow: '0 20px 50px rgba(251,83,14,0.25)' }}>
-                            <div className="absolute inset-0 opacity-10"
-                                style={{ backgroundImage: 'radial-gradient(circle at 1px 1px,rgba(255,255,255,0.4) 1px,transparent 0)', backgroundSize: '24px 24px' }} />
-                            <div className="relative px-6 py-7">
-                                <div className="flex items-start justify-between mb-4">
-                                    <div>
-                                        <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Lakshay Coins</p>
-                                        <div className="flex items-center gap-3">
-                                            <p className="text-5xl font-black leading-none">{fmt(wallet?.coinBalance)}</p>
-                                            <IoWallet size={28} className="opacity-60" />
-                                        </div>
-                                        <p className="text-white/50 text-xs mt-2">
-                                            = approx. ₹{Math.floor((wallet?.coinBalance || 0) / 100) * 10} fee discount
-                                        </p>
-                                    </div>
-                                    <div className="p-3 rounded-2xl bg-white/10 border border-white/20">
-                                        <IoSparkles size={24} className="text-yellow-300" />
-                                    </div>
-                                </div>
-
-                                {/* Redeem button */}
-                                {redeemOptions.length > 0 && (wallet?.coinBalance || 0) > 0 && (
-                                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                        onClick={() => setRedeemModal(true)}
-                                        className="w-full flex items-center justify-center gap-2 py-3.5 bg-white text-orange-600 rounded-2xl font-black text-sm shadow-lg hover:shadow-xl transition-all">
-                                        <IoGift size={16} /> Redeem Coins
-                                    </motion.button>
-                                )}
-                                {(wallet?.coinBalance || 0) === 0 && (
-                                    <div className="w-full py-3.5 bg-white/10 border border-white/20 text-white/50 rounded-2xl font-bold text-sm text-center">
-                                        Earn coins to unlock redemptions
-                                    </div>
-                                )}
+                        <Metrics items={[
+                            ['Balance', fmt(wallet?.coinBalance), Wallet],
+                            ['Earned', fmt(wallet?.totalCoinsEarned), TrendingUp],
+                            ['Spent', fmt(wallet?.totalCoinsSpent), TrendingDown],
+                        ]} />
+                        <Panel className="ws-pad ws-row mb-5">
+                            <div>
+                                <h2 className="ws-title">Redeem Lakshay Coins</h2>
+                                <p className="ws-muted mt-1">{wallet?.coinBalance ?
+                                    'Estimated fee discount of ₹' + Math.floor(wallet.coinBalance / 100) * 10 :
+                                    'Earn coins to unlock rewards.'}</p>
                             </div>
-                        </motion.div>
-
-                        {/* Full Bilingual Instructions */}
-                        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                            className="rounded-2xl p-5" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
+                            {!!redeemOptions.length && <button className="ws-btn ws-primary" disabled={!wallet?.coinBalance} onClick={() => setRedeemModal(true)}>
+                                <Gift />Redeem coins
+                            </button>}
+                        </Panel>
+                        <details className="ws-panel ws-pad">
+                            <summary className="font-bold cursor-pointer">How coins work</summary>
 
                             {/* Header + Language Selector */}
-                            <div className="flex items-center justify-between mb-4">
+                            <div className="ws-row mt-4 mb-4">
                                 <div className="flex items-center gap-2">
                                     <div className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center">
                                         <IoInformationCircle size={14} className="text-indigo-500" />
@@ -468,7 +380,7 @@ const WalletPage = () => {
                                     </div>
                                 </div>
                             )}
-                        </motion.div>
+                        </details>
 
                     </motion.div>
                 )}
@@ -486,39 +398,22 @@ const WalletPage = () => {
                             </div>
                         ) : (
                             <>
-                                {/* Stats */}
-                                <div className="grid grid-cols-3 gap-3 mb-5">
-                                    <StatCard icon={IoPeople}      label="Referred"     value={referral.stats?.totalReferrals || 0}       color="#6366f1" delay={0} />
-                                    <StatCard icon={IoGift}        label="Rewarded"     value={referral.stats?.rewarded || 0}             color="#22c55e" delay={0.06} />
-                                    <StatCard icon={IoWallet}      label="Coins Earned" value={fmt(referral.stats?.totalCoinsEarned)}     color="#f59e0b" delay={0.12} />
-                                </div>
-
-                                {/* Referral Code Card */}
-                                <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.14 }}
-                                    className="relative rounded-3xl overflow-hidden mb-5 text-white"
-                                    style={{ background: 'linear-gradient(135deg,#059669,#10b981,#34d399)', boxShadow: '0 20px 60px rgba(16,185,129,0.3)' }}>
-                                    <div className="absolute inset-0 opacity-10"
-                                        style={{ backgroundImage: 'radial-gradient(circle at 1px 1px,rgba(255,255,255,0.5) 1px,transparent 0)', backgroundSize: '20px 20px' }} />
-                                    <div className="relative px-6 py-7">
-                                        <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Your Referral Code</p>
-                                        <p className="text-4xl font-black tracking-widest mb-1 font-mono">{referral.referralCode}</p>
-                                        <p className="text-white/60 text-xs mb-5">
-                                            Earn <strong className="text-white">{referral.settings?.coinsPerReferral || 500} coins</strong> for every student who joins using your code
-                                        </p>
-                                        <div className="flex gap-2">
-                                            <motion.button whileTap={{ scale: 0.96 }} onClick={copyCode}
-                                                className="flex-1 flex items-center justify-center gap-2 py-3 bg-white text-emerald-700 rounded-2xl font-bold text-sm shadow-md hover:bg-gray-50 transition-all">
-                                                {copied ? <IoCheckmark size={16} className="text-emerald-600" /> : <IoCopy size={16} />}
-                                                {copied ? 'Copied!' : 'Copy Code'}
-                                            </motion.button>
-                                            <motion.button whileTap={{ scale: 0.96 }} onClick={shareWhatsApp}
-                                                className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#25D366] hover:bg-[#1ebe5a] text-white rounded-2xl font-bold text-sm shadow-md transition-all">
-                                                <IoLogoWhatsapp size={16} />
-                                                <span>Share</span>
-                                            </motion.button>
+                                <Metrics items={[
+                                    ['Referred', referral.stats?.totalReferrals || 0, Users],
+                                    ['Rewarded', referral.stats?.rewarded || 0, Gift],
+                                    ['Coins earned', fmt(referral.stats?.totalCoinsEarned), Wallet],
+                                ]} />
+                                <Panel title="Your referral code" className="mb-5">
+                                    <div className="ws-row ws-pad">
+                                        <div><b className="text-2xl tracking-wide">{referral.referralCode}</b>
+                                            <p className="ws-muted">Earn {referral.settings?.coinsPerReferral || 500} coins for each student who joins with your code.</p>
+                                        </div>
+                                        <div className="ws-actions">
+                                            <button className="ws-btn" onClick={copyCode}><Copy />{copied ? 'Copied!' : 'Copy code'}</button>
+                                            <button className="ws-btn ws-primary" onClick={shareWhatsApp}>Share</button>
                                         </div>
                                     </div>
-                                </motion.div>
+                                </Panel>
 
 
                                 {/* Referral list */}
@@ -574,81 +469,18 @@ const WalletPage = () => {
                 {/* ══════════════════════════ HISTORY TAB ══════════════════════════ */}
                 {tab === 'history' && (
                     <motion.div key="history" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                        <div className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}>
-                            <div className="px-5 py-4 flex items-center justify-between" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center">
-                                        <IoTimeOutline size={13} className="text-indigo-500" />
-                                    </div>
-                                    <p className="font-bold text-gray-900 text-sm">Transaction History</p>
-                                </div>
-                                <button onClick={() => fetchTransactions(txnPage)}
-                                    className="p-1.5 hover:bg-gray-100 rounded-xl transition-colors">
-                                    <IoRefreshOutline size={15} className="text-gray-400" />
-                                </button>
-                            </div>
-
-                            {txnLoading ? (
-                                <StudentLoading inline variant="list" />
-                            ) : transactions.length === 0 ? (
-                                <div className="py-16 text-center text-gray-400 text-sm">No transactions yet.</div>
-                            ) : (
-                                <div className="p-4 space-y-2">
-                                    {transactions.map((t, i) => {
-                                        const isEarn = t.coins > 0;
-                                        const TxnIcon = activityIcon[t.activity] || (isEarn ? IoArrowUp : IoArrowDown);
-                                        return (
-                                            <motion.div key={t._id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-                                                transition={{ delay: i * 0.03 }}
-                                                className="flex items-center gap-3 px-4 py-3 rounded-xl border"
-                                                style={{
-                                                    background: isEarn ? 'rgba(34,197,94,0.04)' : 'rgba(239,68,68,0.04)',
-                                                    borderColor: isEarn ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'
-                                                }}>
-                                                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                                                    style={{ background: isEarn ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)' }}>
-                                                    <TxnIcon size={16} style={{ color: isEarn ? '#16a34a' : '#dc2626' }} />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="font-bold text-gray-900 text-sm truncate">
-                                                        {activityLabel[t.activity] || t.activity}
-                                                    </p>
-                                                    <p className="text-[11px] text-gray-400">{fmtDate(t.createdAt)}</p>
-                                                </div>
-                                                <div className="text-right shrink-0">
-                                                    <div className={`flex items-center gap-1 font-black text-base justify-end ${isEarn ? 'text-emerald-600' : 'text-red-500'}`}>
-                                                        <IoWallet size={13} />
-                                                        {isEarn ? '+' : ''}{t.coins}
-                                                    </div>
-                                                    <p className="text-[11px] text-gray-400">Bal: {fmt(t.balanceAfter)}</p>
-                                                </div>
-                                            </motion.div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-
-                            {/* Pagination */}
-                            {txnTotal > 20 && (
-                                <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
-                                    <p className="text-xs text-gray-400">{transactions.length} of {txnTotal}</p>
-                                    <div className="flex gap-2">
-                                        {txnPage > 1 && (
-                                            <button onClick={() => changeTxnPage(txnPage - 1)}
-                                                className="px-3 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
-                                                Prev
-                                            </button>
-                                        )}
-                                        {txnPage * 20 < txnTotal && (
-                                            <button onClick={() => changeTxnPage(txnPage + 1)}
-                                                className="px-3 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
-                                                Next
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        <Panel title="Transactions" actions={<button className="ws-btn" onClick={() => fetchTransactions(txnPage)} disabled={txnLoading}><RefreshCw /> Refresh</button>}>
+                            {txnLoading ? <StudentLoading inline variant="list" /> : !transactions.length ? <Empty title="No transactions yet" /> :
+                                <div className="ws-list">{transactions.map(t => <div className="ws-line" key={t._id}>
+                                    <div><b>{activityLabel[t.activity] || t.activity}</b><p className="ws-caption">{fmtDate(t.createdAt)}</p></div>
+                                    <div className="text-right"><Badge tone={t.coins > 0 ? 'good' : 'warn'}>{t.coins > 0 ? '+' : ''}{t.coins}</Badge>
+                                        <p className="ws-caption mt-1">Balance {fmt(t.balanceAfter)}</p></div>
+                                </div>)}</div>}
+                            {txnTotal > 20 && <div className="ws-pages"><span>Page {txnPage} of {Math.ceil(txnTotal / 20)}</span>
+                                <button className="ws-btn" disabled={txnPage <= 1} onClick={() => changeTxnPage(txnPage - 1)}>Previous</button>
+                                <button className="ws-btn" disabled={txnPage * 20 >= txnTotal} onClick={() => changeTxnPage(txnPage + 1)}>Next</button>
+                            </div>}
+                        </Panel>
                     </motion.div>
                 )}
                 </AnimatePresence>

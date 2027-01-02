@@ -1,14 +1,11 @@
+import { Panel, Query, Select, Badge, Empty } from '../../components/portal/WorkspaceUI';
+import { PlayCircle, Search, Video } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import {
-    IoArrowBackOutline, IoSearchOutline, IoPlayCircleOutline, IoCloseOutline, IoVideocamOutline, IoEyeOutline,
-    IoTimeOutline, IoRefreshOutline, IoBookOutline, IoChevronDownOutline, IoPlayCircle, IoWarningOutline,
-    IoLanguageOutline, IoCheckmarkCircleOutline,
-} from 'react-icons/io5';
+import { IoCloseOutline, IoRefreshOutline, IoChevronDownOutline, IoPlayCircle } from 'react-icons/io5';
 
 /* ─── All exams ───────────────────────────────────────────────────────────── */
 const ALL_EXAMS = [
@@ -99,179 +96,6 @@ function fmtDate(iso) {
 /* ═══ STEP SCREENS ══════════════════════════════════════════════════════════ */
 
 /* ── Step 1: Language selection ─────────────────────────────────────────────── */
-function LanguageStep({ onSelect, onBack }) {
-    return (
-        <div className="al-page">
-            <PageHeading>
-                <button onClick={onBack} style={{
-                    display: 'flex', alignItems: 'center', gap: 6,
-                    padding: '7px 14px', borderRadius: 10,
-                    background: '#FFFFFF', border: '1.5px solid #d9dae0',
-                    color: '#232b39', fontWeight: 700, fontSize: 13,
-                    cursor: 'pointer', fontFamily: "'DM Sans',sans-serif",
-                }}>
-                    <IoArrowBackOutline size={16} /> Back
-                </button>
-                <span>Step 1 of 2</span>
-            </PageHeading>
-
-            <div style={{
-                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                padding: '32px 16px',
-                position: 'relative',
-            }}>
-                <div style={{ width: '100%', maxWidth: 480, position: 'relative' }}>
-                    <div style={{
-                        background: '#FFFFFF', borderRadius: 24,
-                        border: '1.5px solid #d9dae0',
-                        boxShadow: '0 8px 40px rgba(35,43,57,0.10)',
-                        overflow: 'hidden',
-                    }}>
-                        {/* Header band */}
-                        <div style={{ height: 4, background: 'linear-gradient(90deg,#fb530e,#c43c06)' }} />
-                        <div style={{ padding: '28px 28px 32px' }}>
-                            <div style={{
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                width: 56, height: 56, borderRadius: 16,
-                                background: 'rgba(251,83,14,0.10)',
-                                border: '1.5px solid rgba(251,83,14,0.20)',
-                                margin: '0 auto 18px',
-                            }}>
-                                <IoLanguageOutline size={28} color="#fb530e" />
-                            </div>
-                            <h2 style={{ fontSize: 20, fontWeight: 800, color: '#11131e', margin: '0 0 6px', textAlign: 'center' }}>
-                                Select Language
-                            </h2>
-                            <p style={{ fontSize: 13, color: '#575b67', textAlign: 'center', margin: '0 0 28px' }}>
-                                Choose the language for study videos
-                            </p>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                                {[
-                                    { value: 'hi', label: 'Hindi', native: 'हिंदी', desc: 'Hindi medium lectures' },
-                                    { value: 'en', label: 'English', native: 'English', desc: 'English medium lectures' },
-                                ].map(lang => (
-                                    <button
-                                        key={lang.value}
-                                        onClick={() => onSelect(lang.value)}
-                                        style={{
-                                            padding: '18px 16px', borderRadius: 16, cursor: 'pointer',
-                                            background: '#f8f8f9', border: '1.5px solid #d9dae0',
-                                            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-                                            transition: 'all 0.18s',
-                                            fontFamily: "'DM Sans',sans-serif",
-                                        }}
-                                        onMouseEnter={e => {
-                                            e.currentTarget.style.borderColor = '#ffd1b9';
-                                            e.currentTarget.style.boxShadow = '0 4px 20px rgba(251,83,14,0.12)';
-                                            e.currentTarget.style.transform = 'translateY(-2px)';
-                                        }}
-                                        onMouseLeave={e => {
-                                            e.currentTarget.style.borderColor = '#d9dae0';
-                                            e.currentTarget.style.boxShadow = 'none';
-                                            e.currentTarget.style.transform = 'translateY(0)';
-                                        }}
-                                    >
-                                        <span style={{ fontSize: 26, fontWeight: 800, color: '#c43c06' }}>
-                                            {lang.native}
-                                        </span>
-                                        <span style={{ fontSize: 13, fontWeight: 700, color: '#11131e' }}>
-                                            {lang.label}
-                                        </span>
-                                        <span style={{ fontSize: 11, color: '#575b67' }}>{lang.desc}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/* ── Step 2: Exam selection ──────────────────────────────────────────────────── */
-function ExamStep({ lang, defaultExam, onSelect, onBack }) {
-    const [selected, setSelected] = useState(defaultExam || 'generic');
-    const groups = [...new Set(ALL_EXAMS.map(e => e.group))];
-
-    return (
-        <div className="al-page">
-            <PageHeading>
-                <button onClick={onBack} style={{
-                    display: 'flex', alignItems: 'center', gap: 6,
-                    padding: '7px 14px', borderRadius: 10,
-                    background: '#FFFFFF', border: '1.5px solid #d9dae0',
-                    color: '#232b39', fontWeight: 700, fontSize: 13,
-                    cursor: 'pointer', fontFamily: "'DM Sans',sans-serif",
-                }}>
-                    <IoArrowBackOutline size={16} /> Back
-                </button>
-                <span>Step 2 of 2</span>
-            </PageHeading>
-
-            <div style={{ flex: 1, overflow: 'auto', padding: '24px 16px 40px', position: 'relative' }}>
-                <div style={{ maxWidth: 640, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-                    <h2 style={{ fontSize: 18, fontWeight: 800, color: '#11131e', margin: '0 0 4px' }}>
-                        Select Your Exam
-                    </h2>
-                    <p style={{ fontSize: 13, color: '#575b67', margin: '0 0 24px' }}>
-                        Videos will be filtered for your selected exam target
-                    </p>
-
-                    {groups.map(group => (
-                        <div key={group} style={{ marginBottom: 20 }}>
-                            <p style={{ fontSize: 11, fontWeight: 800, color: '#575b67', letterSpacing: 1, textTransform: 'uppercase', margin: '0 0 8px' }}>
-                                {group}
-                            </p>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
-                                {ALL_EXAMS.filter(e => e.group === group).map(exam => (
-                                    <button
-                                        key={exam.value}
-                                        onClick={() => setSelected(exam.value)}
-                                        style={{
-                                            padding: '10px 14px', borderRadius: 12, cursor: 'pointer',
-                                            background: selected === exam.value ? '#FFFFFF' : '#f8f8f9',
-                                            border: selected === exam.value ? '1.5px solid #ffd1b9' : '1.5px solid #d9dae0',
-                                            color: selected === exam.value ? '#c43c06' : '#11131e',
-                                            fontWeight: selected === exam.value ? 700 : 500,
-                                            fontSize: 13, textAlign: 'left',
-                                            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                                            boxShadow: selected === exam.value ? '0 2px 10px rgba(251,83,14,0.12)' : 'none',
-                                            transition: 'all 0.15s',
-                                            fontFamily: "'DM Sans',sans-serif",
-                                        }}
-                                    >
-                                        <span>{exam.label}</span>
-                                        {selected === exam.value && (
-                                            <IoCheckmarkCircleOutline size={16} color="#fb530e" />
-                                        )}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-
-                    <button
-                        onClick={() => onSelect(selected)}
-                        style={{
-                            width: '100%', padding: '14px', borderRadius: 14, marginTop: 8,
-                            background: '#e74607',
-                            color: '#fff', border: 'none', cursor: 'pointer',
-                            fontSize: 15, fontWeight: 800,
-                            fontFamily: "'DM Sans',sans-serif",
-                            boxShadow: '0 4px 20px rgba(251,83,14,0.30)',
-                        }}
-                    >
-                        Start Watching Videos
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/* ═══ MAIN VIDEO SCREEN ═════════════════════════════════════════════════════ */
 function VideoScreen({ lang, exam, onBack }) {
     const examObj   = ALL_EXAMS.find(e => e.value === exam) || ALL_EXAMS.at(-1);
     const examLabel = examObj.label;
@@ -287,9 +111,10 @@ function VideoScreen({ lang, exam, onBack }) {
     const [error,       setError]       = useState('');
     const [invalidSearch, setInvalidSearch] = useState(false);
     const [playerVid,   setPlayerVid]   = useState(null);
-    const inputRef = useRef(null);
+    const requestId = useRef(0);
 
     const fetchVideos = useCallback(async (searchQ, pageToken = null) => {
+        const version = ++requestId.current;
         const isFirst = !pageToken;
         if (isFirst) { setLoading(true); setError(''); setVideos([]); setInvalidSearch(false); }
         else setLoadingMore(true);
@@ -298,11 +123,13 @@ function VideoScreen({ lang, exam, onBack }) {
             const params = new URLSearchParams({ q: searchQ, exam, lang });
             if (pageToken) params.set('page', pageToken);
             const res  = await api.get(`/student/videos?${params}`);
+            if (version !== requestId.current) return;
             const data = res.data;
             if (isFirst) setVideos(data.videos || []);
             else setVideos(prev => [...prev, ...(data.videos || [])]);
             setNextPage(data.nextPageToken || null);
         } catch (err) {
+            if (version !== requestId.current) return;
             if (err.response?.status === 422 && err.response?.data?.invalidSearch) {
                 setInvalidSearch(true);
                 setVideos([]);
@@ -311,8 +138,7 @@ function VideoScreen({ lang, exam, onBack }) {
                 setError(err.response?.data?.message || 'Could not load videos. Please try again.');
             }
         } finally {
-            setLoading(false);
-            setLoadingMore(false);
+            if (version === requestId.current) { setLoading(false); setLoadingMore(false); }
         }
     }, [exam, lang]);
 
@@ -337,125 +163,27 @@ function VideoScreen({ lang, exam, onBack }) {
     return (
         <div className="al-page">
             <PageHeading>
-                <button onClick={onBack} style={{
-                    display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 10,
-                    background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#232b39', fontWeight: 700,
-                    fontSize: 13, cursor: 'pointer', fontFamily: "'DM Sans',sans-serif", whiteSpace: 'nowrap',
-                }}>
-                    <IoArrowBackOutline size={16} /> Change
-                </button>
-                <span>{examLabel} · {lang === 'hi' ? 'Hindi' : 'English'}</span>
+                <Badge>{examLabel} · {lang === 'hi' ? 'Hindi' : 'English'}</Badge>
+                <button onClick={onBack}>Change exam</button>
             </PageHeading>
-
-            <div style={{ maxWidth: 1200, margin: '0 auto', padding: '20px 16px 40px', position: 'relative', zIndex: 1 }}>
-
-                {/* Search bar */}
-                <form onSubmit={handleSearch} style={{ marginBottom: 14 }}>
-                    <div style={{
-                        display: 'flex', gap: 10, background: '#FFFFFF',
-                        border: `1.5px solid ${invalidSearch ? '#FCA5A5' : '#d9dae0'}`,
-                        borderRadius: 14, padding: '10px 14px',
-                        boxShadow: invalidSearch ? '0 2px 12px rgba(239,68,68,0.08)' : '0 2px 12px rgba(35,43,57,0.07)',
-                        alignItems: 'center', transition: 'border-color 0.2s',
-                    }}>
-                        <IoSearchOutline size={20} color={invalidSearch ? '#EF4444' : '#575b67'} style={{ flexShrink: 0 }} />
-                        <input
-                            ref={inputRef}
-                            value={inputVal}
-                            onChange={e => { setInputVal(e.target.value); if (invalidSearch) setInvalidSearch(false); }}
-                            placeholder={`Search ${examLabel} subjects... (e.g. History, Maths, Physics)`}
-                            style={{
-                                flex: 1, border: 'none', outline: 'none', background: 'transparent',
-                                fontSize: 14, color: '#11131e', fontFamily: "'DM Sans',sans-serif",
-                            }}
-                        />
-                        {inputVal && (
-                            <button type="button" onClick={() => { setInputVal(''); setInvalidSearch(false); inputRef.current?.focus(); }}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                                <IoCloseOutline size={18} color="#575b67" />
-                            </button>
-                        )}
-                        <button type="submit" style={{
-                            padding: '7px 18px', borderRadius: 9,
-                            background: '#e74607',
-                            color: '#fff', border: 'none', cursor: 'pointer',
-                            fontSize: 13, fontWeight: 700, fontFamily: "'DM Sans',sans-serif",
-                            boxShadow: '0 2px 8px rgba(251,83,14,0.30)', whiteSpace: 'nowrap',
-                        }}>
-                            Search
-                        </button>
+            <div className="ws-stack">
+                <Panel className="ws-pad ws-stack">
+                    <form onSubmit={handleSearch} className="ws-actions ws-library-search">
+                        <Query value={inputVal} placeholder="Search lectures by subject" onChange={text => { setInputVal(text); setInvalidSearch(false); }} />
+                        <button className="ws-btn ws-primary"><Search />Search</button>
+                    </form>
+                    <div className="ws-actions">
+                        {chips.map(chip => <button key={chip} className="ws-btn" aria-pressed={chip === activeChip} onClick={() => handleChip(chip)}>{chip}</button>)}
                     </div>
-                </form>
-
-                {/* Subject chips */}
-                <div style={{ marginBottom: 20, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {chips.map(chip => (
-                        <button key={chip} onClick={() => handleChip(chip)} style={{
-                            padding: '5px 12px', borderRadius: 20,
-                            background: activeChip === chip ? '#FFFFFF' : '#f1f2f5',
-                            border: activeChip === chip ? '1.5px solid #ffd1b9' : '1.5px solid #d9dae0',
-                            color: activeChip === chip ? '#c43c06' : '#786D62',
-                            fontSize: 11, fontWeight: 600, cursor: 'pointer',
-                            fontFamily: "'DM Sans',sans-serif", transition: 'all 0.15s',
-                        }}>
-                            {chip}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Invalid search */}
-                {invalidSearch && !loading && (
-                    <div style={{
-                        display: 'flex', alignItems: 'flex-start', gap: 14,
-                        padding: '20px 22px', borderRadius: 16,
-                        background: '#FFF7F7', border: '1.5px solid #FCA5A5',
-                        boxShadow: '0 4px 20px rgba(239,68,68,0.06)', marginBottom: 20,
-                    }}>
-                        <IoWarningOutline size={28} color="#EF4444" style={{ flexShrink: 0, marginTop: 2 }} />
-                        <div>
-                            <p style={{ fontSize: 15, fontWeight: 700, color: '#DC2626', margin: '0 0 4px' }}>
-                                Not a valid search
-                            </p>
-                            <p style={{ fontSize: 13, color: '#575b67', margin: 0, lineHeight: 1.6 }}>
-                                This page shows study lectures only. Please search a subject related to your exam —
-                                for example: <strong style={{ color: '#c43c06' }}>History, Polity, Maths, Physics, Reasoning, Current Affairs</strong>
-                            </p>
-                        </div>
-                    </div>
-                )}
-
-                {/* Loading skeleton */}
-                {loading && <StudentLoading inline />}
-
-                {/* Error */}
-                {error && !loading && (
-                    <div style={{ textAlign: 'center', padding: '48px 24px', background: '#FFFFFF', borderRadius: 20, border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                        <IoVideocamOutline size={40} color="#ffd1b9" style={{ marginBottom: 12 }} />
-                        <p style={{ fontSize: 15, fontWeight: 700, color: '#11131e', marginBottom: 6 }}>Could not load videos</p>
-                        <p style={{ fontSize: 13, color: '#575b67', marginBottom: 18 }}>{error}</p>
-                        <button onClick={() => fetchVideos(query)} style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 20px', borderRadius: 10,
-                            background: '#e74607', color: '#fff', border: 'none',
-                            cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: "'DM Sans',sans-serif",
-                        }}>
-                            <IoRefreshOutline size={16} /> Retry
-                        </button>
-                    </div>
-                )}
-
-                {/* Empty state */}
-                {!loading && !error && !invalidSearch && videos.length === 0 && (
-                    <div style={{ textAlign: 'center', padding: '60px 24px', background: '#FFFFFF', borderRadius: 20, border: '1.5px solid #d9dae0' }}>
-                        <IoBookOutline size={44} color="#ffd1b9" style={{ marginBottom: 14 }} />
-                        <p style={{ fontSize: 16, fontWeight: 700, color: '#11131e', marginBottom: 6 }}>No videos found</p>
-                        <p style={{ fontSize: 13, color: '#575b67' }}>Try a different subject or select a chip above</p>
-                    </div>
-                )}
-
+                </Panel>
+                {loading ? <StudentLoading inline /> :
+                    invalidSearch ? <Panel><Empty title="Choose an exam subject">Try History, Physics or Reasoning.</Empty></Panel> :
+                    error ? <Panel><Empty title="Could not load videos">{error}<button className="ws-btn" onClick={() => fetchVideos(query)}>Try again</button></Empty></Panel> :
+                    !videos.length && <Panel><Empty icon={Video} title="No videos found">Search a different subject.</Empty></Panel>}
                 {/* Video grid */}
                 {!loading && videos.length > 0 && (
                     <>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+                        <div className="ws-videos">
                             {videos.map(vid => (
                                 <VideoCard key={vid.id} vid={vid} onPlay={() => setPlayerVid(vid.id)} />
                             ))}
@@ -526,113 +254,45 @@ function VideoScreen({ lang, exam, onBack }) {
     );
 }
 
-/* ─── VideoCard ─────────────────────────────────────────────────────────────── */
 function VideoCard({ vid, onPlay }) {
-    const [hovered, setHovered] = useState(false);
-    const dur  = parseDuration(vid.duration);
-    const secs = vid.seconds || 0;
-
+    const dur = parseDuration(vid.duration);
     return (
-        <div
-            onClick={onPlay}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            style={{
-                background: '#FFFFFF', borderRadius: 16,
-                border: hovered ? '1.5px solid #ffd1b9' : '1.5px solid #d9dae0',
-                boxShadow: hovered ? '0 8px 28px rgba(251,83,14,0.11)' : '0 2px 10px rgba(35,43,57,0.06)',
-                overflow: 'hidden', cursor: 'pointer',
-                transition: 'all 0.18s ease',
-                transform: hovered ? 'translateY(-3px)' : 'translateY(0)',
-                display: 'flex', flexDirection: 'column',
-            }}
-        >
-            <div style={{ position: 'relative', paddingBottom: '56.25%', background: '#11131e' }}>
-                {vid.thumbnail ? (
-                    <img src={vid.thumbnail} alt={vid.title} style={{
-                        position: 'absolute', inset: 0, width: '100%', height: '100%',
-                        objectFit: 'cover', opacity: hovered ? 0.85 : 1, transition: 'opacity 0.2s',
-                    }} />
-                ) : (
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f2f5' }}>
-                        <IoVideocamOutline size={36} color="#ffd1b9" />
-                    </div>
-                )}
-
-                {/* Play overlay */}
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: hovered ? 1 : 0, transition: 'opacity 0.18s' }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(251,83,14,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.4)' }}>
-                        <IoPlayCircleOutline size={30} color="#fff" />
-                    </div>
-                </div>
-
-                {/* Duration badge */}
-                {dur && (
-                    <div style={{ position: 'absolute', bottom: 8, right: 8, background: 'rgba(0,0,0,0.78)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 5, display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'DM Sans',sans-serif" }}>
-                        <IoTimeOutline size={11} />
-                        {dur}
-                    </div>
-                )}
-
-                {/* Full Lecture badge for 60+ min */}
-                {secs >= 3600 && (
-                    <div style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(251,83,14,0.92)', color: '#fff', fontSize: 9, fontWeight: 800, padding: '2px 7px', borderRadius: 5, textTransform: 'uppercase', letterSpacing: 0.5, fontFamily: "'DM Sans',sans-serif" }}>
-                        Full Lecture
-                    </div>
-                )}
+        <button className="ws-panel ws-video" onClick={onPlay}>
+            <div>
+                {vid.thumbnail && <img src={vid.thumbnail} alt="" loading="lazy" />}
+                <PlayCircle />
+                <span>{vid.seconds >= 3600 && 'Full lecture · '}{dur}</span>
             </div>
-
-            <div style={{ padding: '12px 14px 14px', flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#11131e', lineHeight: 1.4, margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                    {vid.title}
-                </p>
-                <p style={{ fontSize: 11, color: '#c43c06', fontWeight: 600, margin: 0 }}>{vid.channel}</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
-                    {parseInt(vid.viewCount || 0) > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 10, color: '#575b67' }}>
-                            <IoEyeOutline size={11} /> {fmtViews(vid.viewCount)}
-                        </span>
-                    )}
-                    <span style={{ fontSize: 10, color: '#575b67' }}>{fmtDate(vid.publishedAt)}</span>
-                </div>
-            </div>
-        </div>
+            <b>{vid.title}</b>
+            <p>{vid.channel}</p>
+            <p>{[Number(vid.viewCount) > 0 && fmtViews(vid.viewCount) + ' views', fmtDate(vid.publishedAt)].filter(Boolean).join(' · ')}</p>
+        </button>
     );
 }
 
-/* ═══ ROOT COMPONENT — manages onboarding flow ══════════════════════════════ */
 export default function VideoLearning() {
     const { user } = useAuth();
-    const navigate = useNavigate();
-
-    // step: 'lang' | 'exam' | 'videos'
-    const [step, setStep] = useState('lang');
     const [lang, setLang] = useState('hi');
     const [exam, setExam] = useState(user?.examTarget || 'generic');
-
+    const [watching, setWatching] = useState(false);
+    const [search, setSearch] = useState('');
+    const matches = ALL_EXAMS.filter(e => (e.label + ' ' + e.group).toLowerCase().includes(search.trim().toLowerCase()));
+    if (watching) return <VideoScreen lang={lang} exam={exam} onBack={() => setWatching(false)} />;
     return (
-        <>
-            {step === 'lang' && (
-                <LanguageStep
-                    onSelect={(l) => { setLang(l); setStep('exam'); }}
-                    onBack={() => navigate('/student')}
-                />
-            )}
-            {step === 'exam' && (
-                <ExamStep
-                    lang={lang}
-                    defaultExam={exam}
-                    onSelect={(e) => { setExam(e); setStep('videos'); }}
-                    onBack={() => setStep('lang')}
-                />
-            )}
-            {step === 'videos' && (
-                <VideoScreen
-                    lang={lang}
-                    exam={exam}
-                    onBack={() => setStep('lang')}
-                />
-            )}
-        </>
+        <div className="al-page">
+            <PageHeading>
+                <Select label="Lecture language" value={lang} onChange={setLang}>
+                    <option value="hi">हिन्दी · Hindi</option><option value="en">English</option>
+                </Select>
+            </PageHeading>
+            <Panel title="Choose an exam" actions={<Query placeholder="Find your exam" value={search} onChange={setSearch} />}>
+                {matches.length ? <div className="ws-exams">
+                    {matches.map(e =>
+                        <button key={e.value} onClick={() => { setExam(e.value); setWatching(true); }}>
+                            <span><small className="ws-caption">{e.group}</small><b>{e.label}</b></span><PlayCircle />
+                        </button>)}
+                </div> : <Empty title="No matching exams">Try another name or exam group.</Empty>}
+            </Panel>
+        </div>
     );
 }

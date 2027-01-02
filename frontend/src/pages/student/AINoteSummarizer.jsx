@@ -1,11 +1,9 @@
+import ToolForm from '../../components/portal/ToolForm';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    IoAlertCircleOutline, IoCheckmarkCircleOutline, IoCopyOutline, IoChevronDownOutline, IoBulbOutline,
-    IoHelpCircleOutline, IoTimeOutline,
-} from 'react-icons/io5';
+import { IoCheckmarkCircleOutline, IoCopyOutline, IoBulbOutline, IoHelpCircleOutline } from 'react-icons/io5';
 import api from '../../utils/api';
 
 const SUBJECTS = [
@@ -88,120 +86,24 @@ const AINoteSummarizer = () => {
                 <AnimatePresence mode="wait">
 
                     {step === 'form' && (
-                        <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                            className="space-y-4">
-                            <div className="rounded-2xl overflow-hidden" style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                {/* Card accent bar */}
-                                <div style={{ height: 3, background: '#e74607', borderRadius: '12px 12px 0 0' }} />
-                                <div className="px-5 py-4 border-b" style={{ borderColor: '#d9dae0', background: '#FAFAF8' }}>
-                                    <p className="text-sm font-bold" style={{ color: '#11131e' }}>Paste Your Study Material</p>
-                                    <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>AI will summarize, extract key facts, and generate practice questions</p>
-                                </div>
-                                <div className="p-5 space-y-4">
-                                    {/* Subject */}
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Subject</label>
-                                        <div className="relative">
-                                            <select value={subject} onChange={e => setSubject(e.target.value)}
-                                                className="w-full appearance-none rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none transition-all capitalize"
-                                                style={{ background: '#FAFAF8', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                                                onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                                onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }}>
-                                                {SUBJECTS.map(s => <option key={s} value={s} className="capitalize">{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-                                            </select>
-                                            <IoChevronDownOutline size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: '#575b67' }} />
-                                        </div>
-                                        {subject === 'other' && (
-                                            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
-                                                <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>Custom Subject Name</label>
-                                                <input type="text" value={customSubject}
-                                                    onChange={e => setCustomSubject(e.target.value)}
-                                                    placeholder="e.g. Physics, Chemistry, Biology..."
-                                                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none transition-all"
-                                                    style={{ background: '#FAFAF8', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                                                    onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                                    onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
-                                            </motion.div>
-                                        )}
-                                    </div>
-
-                                    {/* Textarea */}
-                                    <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#575b67' }}>
-                                            Study Material — <span className="normal-case font-semibold" style={{ color: '#fb530e' }}>{text.length}/4000 chars</span>
-                                        </label>
-                                        <textarea ref={textareaRef} value={text}
-                                            onChange={e => setText(e.target.value)}
-                                            rows={8}
-                                            maxLength={4000}
-                                            placeholder="Paste chapter notes, textbook paragraphs, articles, or any study content here..."
-                                            className="w-full rounded-xl px-4 py-3 text-sm resize-none focus:outline-none transition-all leading-relaxed"
-                                            style={{ background: '#FAFAF8', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                                            onFocus={e => { e.target.style.borderColor = '#fb530e'; e.target.style.boxShadow = '0 0 0 3px rgba(251,83,14,0.12)'; }}
-                                            onBlur={e => { e.target.style.borderColor = '#d9dae0'; e.target.style.boxShadow = 'none'; }} />
-                                    </div>
-
-                                    {error && (
-                                        <div className="flex items-center gap-2 text-sm rounded-xl px-4 py-3" style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca' }}>
-                                            <IoAlertCircleOutline size={16} />{error}
-                                        </div>
-                                    )}
-
-                                    <button onClick={handleSummarize} disabled={text.length < 30}
-                                        className="w-full py-3.5 rounded-xl font-extrabold text-white text-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40"
-                                        style={{ background: '#e74607' }}>
-                                        Summarize with AI
-                                    </button>
-                                </div>
+                        <ToolForm key="form" title="Study material" cta="Summarise notes" submit={handleSummarize} disabled={text.trim().length < 30} error={error}
+                            history={history} loading={historyLoading} fallback="Note summary"
+                            open={item => { setResult(item); setQuizAnswers({}); setQuizRevealed({}); setStep('result'); }}>
+                            <div className="ws-fields">
+                                <label className="ws-field">Subject
+                                    <select value={subject} onChange={e => setSubject(e.target.value)}>
+                                        {SUBJECTS.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+                                    </select>
+                                </label>
+                                {subject === 'other' && <label className="ws-field">Subject name<input value={customSubject} onChange={e => setCustomSubject(e.target.value)} /></label>}
                             </div>
-
-                            {/* Recent History Card */}
-                            {historyLoading && <StudentLoading inline variant="compact" message="Loading history…" />}
-                            {!historyLoading && history.length > 0 && (
-                                <div className="rounded-2xl overflow-hidden mt-6" style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                                    <div className="px-5 py-4 border-b flex justify-between items-center" style={{ borderColor: '#d9dae0', background: '#FAFAF8' }}>
-                                        <div>
-                                            <p className="text-sm font-bold flex items-center gap-2" style={{ color: '#11131e' }}>
-                                                <IoTimeOutline style={{ color: '#fb530e' }} />
-                                                Recent Summaries
-                                            </p>
-                                            <p className="text-xs mt-0.5" style={{ color: '#575b67' }}>Click any past summary to restore and view it instantly</p>
-                                        </div>
-                                    </div>
-                                    <div className="divide-y max-h-60 overflow-y-auto" style={{ borderColor: '#d9dae0' }}>
-                                        {history.map((item, idx) => (
-                                            <button
-                                                key={item._id || idx}
-                                                type="button"
-                                                onClick={() => {
-                                                    setResult(item.payload);
-                                                    setStep('result');
-                                                }}
-                                                className="w-full text-left px-5 py-3.5 transition-colors flex justify-between items-center group"
-                                                style={{ borderColor: '#d9dae0' }}
-                                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(251,83,14,0.04)'}
-                                                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                <div className="pr-4 min-w-0 flex-1">
-                                                    <p className="text-xs font-bold truncate transition-colors" style={{ color: '#11131e' }}>
-                                                        {item.payload?.title || item.details || 'Note Summary'}
-                                                    </p>
-                                                    <p className="text-[10px] font-medium mt-1 truncate" style={{ color: '#575b67' }}>
-                                                        {new Date(item.createdAt).toLocaleString()}
-                                                    </p>
-                                                </div>
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0"
-                                                    style={{ color: '#c43c06', background: 'rgba(251,83,14,0.08)', border: '1px solid rgba(251,83,14,0.2)' }}>
-                                                    Restore
-                                                </span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </motion.div>
+                            <label className="ws-field">Your notes
+                                <textarea ref={textareaRef} value={text} rows={10} maxLength={4000} placeholder="Paste a chapter, article or your own notes…"
+                                    onChange={e => setText(e.target.value)} />
+                                <span className="ws-row ws-caption"><span>At least 30 characters</span><span>{text.length} / 4,000</span></span>
+                            </label>
+                        </ToolForm>
                     )}
-
                     {step === 'loading' && (
                         <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="al-card p-6">
                             <p className="text-lg font-bold mb-5">Summarising your notes…</p>
@@ -211,7 +113,7 @@ const AINoteSummarizer = () => {
 
                     {step === 'result' && result && (
                         <motion.div key="result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            className="space-y-4">
+                            className="ws-results ws-stack">
 
                             {/* Title + Summary */}
                             <div className="rounded-2xl overflow-hidden" style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
