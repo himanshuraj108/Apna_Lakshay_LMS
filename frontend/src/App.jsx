@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import { useEffect, lazy, Suspense, useRef, Component } from 'react';
 import { useAuth } from './context/AuthContext';
 import StudentWorkspace from './components/portal/StudentWorkspace';
+import { LibraryLoading } from './components/public/LibraryPage';
 import { StudentStartup } from './components/portal/StudentLoading';
 import ProtectedRoute from './components/ProtectedRoute';
 import SubAdminPinGuard from './components/admin/SubAdminPinGuard';
@@ -290,7 +291,8 @@ function App() {
     }, [systemStatus, loading, user, location.pathname, navigate]);
 
     const studentRoute = /^\/student(?:\/|$)/.test(location.pathname);
-    const startup = studentRoute ? <StudentStartup /> : null;
+    const libraryRoute = ['/', '/login', '/public-seats', '/location', '/contact', '/privacy', '/terms'].includes(location.pathname);
+    const startup = studentRoute ? <StudentStartup /> : libraryRoute ? <LibraryLoading path={location.pathname} /> : null;
     if (loading) {
         return startup;
     }
@@ -309,6 +311,7 @@ function App() {
                     <Route path="/maintenance" element={<MaintenancePage />} />
                     <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/terms" element={<TermsOfService />} />
+                    <Route path="/location" element={<ContactAdmin map />} />
                     <Route path="/contact" element={<ContactAdmin />} />
                     <Route path="/pending-allocation" element={<AccessDeniedPending />} />
                     <Route path="/office/attendance" element={<SecurityAttendance />} />

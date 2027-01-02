@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { DoorOpen, Fan, Snowflake, X } from 'lucide-react';
 import { Badge, Empty } from './WorkspaceUI';
 import { seatStatus, shiftPrice, shiftStatus } from './seatAvailability';
@@ -6,9 +6,9 @@ import { seatStatus, shiftPrice, shiftStatus } from './seatAvailability';
 const walls = ['north', 'west', 'east', 'south'];
 const tones = { Available: 'good', Partial: 'warn', Occupied: 'bad', Unavailable: '' };
 
-export function SeatDetails({ seat, shifts, close }) {
+export function SeatDetails({ seat, shifts, close, children }) {
     const ref = useRef(null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const dialog = ref.current;
         dialog.showModal();
         return () => dialog.close();
@@ -35,17 +35,18 @@ export function SeatDetails({ seat, shifts, close }) {
                         </div>
                     </div>;
                 })}</div> : <Empty title="Shift details unavailable" />}
+                {children}
             </div>
         </dialog>
     );
 }
 
-export default function RoomPlan({ room, shifts, onSelect, assigned = [] }) {
-    const desks = room.seats.filter(s => s && typeof s === 'object');
+export default function RoomPlan({ room, shifts, onSelect, assigned = [], statusFor, legend }) {
+    const desks = (room.seats || []).filter(s => s && typeof s === 'object');
     if (!desks.length) return <Empty title="No desks to display" />;
     const desk = seat => {
         const mine = assigned.some(value => String(value) === String(seat.number));
-        const status = mine ? 'Your seat' : seatStatus(seat, shifts);
+        const status = mine ? 'Your seat' : (statusFor?.(seat) ?? seatStatus(seat, shifts));
         const label = 'Seat ' + seat.number + ', ' + status;
         const style = 'ws-desk ' + (mine ? 'mine' : tones[status]);
         return onSelect ? (
@@ -79,10 +80,10 @@ export default function RoomPlan({ room, shifts, onSelect, assigned = [] }) {
                 </div>
             </div>
         </div>
-        <div className="ws-actions ws-map-key">
+        {legend ?? <div className="ws-actions ws-map-key">
             {assigned.length > 0 && <Badge tone="info">Your seat</Badge>}
             <Badge tone="good">Available</Badge><Badge tone="warn">Partial</Badge><Badge tone="bad">Occupied</Badge>
             {onSelect && <span className="ws-caption">Select a desk for shifts and prices.</span>}
-        </div>
+        </div>}
     </>;
 }
