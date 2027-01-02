@@ -113,11 +113,6 @@ const Profile = () => {
 
     useEffect(() => {
         const queryParams = new URLSearchParams(location.search);
-        if (location.hash === '#id-card' && profile) {
-            setTab('details');
-            const frame = requestAnimationFrame(() => document.getElementById('id-card')?.scrollIntoView({ block: 'center' }));
-            return () => cancelAnimationFrame(frame);
-        }
         if (queryParams.get('focus') === 'examTarget') {
             setTab('details');
             if (profile) {
@@ -133,7 +128,7 @@ const Profile = () => {
                 return () => clearTimeout(timer);
             }
         }
-    }, [location.search, location.hash, profile]);
+    }, [location.search, profile]);
 
     const fetchProfile = async () => {
         try {
@@ -427,16 +422,15 @@ const Profile = () => {
 
                 <div className="ws-layout ws-details">
 
-                    <Panel className="ws-id"><h2 className="ws-title">Digital ID</h2>
-                    <motion.div id="id-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                    <Panel className="ws-id"><h2 className="ws-title">Profile card</h2>
+                    <motion.div id="profile-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                         className="flex flex-col items-center"
                         style={{ perspective: '1000px' }}
                     >
                         <style>{`
-                            .id-card-wrap { width: min(100%, 300px); height: 184px; position: relative; cursor: pointer; }
-                            .id-card-wrap:hover .id-card-inner { box-shadow: 0 10px 24px rgba(20,30,50,0.19); }
-                            .id-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.4,0.2,0.2,1), box-shadow 0.3s; border-radius: 14px; box-shadow: 0 6px 15px rgba(20,30,50,0.14); }
-                            @media (prefers-reduced-motion: reduce) { .id-card-inner { transition: none; } }
+                            .id-card-wrap { width: 280px; height: 175px; position: relative; cursor: pointer; }
+                            .id-card-wrap:hover .id-card-inner { box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+                            .id-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.4,0.2,0.2,1), box-shadow 0.3s; border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.28); }
                             .id-card-inner.flipped { transform: rotateY(180deg); }
                             .id-card-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
                             .id-card-back { transform: rotateY(180deg); }
@@ -457,8 +451,8 @@ const Profile = () => {
                                     {/* Header */}
                                     <div style={{ position:'absolute', top:'10px', left:'12px', right:'12px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                                         <div>
-                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHAY</p>
-                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
+                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHYA</p>
+                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
                                         </div>
                                         <div style={{ width:'22px', height:'22px', borderRadius:'6px', background:'linear-gradient(135deg,#fb530e,#FB923C)', display:'flex', alignItems:'center', justifyContent:'center' }}>
                                             <IoShieldCheckmark size={12} style={{ color:'#fff' }} />
@@ -473,18 +467,18 @@ const Profile = () => {
                                                 {imgSrc && failedAvatar !== imgSrc ? (
                                                     <img src={imgSrc} onError={() => setFailedAvatar(imgSrc)} alt={profile?.name} className="w-full h-full object-cover" crossOrigin="anonymous" />
                                                 ) : (
-                                                    <strong className="text-white">{initials}</strong>
+                                                    <IoPerson size={18} style={{ color:'#fff' }} />
                                                 )}
                                             </div>
-                                            <p style={{ fontSize:'11px', fontWeight:900, color:'#ffffff', letterSpacing:'0.04em', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.name}</p>
-                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:'0 0 3px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.email}</p>
-                                            <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:0, fontFamily:'monospace', letterSpacing:'0.08em' }}>
+                                            <p style={{ fontSize:'9px', fontWeight:900, color:'#ffffff', letterSpacing:'0.04em', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.name}</p>
+                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:'0 0 3px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.email}</p>
+                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.35)', margin:0, fontFamily:'monospace', letterSpacing:'0.08em' }}>
                                                 AL-{(profile?._id || profile?.id || '').slice(-6).toUpperCase()}
                                             </p>
                                             {/* Status badge */}
                                             <div style={{ display:'inline-flex', alignItems:'center', gap:'4px', background: !profile?.isActive ? 'rgba(248,113,113,0.12)' : isTemporary ? 'rgba(245,158,11,0.15)' : 'rgba(74,222,128,0.12)', border:`1px solid ${!profile?.isActive ? 'rgba(248,113,113,0.35)' : isTemporary ? 'rgba(245,158,11,0.45)' : 'rgba(74,222,128,0.35)'}`, borderRadius:'99px', padding:'2px 7px', marginTop:'5px' }}>
                                                 <span style={{ width:'5px', height:'5px', borderRadius:'50%', background: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', display:'inline-block', boxShadow: profile?.isActive ? `0 0 5px ${isTemporary ? '#f59e0b' : '#4ade80'}` : 'none' }} />
-                                                <span style={{ fontSize:'8px', fontWeight:800, color: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', textTransform:'uppercase', letterSpacing:'0.06em' }}>
+                                                <span style={{ fontSize:'6px', fontWeight:800, color: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', textTransform:'uppercase', letterSpacing:'0.06em' }}>
                                                     {!profile?.isActive ? 'Inactive' : isTemporary ? 'Active (Temp)' : 'Active'}
                                                 </span>
                                             </div>
@@ -514,13 +508,13 @@ const Profile = () => {
 
                                     {/* Bottom row */}
                                     <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.4)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>
+                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.4)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>
                                             {(profile?.seat || isTemporary) 
                                                 ? `Seat: ${profile.seatNumber || profile.seat?.number || profile.tempAssignments?.[0]?.seat?.number || 'Temp'} ${isTemporary ? '(TEMPORARY)' : ''}`
                                                 : 'No Seat Assigned'
                                             }
                                         </span>
-                                        <span style={{ fontSize:'8px', color:'rgba(255,140,0,0.65)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>TAP TO FLIP →</span>
+                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.65)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>TAP TO FLIP →</span>
                                     </div>
                                 </div>
 
@@ -534,13 +528,13 @@ const Profile = () => {
                                     <div style={{ position:'absolute', top:'16px', left:0, right:0, height:'22px', background:'linear-gradient(to bottom,#111,#000)', boxShadow:'inset 0 2px 4px rgba(0,0,0,0.8)' }} />
 
                                     {/* Tap back hint */}
-                                    <div style={{ position:'absolute', top:'6px', right:'10px', fontSize:'8px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>← TAP TO FLIP BACK</div>
+                                    <div style={{ position:'absolute', top:'6px', right:'10px', fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>← TAP TO FLIP BACK</div>
 
                                     {/* Rules content */}
                                     <div style={{ position:'absolute', top:'44px', left:'12px', right:'12px', bottom:'24px', overflow:'hidden' }}>
                                         <div style={{ display:'flex', alignItems:'center', gap:'5px', marginBottom:'7px' }}>
                                             <IoQrCode size={9} style={{ color:'#fb530e', flexShrink:0 }} />
-                                            <span style={{ fontSize:'8px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
+                                            <span style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
                                         </div>
                                         {[
                                             { icon: <IoFlash size={10} style={{ color: '#fb530e' }} />, title:'Daily Streak', desc:'Check-in daily to keep your streak alive.' },
@@ -551,8 +545,8 @@ const Profile = () => {
                                             <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:'5px', marginBottom:'5px' }}>
                                                 <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:'1px' }}>{item.icon}</span>
                                                 <div>
-                                                    <p style={{ fontSize:'8px', fontWeight:900, color:'#ffffff', margin:'0 0 1px', letterSpacing:'0.03em' }}>{item.title}</p>
-                                                    <p style={{ fontSize:'8px', color:'rgba(255,255,255,0.8)', margin:0, lineHeight:1.4 }}>{item.desc}</p>
+                                                    <p style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', margin:'0 0 1px', letterSpacing:'0.03em' }}>{item.title}</p>
+                                                    <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:0, lineHeight:1.4 }}>{item.desc}</p>
                                                 </div>
                                             </div>
                                         ))}
@@ -560,22 +554,15 @@ const Profile = () => {
 
                                     {/* Bottom bar */}
                                     <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'8px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>APNA LAKSHAY LMS</span>
-                                        <span style={{ fontSize:'8px', color:'rgba(255,140,0,0.6)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>COMPETE &amp; EXCEL</span>
+                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>APNA LAKSHYA LMS</span>
+                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.6)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>COMPETE &amp; EXCEL</span>
                                     </div>
                                 </div>
 
                             </div>
                         </div>
 
-                        <div className="ws-actions mt-4">
-                            <button className="ws-btn" onClick={() => setIsCardFlipped(f => !f)}>
-                                {isCardFlipped ? 'Show front' : 'Flip card'}
-                            </button>
-                            {profile?.isActive && (profile?.seat || isTemporary) && (
-                                <button className="ws-btn" onClick={() => setShowQrZoom(true)}><IoQrCode />Expand QR</button>
-                            )}
-                        </div>
+                        <p className="text-xs mt-3 text-gray-400">Tap card to flip · Tap QR to zoom</p>
                     </motion.div>
                     </Panel>
                     <Panel title="Personal details" className="ws-account">
@@ -1129,7 +1116,7 @@ const Profile = () => {
                                 <IoQrCode size={15} style={{ color:'#fff' }} />
                             </div>
                             <div style={{ flex:1 }}>
-                                <p style={{ fontSize:'12px',fontWeight:900,color:'#ffffff',letterSpacing:'0.08em',textTransform:'uppercase',margin:0 }}>Digital ID</p>
+                                <p style={{ fontSize:'12px',fontWeight:900,color:'#ffffff',letterSpacing:'0.08em',textTransform:'uppercase',margin:0 }}>Entry QR code</p>
                                 <p style={{ fontSize:'9px',color:'rgba(255,255,255,0.45)',fontWeight:600,margin:0 }}>Scan for Entry / Exit</p>
                             </div>
                             <button onClick={() => setShowQrZoom(false)} style={{ background:'rgba(255,255,255,0.08)',border:'none',borderRadius:'50%',width:'28px',height:'28px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'rgba(255,255,255,0.6)',flexShrink:0 }}>

@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { StudentStartup, StudentLoading } from '../../components/portal/StudentLoading';
 import IDCard from '../../components/dashboard/IDCard';
+import { membership, studentForIDCard } from '../../components/portal/studentIdentity';
 import api from '../../utils/api';
 import {
     IoCalendarOutline, IoCashOutline, IoBookOutline, IoNotificationsOutline, IoPersonOutline,
@@ -244,18 +245,7 @@ const StudentDashboard = () => {
     const [directMarkLoading, setDirectMarkLoading]   = useState(false);
     const { t, language } = useLanguage();
     const isActive = user?.isActive;
-    const isWaiting = user?.studentType === 'waitingList'
-        || dashboardData?.studentType === 'waitingList'
-        || dashboardData?.user?.studentType === 'waitingList';
-    const isWalkin = !isWaiting && (
-        user?.studentType === 'walkin'
-        || dashboardData?.studentType === 'walkin'
-        || dashboardData?.user?.studentType === 'walkin'
-        || Boolean(user?.flexShift?.startTime)
-        || Boolean(dashboardData?.flexShift?.startTime)
-        || Boolean(dashboardData?.user?.flexShift?.startTime)
-    );
-    const flexShift = user?.flexShift || dashboardData?.flexShift || dashboardData?.user?.flexShift;
+    const { isWaiting, isWalkin, flexShift } = membership(user, dashboardData);
     const occupiedFlexSeat = dashboardData?.todayWalkin?.number
         ? dashboardData.todayWalkin
         : (dashboardData?.seat?.isWalkinClaim || dashboardData?.seat?.walkinRequestId ? dashboardData.seat : null);
@@ -1005,28 +995,7 @@ const StudentDashboard = () => {
     return (
         <div className="min-h-screen bg-[#f8f8f9]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
             <AnimatePresence>
-                {showIDCard && <IDCard student={{
-                    ...user,
-                    isActive,
-                    mobile: user?.mobile || dashboardData?.mobile || dashboardData?.studentMobile || '',
-                    registrationSource: dashboardData?.registrationSource,
-                    seat: dashboardData?.seat,
-                    seatNumber: dashboardData?.seat?.number,
-                    roomId: dashboardData?.seat?.roomId,
-                    room: dashboardData?.seat?.room,
-                    shift: dashboardData?.seat?.shift || ((isWalkin || isWaiting) ? (user?.flexShift?.label || `${user?.flexShift?.startTime}–${user?.flexShift?.endTime}`) : null),
-                    shifts: dashboardData?.seat?.shifts,
-                    shiftDetails: dashboardData?.seat?.shiftDetails || ((isWalkin || isWaiting) && user?.flexShift?.startTime ? { startTime: user.flexShift.startTime, endTime: user.flexShift.endTime } : null),
-                    studentType: isWaiting ? 'waitingList' : isWalkin ? 'walkin' : (user?.studentType || dashboardData?.studentType || 'regular'),
-                    flexShift: user?.flexShift || dashboardData?.flexShift,
-                    isTemporary: Boolean(dashboardData?.seat?.isTemporary || dashboardData?.tempAssignments?.length > 0),
-                    isTemporarySeat: Boolean(dashboardData?.seat?.isTemporary || dashboardData?.tempAssignments?.length > 0),
-                    tempAssignments: dashboardData?.tempAssignments?.map(ta => ({
-                        seat: { number: ta.seatNumber, room: { roomId: ta.room, name: ta.room }, floor: { name: ta.floor } },
-                        shift: { name: ta.shiftName, startTime: ta.startTime, endTime: ta.endTime },
-                        note: ta.note
-                    }))
-                }} onClose={() => setShowIDCard(false)} />}
+                {showIDCard && <IDCard student={studentForIDCard(user, dashboardData)} onClose={() => setShowIDCard(false)} />}
                 {showNewspaper && <NewspaperModal onClose={() => setShowNewspaper(false)} />}
 
                 {/* ── Manual Attendance Modal (PIN or Direct) ── */}

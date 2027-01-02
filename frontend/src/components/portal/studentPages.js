@@ -7,7 +7,7 @@ export const studentPages = {
     attendance: ['Attendance', 'Review your check-ins and study patterns.', 'stats'],
     fees: ['Fees', 'Track payments and download receipts.', 'stats'],
     notifications: ['Notifications', 'Updates from your library.', 'list'],
-    profile: ['My profile', 'Manage your details, exam target and digital ID.', 'split'],
+    profile: ['My profile', 'Manage your details, exam target and profile card.', 'split'],
     wallet: ['Wallet', 'Review your balance and transactions.', 'stats'],
     report: ['Monthly report', 'Your attendance and study progress by month.', 'stats'],
     planner: ['Study planner', 'Organise tasks and track your study goals.', 'split'],
