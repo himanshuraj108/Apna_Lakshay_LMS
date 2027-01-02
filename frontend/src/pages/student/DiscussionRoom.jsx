@@ -3,13 +3,11 @@ import { Tabs, Empty, Badge } from '../../components/portal/WorkspaceUI';
 import { MessageSquare, Plus, Users, UserRound, Settings2 } from 'lucide-react';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     IoArrowBack, IoSend, IoAttach, IoClose, IoCloudDownload, IoEllipsisVertical, IoTrash, IoEyeOff, IoSkull,
     IoLockClosed, IoBan,
 } from 'react-icons/io5';
-import Button from '../../components/ui/Button';
 import api from '../../utils/api';
 import { useSocket } from '../../hooks/useSocket';
 import { useAuth } from '../../context/AuthContext';
@@ -681,28 +679,6 @@ const DiscussionRoom = () => {
         const memberIds = currentRoom.participants?.map(p => p._id) || [];
         return students.filter(s => !memberIds.includes(s._id));
     };
-
-    // Access Control Check
-    // If user is inactive, they should see "Pending Allocation" screen in dashboard, 
-    // but here we specifically want to block inactive users from chat.
-    // However, the issue reported is "active" users seeing this.
-    // Ensure we are checking the correct property.
-    if (user && user.isActive === false) {
-        return (
-            <div className="min-h-screen p-4 flex items-center justify-center bg-gray-50">
-                <div className="max-w-md w-full text-center p-8 bg-white rounded-2xl border border-gray-200 shadow-xl">
-                    <div className="w-20 h-20 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <IoBan size={40} className="text-red-500" />
-                    </div>
-                    <h1 className="text-2xl font-bold mb-2 text-gray-900">Chat Access Disabled</h1>
-                    <p className="text-gray-500 mb-6">Discussion Room access is reserved for active members only.</p>
-                    <Link to="/student">
-                        <Button variant="secondary" className="w-full">Back to Dashboard</Button>
-                    </Link>
-                </div>
-            </div>
-        );
-    }
 
     // Viewport Management for Mobile "App-Like" Feel
     useEffect(() => {

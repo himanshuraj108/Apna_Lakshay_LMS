@@ -395,6 +395,7 @@ exports.getMe = async (req, res) => {
             studentId: user.studentId,
             role: user.role,
             isActive: user.isActive,
+            inactivationStatus: user.inactivationStatus,
             profileImage: user.profileImage,
             createdAt: user.createdAt,
             registrationSource: user.registrationSource, // Required for status logic

@@ -98,7 +98,7 @@ function Metrics({ data, streak, onHolidays }) {
     );
 }
 
-export default function Overview({ name, minutes, desks, today, data, streak, attendance, onHolidays,
+export default function Overview({ name, minutes, desks, today, data, streak, pending, attendance, onHolidays,
     planner, challenge, resources, children }) {
     const { language } = useLanguage();
     const greeting = minutes < 720 ? 'Good morning' : minutes < 1020 ? 'Good afternoon' : 'Good evening';
@@ -117,7 +117,9 @@ export default function Overview({ name, minutes, desks, today, data, streak, at
                     ))}
                 </div>
                 <div className="al-actions">
-                    <AttendanceButton {...attendance} />
+                    {pending
+                        ? <Link to="/pending-allocation" className="al-button">Check allocation <ArrowRight /></Link>
+                        : <AttendanceButton {...attendance} />}
                     <Link to="/student/view-seats">View seat map <ArrowRight /></Link>
                 </div>
             </section>

@@ -6,6 +6,8 @@ import api from '../../utils/api';
 import PortalShell from './PortalShell';
 import { StudentLoading, StudentIDLoading } from './StudentLoading';
 import { studentPages, studentPath, sectionFor } from './studentPages';
+import MembershipStatus from '../student/MembershipStatus';
+import { studentStatus } from './studentStatus';
 import './workspace.css';
 
 export const NotificationContext = createContext(null);
@@ -77,6 +79,11 @@ export default function StudentWorkspace({ children }) {
         setShowIDCard(false);
         if (bookmarked) navigate({ pathname, search }, { replace: true });
     };
+    // Keep restricted pages from starting chat connections or requesting study data.
+    if (user.role === 'student' && user.isActive === false &&
+        ['seat', 'attendance', 'chat', 'planner', 'doubt'].includes(path)) {
+        return <MembershipStatus status={studentStatus(user)} back />;
+    }
     return (
         <>
             <PortalShell title={studentPages[path]?.[0]} view={sectionFor(path)} user={user}

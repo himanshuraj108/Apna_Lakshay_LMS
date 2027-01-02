@@ -5,30 +5,13 @@ import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import MembershipStatus from '../../components/student/MembershipStatus';
+import { studentStatus } from '../../components/portal/studentStatus';
 import useShifts from '../../hooks/useShifts';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import { IoLocationOutline, IoTimeOutline, IoSadOutline, IoDesktopOutline } from 'react-icons/io5';
 import RoomPlan from '../../components/portal/RoomPlan';
 import { shiftPrice } from '../../components/portal/seatAvailability';
-
-/* ─── Background ─────────────────────────────────────────────────── */
-
-/* ─── Detail chip ──────────────────────────────────────────────────── */
-const DetailChip = ({ icon: Icon, label, value, accentColor }) => (
-    <div className="relative flex items-center gap-3.5 rounded-2xl overflow-hidden"
-        style={{ padding: '14px 16px', background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-        <div className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full" style={{ background: accentColor }} />
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${accentColor}18` }}>
-            <Icon size={17} style={{ color: accentColor }} />
-        </div>
-        <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider mb-0.5" style={{ color: '#575b67' }}>{label}</p>
-            <p className="font-bold text-sm truncate" style={{ color: '#11131e' }}>{value}</p>
-        </div>
-    </div>
-);
 
 const MySeat = () => {
     const { ask, notify } = useStudentPrompt();
@@ -44,8 +27,9 @@ const MySeat = () => {
         try {
             const response = await api.get('/student/seat');
             setSeatData(response.data);
-        } catch (error) { console.error('Error fetching seat:', error); }
-        finally { setLoading(false); }
+        } catch {
+            setSeatData(null);
+        } finally { setLoading(false); }
     };
 
     const handleReleaseSeat = async () => {
@@ -63,172 +47,19 @@ const MySeat = () => {
 
     if (loading) return <StudentLoading />;
 
-    const flexShift = seatData?.flexShift || user?.flexShift;
-    const isWaiting = seatData?.isWaiting || user?.studentType === 'waitingList' || seatData?.studentType === 'waitingList';
-    const isWalkin = !isWaiting && (seatData?.isWalkin || user?.studentType === 'walkin' || Boolean(flexShift?.startTime));
+    if (!seatData) return <div className="al-page">
+        <PageHeading />
+        <div className="al-notice" role="alert">
+            Could not load your seat details.
+            <button onClick={() => { setLoading(true); fetchSeatData(); }}>Try again</button>
+        </div>
+    </div>;
 
-    /* ── No seat ─────────────────────────────────────────────────── */
-    if (!seatData?.seat && (!seatData?.tempAssignments || seatData.tempAssignments.length === 0)) {
-        if (isWaiting) {
-            const shiftTimeStr = flexShift?.startTime && flexShift?.endTime
-                ? `${flexShift.startTime} – ${flexShift.endTime}`
-                : '';
-            return (
-                <div>
-                    <div className="al-page al-reading">
-                        <PageHeading />
-                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            className="p-8 rounded-2xl relative overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(124,58,237,0.08)' }}>
-                            <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, #6d28d9, #8b5cf6)' }} />
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs"
-                                    style={{ background: 'linear-gradient(135deg, #6d28d9, #8b5cf6)', color: '#FFFFFF' }}>
-                                    <IoTimeOutline size={24} />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h2 className="text-xl font-black text-[#11131e]">Waiting List Queue</h2>
-                                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 border border-purple-200">
-                                            In Queue
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-stone-500 mt-0.5">Awaiting Physical Desk Vacancy</p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                                <DetailChip
-                                    icon={IoTimeOutline}
-                                    label="Demanded Timing"
-                                    value={shiftTimeStr ? `${flexShift?.label ? `${flexShift.label}: ` : ''}${shiftTimeStr}` : 'Preferred Shift'}
-                                    accentColor="#7C3AED"
-                                />
-                                <DetailChip
-                                    icon={IoLocationOutline}
-                                    label="Desk Status"
-                                    value="Awaiting Allotment"
-                                    accentColor="#6D28D9"
-                                />
-                            </div>
-
-                            <div className="p-4 rounded-xl mb-6" style={{ background: '#F5F3FF', border: '1px solid #DDD6FE' }}>
-                                <p className="text-xs font-semibold text-purple-950 leading-relaxed">
-                                    Your application is currently on the waiting list. Library administration will assign your physical desk and shift as soon as a vacancy is available.
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row gap-3">
-                                <Link to="/student/find-seat" className="flex-1">
-                                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 cursor-pointer shadow-md"
-                                        style={{ background: 'linear-gradient(135deg, #6d28d9, #8b5cf6)' }}>
-                                        <IoDesktopOutline size={16} />
-                                        <span>Find a Seat</span>
-                                    </motion.button>
-                                </Link>
-                                <Link to="/student" className="flex-1">
-                                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                                        style={{ background: '#FFFFFF', border: '1.5px solid #DDD6FE', color: '#6D28D9' }}>
-                                        <span>Dashboard</span>
-                                    </motion.button>
-                                </Link>
-                            </div>
-                        </motion.div>
-                    </div>
-                </div>
-            );
-        }
-        if (isWalkin) {
-            const shiftTimeStr = flexShift?.startTime && flexShift?.endTime
-                ? `${flexShift.startTime} – ${flexShift.endTime}`
-                : '';
-            return (
-                <div>
-                    <div className="al-page al-reading">
-                        <PageHeading />
-                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            className="p-8 rounded-2xl relative overflow-hidden"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                            <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, #fb530e, #c43c06)' }} />
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs"
-                                    style={{ background: '#e74607', color: '#FFFFFF' }}>
-                                    <IoDesktopOutline size={24} />
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h2 className="text-xl font-black text-[#11131e]">Flexible Seating</h2>
-                                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 border border-orange-200">
-                                            Flex Scholar
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-stone-500 mt-0.5">Open Seating Membership</p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                                <DetailChip
-                                    icon={IoTimeOutline}
-                                    label="Allowed Hours"
-                                    value={shiftTimeStr ? `${flexShift.label ? `${flexShift.label}: ` : ''}${shiftTimeStr}` : 'Demanded Window'}
-                                    accentColor="#c43c06"
-                                />
-                                <DetailChip
-                                    icon={IoLocationOutline}
-                                    label="Desk Space"
-                                    value="Any Available Desk"
-                                    accentColor="#10B981"
-                                />
-                            </div>
-
-                            <div className="p-4 rounded-xl mb-6" style={{ background: '#f8f8f9', border: '1px solid #ffd1b9' }}>
-                                <p className="text-xs font-semibold text-orange-950 leading-relaxed">
-                                    You have a flexible seating allotment. You can choose any unoccupied desk during your allotted shift time.
-                                </p>
-                            </div>
-
-                            <Link to="/student/find-seat">
-                                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                    className="w-full py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 cursor-pointer shadow-md"
-                                    style={{ background: '#e74607' }}>
-                                    <IoDesktopOutline size={16} />
-                                    <span>Find a Seat</span>
-                                </motion.button>
-                            </Link>
-                        </motion.div>
-                    </div>
-                </div>
-            );
-        }
-
-        return (
-            <div>
-                <div className="al-page al-reading">
-                    <PageHeading />
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                        className="text-center py-16 px-6 rounded-2xl"
-                        style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                        <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                            style={{ background: '#FEF3C7' }}>
-                            <IoSadOutline size={30} style={{ color: '#F59E0B' }} />
-                        </div>
-                        <h2 className="text-xl font-bold mb-2" style={{ color: '#11131e' }}>No Seat Assigned</h2>
-                        <p className="text-sm mb-6" style={{ color: '#575b67' }}>Contact admin to get a seat allocated or search for open desks.</p>
-                        <Link to="/student/find-seat">
-                            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                className="px-6 py-3 rounded-xl font-bold text-sm text-white inline-flex items-center justify-center gap-2 cursor-pointer shadow-md"
-                                style={{ background: '#e74607' }}>
-                                <IoDesktopOutline size={16} />
-                                <span>Find a Seat</span>
-                            </motion.button>
-                        </Link>
-                    </motion.div>
-                </div>
-            </div>
-        );
-    }
+    const status = studentStatus(user, seatData);
+    if (status !== 'assigned') return <div className="al-page">
+        <PageHeading />
+        <MembershipStatus status={status} shift={seatData.flexShift} embedded />
+    </div>;
 
     const displaySeats = [];
     if (seatData.seat && !seatData.seat.isTemporary && (seatData.seat.shifts?.length > 0 || (seatData.seat.shift && seatData.seat.shift !== 'N/A'))) {

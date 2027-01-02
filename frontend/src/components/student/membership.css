@@ -1,0 +1,94 @@
+.ms-page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #f6f7f9;
+    padding: 0 clamp(16px, 4vw, 64px) clamp(24px, 5vh, 60px);
+}
+.ms-top, .ms-page .ms-panel { width: min(100%, 1030px); margin-inline: auto; }
+.ms-top { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; gap: 10px; }
+.ms-top .al-brand { font-size: clamp(20px, 2.2vw, 26px); }
+.ms-top button, .ms-student a, .ms-action, .ms-label {
+    display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; font-weight: 700;
+}
+.ms-top button { color: #444e60; min-height: 44px; }
+.ms-top button:hover, .ms-student a:hover { color: var(--link); text-decoration: underline; }
+.ms-panel { container-type: inline-size; min-width: 0; }
+.ms-page .ms-panel { margin-block: auto; }
+.ms-card {
+    --inset: clamp(24px, 4cqi, 44px);
+    --muted: #566071;
+    color: #162031; border: 1px solid #dfe3e9; border-radius: 22px;
+    background: white; overflow: hidden; font-size: 15px; line-height: 1.5; box-shadow: 0 8px 30px #13233306;
+}
+.ms-hero {
+    background: #fff2de; isolation: isolate; position: relative; padding: 32px var(--inset);
+    display: flex; align-items: center; min-height: 232px;
+}
+.ms-hero::before {
+    position: absolute; content: ''; inset: 0 0 0 49%; z-index: -1;
+    background: url('../portal/art/study.webp') 53% center / cover no-repeat;
+    mask-image: linear-gradient(to right, transparent, #000 34%);
+}
+.ms-hero > div { width: 50%; }
+.ms-label { text-transform: uppercase; color: #9b360f; font-size: 12px; font-weight: 800; letter-spacing: .105em; }
+.ms-label svg.lucide { width: 18px; height: 18px; stroke-width: 2; }
+.ms-hero :is(h1,h2) { font-size: clamp(32px, 4.3cqi, 45px); line-height: 1.07; font-weight: 850; letter-spacing: -.05em; margin: 10px 0 12px; text-wrap: balance; }
+.ms-hero p { max-width: 41ch; font-size: 16px; color: #46434a; font-weight: 500; }
+.ms-body { display: grid; grid-template-columns: 1.24fr 1fr; padding: 30px var(--inset); gap: var(--inset); }
+.ms-card .ms-subtitle { font-size: 19px; font-weight: 800; letter-spacing: -.035em; margin: 0 0 18px; }
+.ms-steps li { display: flex; gap: 14px; position: relative; }
+.ms-steps li + li { margin-top: 20px; }
+.ms-steps li > span { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #5c6676; background: #edf0f5; font-weight: 700; }
+.ms-steps li:first-child > span { background: #def6ec; color: #0d7555; }
+.ms-steps li[aria-current] > span { color: #b73c06; background: #ffeadb; }
+.ms-steps li > span svg.lucide { width: 17px; height: 17px; stroke-width: 2.4; }
+.ms-steps li:not(:last-child)::before { content: ''; position: absolute; top: 36px; bottom: -16px; left: 15px; width: 2px; background: #e7ebf1; }
+.ms-steps strong { font-size: 16px; }
+.ms-steps p { color: var(--muted); margin-top: 2px; }
+.ms-student { min-width: 0; padding-left: var(--inset); border-left: 1px solid #e2e6ec; }
+.ms-student dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.ms-student dl > div:first-child { padding-top: 0; }
+.ms-student dl > div + div { border-top: 1px solid #edf0f4; }
+.ms-student dt { color: var(--muted); flex: none; }
+.ms-student dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.ms-student a { color: var(--link); min-height: 40px; margin-top: 4px; }
+.ms-actions { border-top: 1px solid #e2e6ec; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 20px var(--inset); }
+.ms-action { padding: 12px 18px; line-height: 1.3; min-height: 46px; border: 1px solid #d5dae1; border-radius: 11px; }
+.ms-action:hover { background: #f5f6f8; }
+.ms-action:first-child { margin-right: auto; }
+.ms-action.primary { order: 1; color: white; background: #c34108; border-color: transparent; }
+.ms-action.primary:hover { background: #a53406; }
+@container (max-width: 720px) {
+    .ms-card {
+        --inset: clamp(16px, 5cqi, 26px);
+        display: flex; flex-direction: column; border-radius: 16px;
+        reading-flow: flex-visual;
+    }
+    .ms-hero {
+        --scene: clamp(88px, 30cqi, 150px);
+        padding: calc(var(--scene) + var(--inset)) var(--inset) var(--inset);
+        min-height: 0;
+    }
+    .ms-hero > div { width: 100%; }
+    .ms-hero::before {
+        inset: 0 0 auto; height: var(--scene); background-position: center 68%; mask-image: none;
+    }
+    .ms-hero :is(h1,h2) { font-size: clamp(26px, 7.6cqi, 34px); margin: 6px 0 8px; }
+    .ms-hero p { font-size: 15px; max-width: none; }
+    .ms-body { order: 1; grid-template-columns: minmax(0,1fr); padding-block: var(--inset); }
+    .ms-card .ms-subtitle { margin-bottom: 14px; font-size: 18px; }
+    .ms-steps li { gap: 11px; }
+    .ms-steps p { font-size: 14px; }
+    .ms-student { padding: var(--inset) 0 0; border: 0; border-top: 1px solid #e2e6ec; }
+    .ms-actions {
+        padding: var(--inset); gap: 10px; border-top: 0; border-bottom: 1px solid #e2e6ec;
+        reading-flow: flex-visual;
+    }
+    .ms-action { flex: 1 1 auto; padding-inline: 10px; font-size: 14px; }
+    .ms-action.primary { flex-basis: 100%; order: -1; }
+}
+@media (max-width: 720px) {
+    .ms-top { padding: 12px 0; }
+    .ms-top button { font-size: 14px; }
+}

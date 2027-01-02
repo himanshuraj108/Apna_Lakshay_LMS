@@ -153,8 +153,10 @@
 .al-actions { margin-top: .5em; gap: .6em 1.25em; }
 .al-actions a { gap: .55em; font-weight: 800; }
 .al-actions a svg.lucide { width: 1.14em; }
-.al-actions a:hover, .al-desks a:hover { color: var(--link); }
+.al-actions a:not(.al-button):hover, .al-desks a:hover { color: var(--link); }
 .al-actions .al-button { font-size: 1.12em; }
+.al-actions a.al-button { background: #c34108; color: white; }
+.al-actions a.al-button:hover { background: #a53406; }
 .al-drawer { color: var(--ink); border: none; padding: 0; }
 body:has(.al-ui dialog[open]) { overflow: hidden; }
 .al-notice {
@@ -356,7 +358,7 @@ body:has(.al-ui dialog[open]) { overflow: hidden; }
     .al-desks span { font-size: .92em; font-weight: 600; }
     .al-hero .al-actions { width: 100%; gap: 8px; margin-top: .2em; font-size: 14px; }
     .al-actions .al-button { gap: .55em; padding: .8em .78em; }
-    .al-actions a { gap: .28em; min-height: 42px; padding-inline: .5em; background: #fff5e8ed; border-radius: .55em; }
+    .al-actions a:not(.al-button) { gap: .28em; min-height: 42px; padding-inline: .5em; background: #fff5e8ed; border-radius: .55em; }
     .al-hero .al-desks span { width: fit-content; background: #fff0decc; border-radius: 4px; }
     .al-metrics { gap: 7px; grid-template-columns: 1.1fr 1fr 1fr; }
     .al-metric { padding: .73em .65em; }
