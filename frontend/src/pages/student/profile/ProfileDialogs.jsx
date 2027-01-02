@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ImageUp, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Empty } from '../../../components/portal/WorkspaceUI';
@@ -20,7 +20,8 @@ export default function ProfileDialogs({ mode, profile, member, qrValue, close, 
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
+    // Close before React removes the dialog so the browser restores focus to its trigger.
+    useLayoutEffect(() => {
         const element = dialog.current;
         element.showModal();
         return () => element.close();
