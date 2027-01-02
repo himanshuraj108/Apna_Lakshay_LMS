@@ -39,10 +39,12 @@ export function StudentLoading({ variant, inline = false, message }) {
     const path = studentPath(useLocation().pathname);
     const layout = variant || studentPages[path]?.[2] || 'list';
     const dashboard = layout === 'dashboard';
+    const profile = path === 'profile' && !variant && !inline;
     return (
         <div role="status" aria-live="polite" className={'al-loading' + (inline ? '' : ' al-page')}>
             <span className="sr-only">{message || `Loading ${studentPages[path]?.[0] || 'content'}…`}</span>
-            {!inline && layout !== 'chat' && (
+            {profile && <div aria-hidden="true" className="al-ghost-profile"><i /><i /><i /><i /></div>}
+            {!profile && !inline && layout !== 'chat' && (
                 <div aria-hidden="true" className={'al-ghost-title' + (dashboard ? '' : ' ws-ghost-heading')}><i /><i /></div>
             )}
             {(dashboard || layout === 'stats') && <div aria-hidden="true" className="al-ghost-stats"><Blocks count={4} /></div>}

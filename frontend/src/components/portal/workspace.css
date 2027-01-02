@@ -263,19 +263,6 @@
 .ws-assignment .ws-line svg { color: #68788d; }
 .ws-map { padding: 18px; overflow: auto; background: #f8fafc; }
 .ws-map-key { border-top: 1px solid var(--ws-border); padding: 14px var(--ws-inset); }
-.ws-id { grid-row: 1; padding: 16px 4px; }
-.ws-id h2 { margin: 0 12px 20px; }
-.ws-details { grid-template-columns: minmax(0,1fr) 320px; }
-.ws-details .ws-account { grid-column: 1; grid-row: 1; }
-.ws-details .ws-id { grid-column: 2; }
-.ws-data { display: grid; grid-template-columns: 33% 1fr; gap: 8px; padding: 15px var(--ws-inset); overflow-wrap: anywhere; }
-.ws-data + .ws-data { border-top: 1px solid #ecedf1; }
-.ws-account select { width: 100%; max-width: 100%; }
-.ws-identity { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 18px; align-items: center; padding: var(--ws-inset); overflow-wrap: anywhere; }
-.ws-identity h2 { font-size: 22px; font-weight: 750; letter-spacing: -.025em; }
-.ws-identity p { margin: 2px 0 7px; }
-.ws-avatar { background: var(--ws-navy); color: white; border-radius: 50%; width: 76px; height: 76px; display: grid; place-items: center; overflow: hidden; font-size: 28px; font-weight: 700; }
-.ws-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ws-clock { font-size: 44px; line-height: 1.2; font-weight: 750; margin: 16px 0; letter-spacing: -.044em; text-align: center; }
 .ws-timer .ws-tabs { margin-top: 10px; gap: 12px; }
 .ws-timer .ws-tabs button { font-size: 13px; }
@@ -283,14 +270,7 @@
 .ws-field { display: grid; gap: 7px; color: var(--ws-ink); font-weight: 650; font-size: 14px; min-width: 0; }
 .ws-field :is(input,select,textarea) { display: block; min-width: 0; max-width: 100%; width: 100%; background: white; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd2dd; font-size: 15px; font-weight: 500; }
 @media (max-width: 820px) {
-    .ws-seat-layout, .ws-details, .ws-booking { grid-template-columns: minmax(0,1fr); }
-    .ws-details .ws-id, .ws-details .ws-account { grid-row: auto; grid-column: 1; }
-    .ws-identity { grid-template-columns: auto minmax(0,1fr); gap: 12px; }
-    .ws-identity > .ws-actions { grid-column: 1/-1; }
-    .ws-identity .ws-btn { padding-inline: 10px; }
-    .ws-avatar { width: 58px; height: 58px; }
-    .ws-identity h2 { font-size: 19px; }
-    .ws-data { grid-template-columns: 1fr; gap: 4px; }
+    .ws-seat-layout, .ws-booking { grid-template-columns: minmax(0,1fr); }
     .ws-map { padding: 8px; }
 }
 
@@ -486,7 +466,3 @@ button.ws-desk:hover { border-color: currentColor; }
     .ws-entry, .ws-desk { min-width: 40px; }
 }
 .ws-walkin-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
-@media (max-width: 365px) {
-    .ws-tabs[aria-label="Profile settings"] { gap: 9px; justify-content: space-between; }
-    .ws-tabs[aria-label="Profile settings"] button { padding-inline: 0; font-size: 12px; }
-}
