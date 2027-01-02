@@ -1,3 +1,4 @@
+import { Busy, StudentDialog, Notice } from '../../components/portal/StudentDialog';
 import { Panel, Tabs, Metrics, Empty, Badge } from '../../components/portal/WorkspaceUI';
 import { Wallet, TrendingUp, TrendingDown, Gift, Copy, Users, RefreshCw } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -7,8 +8,8 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
 import {
-    IoArrowBack, IoWallet, IoPeople, IoCheckmark, IoClose, IoInformationCircle, IoAlert, IoChevronDown,
-    IoChevronUp, IoHardwareChip, IoDocumentText, IoBarChart, IoFlame, IoHandLeft,
+    IoArrowBack, IoWallet, IoPeople, IoInformationCircle, IoAlert, IoChevronDown, IoChevronUp, IoHardwareChip,
+    IoDocumentText, IoBarChart, IoFlame, IoHandLeft,
 } from 'react-icons/io5';
 
 /* ───── helpers ─────────────────────────────────────────── */
@@ -194,22 +195,7 @@ const WalletPage = () => {
     return (
         <div>
 
-            {/* ── Toast ─ */}
-            <AnimatePresence>
-                {toast && (
-                    <motion.div initial={{ opacity: 0, y: -60, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }}
-                        exit={{ opacity: 0, y: -60, x: '-50%' }}
-                        className="fixed top-5 left-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold shadow-2xl"
-                        style={{
-                            background: toast.type === 'error' ? '#fee2e2' : '#dcfce7',
-                            border: toast.type === 'error' ? '1px solid #fca5a5' : '1px solid #86efac',
-                            color: toast.type === 'error' ? '#dc2626' : '#16a34a'
-                        }}>
-                        {toast.type === 'error' ? <IoAlert size={17} /> : <IoCheckmark size={17} />}
-                        {toast.msg}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {toast && <Notice error={toast.type === 'error'} onClose={() => setToast(null)}>{toast.msg}</Notice>}
 
             <div className="al-page al-reading">
 
@@ -486,70 +472,27 @@ const WalletPage = () => {
                 </AnimatePresence>
             </div>
 
-            {/* ══════════════════════════ REDEEM MODAL ══════════════════════════ */}
-            <AnimatePresence>
-            {redeemModal && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-                    onClick={() => setRedeemModal(false)}>
-                    <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 40, scale: 0.96 }}
-                        onClick={e => e.stopPropagation()}
-                        className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
-                        <div className="flex items-center justify-between mb-5">
-                            <div>
-                                <h3 className="text-lg font-black text-gray-900">Redeem Coins</h3>
-                                <div className="flex items-center gap-1 text-sm text-gray-400 mt-0.5">
-                                    Balance: <IoWallet size={13} className="text-indigo-500 mx-0.5" />
-                                    <strong className="text-indigo-600">{fmt(wallet?.coinBalance)}</strong>
-                                </div>
-                            </div>
-                            <button onClick={() => setRedeemModal(false)}
-                                className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400">
-                                <IoClose size={20} />
-                            </button>
-                        </div>
-
-                        {/* Category */}
-                        <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Redeem for</p>
-                        <div className="grid grid-cols-2 gap-2 mb-5">
-                            {redeemOptions.map(({ key, label, rate }) => (
-                                <button key={key} onClick={() => setRedeemType(key)}
-                                    className={`px-3 py-3 rounded-2xl text-left border-2 transition-all ${redeemType === key
-                                        ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 bg-gray-50 hover:border-indigo-200'}`}>
-                                    <p className="text-sm font-bold text-gray-800">{label}</p>
-                                    <p className="text-[11px] text-gray-400 mt-0.5">{rate} coins / unit</p>
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Coins input */}
-                        {redeemType && (
-                            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-                                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Coins to use</p>
-                                <input type="number" min="1" max={wallet?.coinBalance}
-                                    value={redeemCoins}
-                                    onChange={e => setRedeemCoins(e.target.value)}
-                                    placeholder={`Max: ${wallet?.coinBalance}`}
-                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-2xl text-sm font-bold text-gray-900 focus:border-indigo-400 focus:outline-none mb-2" />
-                                {redeemType === 'feeDiscount' && redeemCoins > 0 && (
-                                    <p className="text-sm text-emerald-600 font-bold mb-4">
-                                        ≈ ₹{Math.floor(Number(redeemCoins) / 100) * 10} discount on your fee
-                                    </p>
-                                )}
-                            </motion.div>
-                        )}
-
-                        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                            onClick={handleRedeem}
-                            disabled={redeemLoading || !redeemType || !redeemCoins}
-                            className="w-full py-3.5 text-white rounded-2xl font-black text-sm shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" style={{ background: "#e74607" }}>
-                            {redeemLoading ? 'Processing...' : 'Confirm Redemption'}
-                        </motion.button>
-                    </motion.div>
-                </motion.div>
-            )}
-            </AnimatePresence>
+            {redeemModal && <StudentDialog title="Redeem coins" icon={Gift} onClose={() => setRedeemModal(false)}
+                description={fmt(wallet?.coinBalance) + ' coins available'} busy={redeemLoading}
+                footer={<button className="sd-btn primary" form="redeem-coins" disabled={redeemLoading || !redeemType || !(Number(redeemCoins) > 0)}>
+                    {redeemLoading ? <Busy>Processing…</Busy> : 'Confirm redemption'}
+                </button>}>
+                <form id="redeem-coins" className="sd-stack" onSubmit={e => { e.preventDefault(); if (!redeemLoading) handleRedeem(); }}>
+                    <label className="sd-field">Redeem for
+                        <select value={redeemType} onChange={e => setRedeemType(e.target.value)} disabled={redeemLoading} required>
+                            <option value="">Choose a reward</option>
+                            {redeemOptions.map(({ key, label, rate }) =>
+                                <option key={key} value={key}>{label} · {rate} coins per unit</option>)}
+                        </select>
+                    </label>
+                    {redeemType && <label className="sd-field">Coins to use
+                        <input type="number" min="1" max={wallet?.coinBalance} required value={redeemCoins} placeholder={'Max ' + wallet?.coinBalance}
+                            onChange={e => setRedeemCoins(e.target.value)} disabled={redeemLoading} />
+                    </label>}
+                    {redeemType === 'feeDiscount' && redeemCoins > 0 &&
+                        <p className="sd-box">Estimated fee discount · ₹{Math.floor(Number(redeemCoins) / 100) * 10}</p>}
+                </form>
+            </StudentDialog>}
         </div>
     );
 };

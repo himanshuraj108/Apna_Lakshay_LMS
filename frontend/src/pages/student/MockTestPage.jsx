@@ -1,3 +1,5 @@
+import { AlertTriangle, BadgeCheck, FileImage } from 'lucide-react';
+import { StudentDialog, Busy, Details, Language, Notice, useStudentPrompt } from '../../components/portal/StudentDialog';
 import { Panel, Results, Tabs, Query, Empty, Select, Metrics, Badge } from '../../components/portal/WorkspaceUI';
 import { ClipboardList, Info, ChevronRight, Clock, CheckCheck } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -6,9 +8,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    IoArrowBack, IoCheckmarkCircle, IoCloseCircle, IoRefreshOutline, IoBookOutline, IoInformationCircleOutline,
-    IoPersonOutline, IoScan, IoAlertCircleOutline, IoArrowForwardOutline, IoSparklesOutline,
-    IoDocumentTextOutline, IoTrashOutline, IoCameraOutline, IoImageOutline,
+    IoArrowBack, IoCheckmarkCircle, IoCloseCircle, IoBookOutline, IoInformationCircleOutline,
+    IoPersonOutline, IoAlertCircleOutline, IoSparklesOutline, IoDocumentTextOutline, IoTrashOutline,
+    IoCameraOutline, IoImageOutline,
 } from 'react-icons/io5';
 import api, { BASE_URL } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
@@ -135,7 +137,7 @@ const InstructionsModal = ({ isOpen, onClose, requireCheckbox = false, onAccept,
     const content = {
         en: {
             title: "Exam Instructions",
-            disclaimer: "This mock exam is only for mock purposes. We do not risk or guarantee that these exact questions will come in the real exam.",
+            disclaimer: "Use this exam for practice. Questions on the actual exam may differ.",
             batchNotice: "How the Batch Question System works: Questions are loaded in batches of 5 per section. When you reach the last question of a section, the AI automatically generates the next 5 questions for that section in the background. When you reach the last question of the last section, 5 more questions are generated across ALL sections and you are redirected to your first unanswered question. The exam is NOT complete until you click Submit — do NOT leave or refresh the page thinking it is incomplete.",
             points: [
                 "The clock will be set at the server. The countdown timer in the top right corner will display the remaining time available for you to complete the examination.",
@@ -195,85 +197,33 @@ const InstructionsModal = ({ isOpen, onClose, requireCheckbox = false, onAccept,
     };
 
     const text = type === 'credits' ? creditsContent[lang] : content[lang];
-    return (
-        <AnimatePresence>
-            {isOpen && (
-                <div style={{ position: 'fixed', inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(8px)' }} />
-                    <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '500px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}>
-                        <div className="bg-orange-500 px-6 py-4 flex justify-between items-center">
-                            <div className="text-white font-extrabold flex items-center gap-2 text-lg">
-                                <IoInformationCircleOutline size={22} /> {text.title}
-                            </div>
-                            <div className="flex items-center gap-4">
-                                <select value={lang} onChange={(e) => setLang(e.target.value)} className="bg-white/20 text-white border border-white/30 px-3 py-1.5 rounded-lg text-sm outline-none cursor-pointer font-semibold">
-                                    <option value="en" className="text-gray-900">English</option>
-                                    <option value="hi" className="text-gray-900">हिंदी (Hindi)</option>
-                                </select>
-                                <button onClick={onClose} className="text-white hover:text-orange-100 transition-colors"><IoCloseCircle size={26} /></button>
-                            </div>
-                        </div>
-                        <div style={{ padding: '24px', maxHeight: '70vh', overflowY: 'auto' }}>
-                            <p style={{ color: '#dc2626', fontWeight: '800', marginBottom: '16px', display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '12px', background: '#fef2f2', borderRadius: '8px', border: '1px solid #fca5a5' }}>
-                                <IoAlertCircleOutline size={24} style={{ flexShrink: 0, marginTop: '-2px' }} />
-                                {text.disclaimer}
-                            </p>
-
-                            {/* Batch Loading Notice — only shown for general instructions, not credit modal */}
-                            {type === 'general' && text.batchNotice && (
-                                <div style={{ marginBottom: '16px', padding: '14px 16px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', borderLeft: '4px solid #f59e0b' }}>
-                                    <div style={{ fontSize: '12px', fontWeight: '800', color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Batch Question System / बैच प्रश्न प्रणाली</div>
-                                    <p style={{ fontSize: '13px', color: '#232b39', lineHeight: '1.65', margin: 0, fontWeight: '500' }}>
-                                        {text.batchNotice}
-                                    </p>
-                                </div>
-                            )}
-
-                            <ul style={{ listStyle: 'disc', paddingLeft: '20px', color: '#334155', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '14px', lineHeight: '1.6' }}>
-                                {text.points.map((pt, idx) => (
-                                    <li key={idx}>{pt}</li>
-                                ))}
-                            </ul>
-
-                            {requireCheckbox && (
-                                <div style={{ marginTop: '24px', padding: '16px', borderRadius: '8px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer' }}>
-                                        <input
-                                            type="checkbox"
-                                            checked={isChecked}
-                                            onChange={(e) => setIsChecked(e.target.checked)}
-                                            style={{ marginTop: '4px', width: '18px', height: '18px', accentColor: '#1a3a6a' }}
-                                        />
-                                        <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: '600', lineHeight: '1.5' }}>
-                                            {text.checkbox_label}
-                                        </span>
-                                    </label>
-                                </div>
-                            )}
-
-                        </div>
-                        <div className="modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                            {requireCheckbox && (
-                                <button onClick={onClose} style={{ background: 'white', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 24px', fontWeight: '700', cursor: 'pointer' }}>
-                                    Cancel
-                                </button>
-                            )}
-                            <button
-                                onClick={requireCheckbox ? onAccept : onClose}
-                                disabled={requireCheckbox && !isChecked}
-                                className={`px-6 py-2.5 rounded-xl font-bold transition-all ${requireCheckbox && !isChecked ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600 text-white shadow-md'}`}
-                            >
-                                {text.btn}
-                            </button>
-                        </div>
-                    </motion.div>
-                </div>
-            )}
-        </AnimatePresence>
-    );
+    if (!isOpen) return null;
+    return <StudentDialog title={text.title} icon={Info} size="wide" onClose={onClose}
+        footer={<>
+            {requireCheckbox && <button className="sd-btn" onClick={onClose}>Cancel</button>}
+            <button onClick={requireCheckbox ? onAccept : onClose} disabled={requireCheckbox && !isChecked} className="sd-btn primary">
+                {text.btn}
+            </button>
+        </>}>
+        <Language value={lang} onChange={setLang} />
+        <div lang={lang} className="sd-stack">
+            <p className="sd-box">{text.disclaimer}</p>
+            {type === 'general' && text.batchNotice && <p>{text.batchNotice}</p>}
+            <ul className="sd-stack list-disc pl-5">{text.points.map((pt, i) => <li key={i}>{pt}</li>)}</ul>
+            {requireCheckbox && <label className="sd-label sd-box">
+                <input type="checkbox" checked={isChecked} onChange={e => setIsChecked(e.target.checked)} />
+                {text.checkbox_label}
+            </label>}
+        </div>
+    </StudentDialog>;
 };
 
-// ─── 0. Attempt History Component ───────────────────────────────────────
+function AnswerPreview({ image, close }) {
+    return <StudentDialog icon={FileImage} size="large" title="Handwritten answer sheet" onClose={close}>
+        <img src={image} className="max-h-[72dvh] mx-auto object-contain" alt="Enlarged handwritten response" />
+    </StudentDialog>;
+}
+
 const AttemptHistory = ({ onViewHistory }) => {
     const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -532,7 +482,7 @@ const ExamInfoPage = ({ examCode, onStart, onBack }) => {
                             disabled={genLoading}
                             className={`w-full rounded-xl p-4 font-extrabold text-[15px] flex items-center justify-center gap-2 transition-all ${genLoading ? 'bg-orange-400 cursor-not-allowed text-white/90' : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-[0_4px_12px_rgba(234,88,12,0.3)] hover:shadow-[0_6px_16px_rgba(234,88,12,0.4)]'}`}
                         >
-                            {genLoading ? 'Building Test Engine...' : 'START EXAM SESSION'}
+                            {genLoading ? <Busy>Preparing questions…</Busy> : 'Start exam session'}
                         </button>
                     </div>
 
@@ -637,6 +587,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
     // Anti-Cheat State
     const [fullscreenViolations, setFullscreenViolations] = useState(0);
     const [showCheatWarning, setShowCheatWarning] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
     const isSubmittingRef = useRef(false);
 
     const timerRef = useRef();
@@ -823,7 +774,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
                 allNew.push(...newQs);
                 totalAdded += newQs.length;
             } catch (e) {
-                console.warn(`[ProgressiveLoad] Failed to load more for section ${sid}:`, e.message);
+                setMoreError(e.response?.data?.message || 'Could not load the next questions.');
             }
         }
 
@@ -909,6 +860,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
     const handleSubmit = async (isCheating = false) => {
         if (isSubmittingRef.current) return;
         isSubmittingRef.current = true;
+        setSubmitting(true);
         clearInterval(timerRef.current);
 
         // Exit full screen
@@ -954,7 +906,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
         onFinish(payload);
     };
 
-    const btnStyle = (bg, c = 'white') => ({ background: bg, color: c, border: `1px solid ${bg === 'white' ? '#cbd5e1' : bg}`, borderRadius: '6px', padding: '10px 16px', fontWeight: '700', fontSize: '12px', cursor: 'pointer', whiteSpace: 'nowrap' });
+    const answered = Object.values(statuses).filter(s => s === 'answered' || s === 'answered_marked').length;
 
     return (
         <div className="al-test">
@@ -1165,8 +1117,7 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
 
                                     {uploadingIndex === current && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#2563eb', fontWeight: '600' }}>
-                                            <IoRefreshOutline size={16} className="animate-spin" />
-                                            Uploading sheet...
+                                            <Busy>Uploading sheet…</Busy>
                                         </div>
                                     )}
 
@@ -1287,261 +1238,59 @@ const TestSession = ({ initialQuestions, pattern, config, attemptId, sectionQuot
                 </div>
             </div>
 
-            {/* Admit Card Modal */}
-            <AnimatePresence>
-                {showAdmitCard && (
-                    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowAdmitCard(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(8px)' }} />
-
-                        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '400px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}>
-                            <div style={{ padding: '24px', background: '#fff', position: 'relative' }}>
-
-                                {/* Header */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px dashed #e2e8f0', paddingBottom: '16px', marginBottom: '20px' }}>
-                                    <div>
-                                        <div style={{ fontWeight: '900', color: '#0f172a', fontSize: '18px', letterSpacing: '-0.5px' }}>ADMIT CARD</div>
-                                        <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '4px' }}>Provisional E-Admit Card</div>
-                                    </div>
-                                    <IoScan size={32} color="#94a3b8" />
-                                </div>
-
-                                {/* Profile Row */}
-                                <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
-                                    {user?.avatar ? (
-                                        <img src={user.avatar} alt="Profile" style={{ width: '80px', height: '90px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #cbd5e1', background: '#f8fafc' }} />
-                                    ) : (
-                                        <div style={{ width: '80px', height: '90px', borderRadius: '8px', background: '#f1f5f9', border: '1px solid #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            <IoPersonOutline size={32} color="#cbd5e1" />
-                                        </div>
-                                    )}
-                                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                        <div>
-                                            <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Candidate Name</div>
-                                            <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#0f172a', lineHeight: '1.2' }}>{user?.name || 'GUEST USER'}</div>
-                                        </div>
-                                        <div>
-                                            <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>Phone Number</div>
-                                            <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#334155' }}>+91 {user?.phone || 'XXXXXXXXXX'}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Details Grid */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-                                    <div>
-                                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '2px' }}>Examination</div>
-                                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0f172a' }}>{pattern?.name || 'Mock Assessment'}</div>
-                                    </div>
-                                    <div>
-                                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '2px' }}>Seat Number</div>
-                                        <div style={{ fontSize: '14px', fontWeight: '900', color: '#2563eb' }}>{realSeat?.number ? `S-${realSeat.number}` : 'UNASSIGNED'}</div>
-                                    </div>
-                                    <div>
-                                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '2px' }}>Shift Details</div>
-                                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0f172a' }}>{user?.shift?.name || 'Open Shift'}</div>
-                                    </div>
-                                    <div>
-                                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '2px' }}>Valid For</div>
-                                        <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#0f172a' }}>{sessionTime} Minutes</div>
-                                    </div>
-                                </div>
-
-                                {/* Exam Guidelines Footer */}
-                                <div style={{ marginTop: '20px', padding: '12px', background: '#fffbeb', borderRadius: '8px', border: '1px solid #fde68a', display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                                    <IoAlertCircleOutline color="#d97706" size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-                                    <div style={{ fontSize: '10px', color: '#b45309', lineHeight: '1.4' }}>
-                                        <strong>Important:</strong> This is a computer-verified mock admit card. Do not close the browser during the active examination session.
-                                    </div>
-                                </div>
-
-                                <button onClick={() => setShowAdmitCard(false)} style={{ width: '100%', padding: '12px', background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', marginTop: '16px', fontSize: '13px' }}>
-                                    Close Admit Card
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
-
-            {/* Submit Confirmation Modal */}
-            <AnimatePresence>
-                {showSubmitModal && (
-                    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowSubmitModal(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(8px)' }} />
-
-                        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '500px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}>
-                            <div className="bg-orange-500 px-6 py-5 flex items-center gap-3">
-                                <IoAlertCircleOutline size={28} color="white" />
-                                <div className="text-white font-extrabold text-xl">Submit Test Confirmation</div>
-                            </div>
-
-                            <div style={{ padding: '24px' }}>
-                                <div style={{ marginBottom: '20px', color: '#475569', fontSize: '15px', lineHeight: '1.6' }}>
-                                    Are you sure you want to submit the exam? You will not be able to change your answers once submitted.
-                                </div>
-
-                                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                    <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px', marginBottom: '4px' }}>Test Statistics Overview</div>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                                            <span style={{ color: '#64748b' }}>Total Questions:</span>
-                                            <span style={{ fontWeight: '800', color: '#0f172a' }}>{initialQuestions.length}</span>
-                                        </div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                                            <span style={{ color: '#64748b' }}>Answered:</span>
-                                            <span style={{ fontWeight: '800', color: '#16a34a' }}>{Object.values(statuses).filter(s => s === 'answered' || s === 'answered_marked').length}</span>
-                                        </div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                                            <span style={{ color: '#64748b' }}>Marked for Review:</span>
-                                            <span style={{ fontWeight: '800', color: '#7c3aed' }}>{Object.values(statuses).filter(s => s === 'marked' || s === 'answered_marked').length}</span>
-                                        </div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                                            <span style={{ color: '#64748b' }}>Not Visited:</span>
-                                            <span style={{ fontWeight: '800', color: '#6b7280' }}>{Object.values(statuses).filter(s => s === 'not_visited').length}</span>
-                                        </div>
-                                    </div>
-                                    <div style={{ background: '#fef2f2', border: '1px dashed #fca5a5', padding: '10px', borderRadius: '8px', marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <span style={{ color: '#dc2626', fontWeight: 'bold', fontSize: '14px' }}>Questions Left (Unanswered):</span>
-                                        <span style={{ color: '#dc2626', fontWeight: '900', fontSize: '16px' }}>{initialQuestions.length - Object.values(statuses).filter(s => s === 'answered' || s === 'answered_marked').length}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                                <button onClick={() => setShowSubmitModal(false)} style={{ background: 'white', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px 24px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s' }}>
-                                    Go Back
-                                </button>
-                                <button onClick={handleSubmit} style={{ background: '#dc2626', color: 'white', border: 'none', borderRadius: '8px', padding: '12px 24px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(220,38,38,0.3)', transition: 'all 0.2s' }}>
-                                    Confirm Submit <IoArrowForwardOutline />
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
-
-            {/* Anti-Cheat Warning Modal */}
-            <AnimatePresence>
-                {showCheatWarning && (
-                    <div style={{ position: 'fixed', inset: 0, zIndex: 99999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'absolute', inset: 0, background: 'rgba(220,38,38,0.85)', backdropFilter: 'blur(10px)' }} />
-
-                        <motion.div initial={{ opacity: 0, scale: 0.9, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 30 }} style={{ position: 'relative', width: '100%', maxWidth: '450px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}>
-                            <div style={{ background: '#fef2f2', padding: '32px 24px', textAlign: 'center' }}>
-                                <IoAlertCircleOutline size={64} color="#dc2626" style={{ margin: '0 auto 16px' }} />
-                                <h2 style={{ color: '#0f172a', fontSize: '24px', fontWeight: '900', marginBottom: '12px' }}>WARNING: Full Screen Required</h2>
-                                <p style={{ color: '#475569', fontSize: '15px', lineHeight: '1.6', marginBottom: '24px' }}>
-                                    You have exited full-screen mode. Leaving the test environment is considered suspicious activity.
-                                </p>
-                                <div style={{ background: 'white', border: '2px solid #fca5a5', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
-                                    <div style={{ color: '#dc2626', fontSize: '18px', fontWeight: '800' }}>Warning {fullscreenViolations} of 5</div>
-                                    <div style={{ color: '#ef4444', fontSize: '13px', marginTop: '4px', fontWeight: '600' }}>
-                                        {fullscreenViolations >= 5 ? 'Maximum violations reached. Test is auto-submitting as INVALID.' : 'Return to full screen immediately to continue.'}
-                                    </div>
-                                </div>
-                                {fullscreenViolations < 5 && (
-                                    <button onClick={() => {
-                                        setShowCheatWarning(false);
-                                        try { document.documentElement.requestFullscreen(); } catch (e) { }
-                                    }} style={{ width: '100%', padding: '14px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '12px', fontWeight: '800', fontSize: '15px', cursor: 'pointer', boxShadow: '0 4px 12px rgba(220,38,38,0.3)', transition: 'all 0.2s', textTransform: 'uppercase' }}>
-                                        RETURN TO EXAM
-                                    </button>
-                                )}
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
-
-            <AnimatePresence>
-                {loadingMore && (
-                    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.85)', backdropFilter: 'blur(8px)' }} />
-
-                        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} style={{ position: 'relative', width: '100%', maxWidth: '480px', background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', padding: '32px', textAlign: 'center' }}>
-                            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: '#fff7ed', marginBottom: '24px' }}>
-                                <span style={{ width: '40px', height: '40px', border: '4px solid #fb530e', borderTop: '4px solid transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }} />
-                            </div>
-                            <h2 style={{ color: '#0f172a', fontSize: '22px', fontWeight: '900', marginBottom: '12px' }}>
-                                {genInProgressRef.current.has('__all__')
-                                    ? 'Loading All Sections...'
-                                    : 'Loading Next Questions...'}
-                            </h2>
-                            <p style={{ color: '#475569', fontSize: '15px', lineHeight: '1.6', marginBottom: '12px' }}>
-                                {genInProgressRef.current.has('__all__')
-                                    ? `You've reached the last question! Generating 5 more questions across all sections and finding your first unanswered question...`
-                                    : `You've reached the last question in this section. Generating 5 more questions to continue...`}
-                            </p>
-                            {/* Show per-section quota progress */}
-                            {Object.keys(quotas).length > 0 && (
-                                <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px', textAlign: 'left' }}>
-                                    {sectionIdsPresent.map(sid => {
-                                        const quota = quotas[sid] || 0;
-                                        const done = questions.filter(qt => qt.sectionId === sid).length;
-                                        const pct = quota > 0 ? Math.min(100, Math.round((done / quota) * 100)) : 0;
-                                        const secName = questions.find(qt => qt.sectionId === sid)?.sectionName || sid;
-                                        return (
-                                            <div key={sid}>
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748b', marginBottom: '3px' }}>
-                                                    <span style={{ fontWeight: '700' }}>{secName}</span>
-                                                    <span>{done}/{quota} Qs</span>
-                                                </div>
-                                                <div style={{ height: '5px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
-                                                    <div style={{ height: '100%', width: `${pct}%`, background: pct >= 100 ? '#22c55e' : '#fb530e', borderRadius: '4px', transition: 'width 0.4s ease' }} />
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                            <p style={{ color: '#ef4444', fontSize: '13px', fontWeight: 'bold', marginTop: '16px' }}>
-                                Do not close or refresh this page.
-                            </p>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
-
-            {/* Instructions Modal */}
+            {moreError && !loadingMore && <Notice error onClose={() => setMoreError(null)}>{moreError}</Notice>}
+            {showAdmitCard && <StudentDialog title="Mock exam admit card" icon={BadgeCheck}
+                onClose={() => setShowAdmitCard(false)}>
+                {user?.avatar && <img src={user.avatar} className="w-16 h-16 rounded-full object-cover" alt="Profile" />}
+                <Details rows={[
+                    ['Candidate', user?.name || 'Guest user'], ['Phone', user?.phone || user?.mobile || '—'],
+                    ['Examination', pattern?.name || 'Mock assessment'],
+                    ['Seat', realSeat?.number ? 'S-' + realSeat.number : 'Unassigned'],
+                    ['Shift', user?.shift?.name || 'Open shift'], ['Duration', sessionTime + ' minutes'],
+                ]} />
+                <p className="sd-sub">Keep the browser open for the duration of this mock exam.</p>
+            </StudentDialog>}
+            {showSubmitModal && <StudentDialog title="Submit this test?" icon={ClipboardList} onClose={() => setShowSubmitModal(false)}
+                busy={submitting} footer={<>
+                    <button className="sd-btn" disabled={submitting} onClick={() => setShowSubmitModal(false)} data-initial-focus>Go back</button>
+                    <button className="sd-btn primary" disabled={submitting} onClick={() => handleSubmit()}>
+                        {submitting ? <Busy>Submitting…</Busy> : 'Confirm submit'}
+                    </button>
+                </>}>
+                <p>You won’t be able to change your answers after submission.</p>
+                <Details rows={[
+                    ['Total questions', questions.length], ['Answered', answered],
+                    ['Marked for review', Object.values(statuses).filter(s => s === 'marked' || s === 'answered_marked').length],
+                    ['Not visited', Object.values(statuses).filter(s => s === 'not_visited').length],
+                    ['Unanswered', questions.length - answered],
+                ]} />
+            </StudentDialog>}
+            {loadingMore && !showCheatWarning && <StudentDialog title="Preparing questions" icon={ClipboardList}>
+                <p role="status">{genInProgressRef.current.has('__all__')
+                    ? 'Loading the next questions across sections and finding your first unanswered question.'
+                    : 'Loading the next questions in this section.'}</p>
+                {Object.keys(quotas).length ? sectionIdsPresent.map(sid => {
+                    const done = questions.filter(qt => qt.sectionId === sid).length;
+                    const label = questions.find(qt => qt.sectionId === sid)?.sectionName || sid;
+                    return <div key={sid}>
+                        <div className="sd-row"><b>{label}</b><span>{done} / {quotas[sid] || 0}</span></div>
+                        <progress aria-label={label} className="w-full accent-orange-600" max={quotas[sid] || 1} value={done} />
+                    </div>;
+                }) : <StudentLoading inline variant="compact" />}
+                <p className="sd-sub">Keep this page open and avoid refreshing.</p>
+            </StudentDialog>}
             <InstructionsModal isOpen={showInfo} onClose={() => setShowInfo(false)} />
-
-            {/* Lightbox Overlay Modal */}
-            {lightboxImage && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(15, 23, 42, 0.9)',
-                    backdropFilter: 'blur(8px)',
-                    zIndex: 99999,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    padding: '24px'
-                }} onClick={() => setLightboxImage(null)}>
-                    <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
-                        <button 
-                            onClick={() => setLightboxImage(null)}
-                            style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
-                        >
-                            Close
-                        </button>
-                    </div>
-                    <div style={{ maxWidth: '90%', maxHeight: '85%', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
-                        <img 
-                            src={lightboxImage} 
-                            alt="Enlarged handwritten response" 
-                            style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '12px', border: '2px solid rgba(255,255,255,0.2)', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }} 
-                        />
-                        <div style={{ color: 'white', fontSize: '12px', textAlign: 'center', marginTop: '12px', fontWeight: '600', opacity: 0.8 }}>
-                            Handwritten answer sheet preview
-                        </div>
-                    </div>
-                </div>
-            )}
+            {lightboxImage && <AnswerPreview image={lightboxImage} close={() => setLightboxImage(null)} />}
+            {showCheatWarning && <StudentDialog title="Full screen required" icon={AlertTriangle} tone="danger" size="small"
+                description={'Warning ' + fullscreenViolations + ' of 5'}
+                footer={fullscreenViolations < 5 && <button className="sd-btn primary" onClick={() => {
+                    setShowCheatWarning(false);
+                    document.documentElement.requestFullscreen?.().catch(() => setMoreError('The browser blocked full screen.'));
+                }}>Return to exam</button>}>
+                <p role="alert">{fullscreenViolations >= 5
+                    ? 'The limit has been reached. Your test is being submitted as invalid.'
+                    : 'You left full screen. Return to the exam to continue. Five exits will invalidate your test.'}</p>
+            </StudentDialog>}
         </div >
     );
 };
@@ -1835,49 +1584,14 @@ const ResultDashboard = ({ data, pattern, onRetry }) => {
                 </div>
 
             </div>
-            {/* Lightbox Overlay Modal */}
-            {lightboxImage && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    background: 'rgba(15, 23, 42, 0.9)',
-                    backdropFilter: 'blur(8px)',
-                    zIndex: 99999,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    padding: '24px'
-                }} onClick={() => setLightboxImage(null)}>
-                    <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
-                        <button 
-                            onClick={() => setLightboxImage(null)}
-                            style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: 'white', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' }}
-                        >
-                            Close
-                        </button>
-                    </div>
-                    <div style={{ maxWidth: '90%', maxHeight: '85%', position: 'relative' }} onClick={(e) => e.stopPropagation()}>
-                        <img 
-                            src={lightboxImage} 
-                            alt="Enlarged handwritten response" 
-                            style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '12px', border: '2px solid rgba(255,255,255,0.2)', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }} 
-                        />
-                        <div style={{ color: 'white', fontSize: '12px', textAlign: 'center', marginTop: '12px', fontWeight: '600', opacity: 0.8 }}>
-                            Handwritten answer sheet preview
-                        </div>
-                    </div>
-                </div>
-            )}
+            {lightboxImage && <AnswerPreview image={lightboxImage} close={() => setLightboxImage(null)} />}
         </div>
     );
 };
 
 // ─── Main Controller Component ────────────────────────────────────────
 const MockTestPage = () => {
+    const { notify } = useStudentPrompt();
     // phase: select -> info -> test -> result
     const [phase, setPhase] = useState('select');
     const [examCode, setExamCode] = useState(null);
@@ -1907,7 +1621,7 @@ const MockTestPage = () => {
             setPhase('result');
         } catch (error) {
             console.error('Failed to load history mock test details:', error);
-            alert('Failed to load past exam details. Pattern may no longer exist.');
+            notify('Failed to load past exam details. Pattern may no longer exist.');
         }
     };
 

@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, ImageUp, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { StudentDialog, Busy } from '../../../components/portal/StudentDialog';
+import PaperPreview from '../../../components/portal/PaperPreview';
+import { CircleUserRound, LockKeyhole, Receipt, FileText, QrCode, CalendarClock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ImageUp, Trash2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Empty } from '../../../components/portal/WorkspaceUI';
 import { StudentLoading } from '../../../components/portal/StudentLoading';
@@ -16,16 +19,9 @@ const titles = {
 };
 
 export default function ProfileDialogs({ mode, profile, member, qrValue, close, finish, openCombined }) {
-    const dialog = useRef(null);
+    const icon = { photo: CircleUserRound, admission: FileText, receipt: Receipt, qr: QrCode, shift: CalendarClock }[mode] || LockKeyhole;
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-
-    // Close before React removes the dialog so the browser restores focus to its trigger.
-    useLayoutEffect(() => {
-        const element = dialog.current;
-        element.showModal();
-        return () => element.close();
-    }, []);
 
     async function save(operation) {
         if (busy) return;
@@ -43,41 +39,32 @@ export default function ProfileDialogs({ mode, profile, member, qrValue, close, 
 
     const props = { mode, busy, save, setError, close };
     return (
-        <dialog ref={dialog} className={'pf-dialog pf-dialog-' + mode} aria-labelledby="profile-dialog-title"
-            onCancel={event => { event.preventDefault(); if (!busy) close(); }}
-            onClick={event => { if (event.target === event.currentTarget && !busy) close(); }}>
-            <div>
-                <header>
-                    <h2 id="profile-dialog-title">{titles[mode]}</h2>
-                    <button disabled={busy} aria-label="Close" onClick={close}><X size={20} /></button>
-                </header>
-                <div className="pf-dialog-body">
-                    {mode === 'photo' && <PhotoPicker profile={profile} {...props} />}
-                    {mode === 'qr' && member.hasEntry && (
-                        <div className="pf-entry">
-                            <QRCodeSVG value={qrValue} size={224} level="H" />
-                            <h3>{profile.name}</h3>
-                            {member.seat && <strong>Seat {member.seat}</strong>}
-                            <p className="ws-muted">Scan this code at the library for entry or exit.</p>
-                        </div>
-                    )}
-                    {mode === 'admission' && <PaperPreview><AdmissionForm profile={profile} /></PaperPreview>}
-                    {mode === 'receipt' && <ReceiptPreview profile={profile} />}
-                    {mode === 'shift' && <ShiftForm profile={profile} member={member} openCombined={openCombined} {...props} />}
-                    {['set', 'change', 'remove', 'password'].includes(mode) && <SecurityForm {...props} />}
-                    {error && <p role="alert" className="pf-form-error">{error}</p>}
+        <StudentDialog title={titles[mode]} icon={icon} busy={busy} onClose={close}
+            size={mode === 'admission' ? 'wide' : ''} className={'pf-dialog pf-dialog-' + mode}>
+            {mode === 'photo' && <PhotoPicker profile={profile} {...props} />}
+            {mode === 'qr' && member.hasEntry && (
+                <div className="pf-entry">
+                    <QRCodeSVG value={qrValue} size={224} level="H" />
+                    <h3>{profile.name}</h3>
+                    {member.seat && <strong>Seat {member.seat}</strong>}
+                    <p className="ws-muted">Scan this code at the library for entry or exit.</p>
                 </div>
-            </div>
-        </dialog>
+            )}
+            {mode === 'admission' && <PaperPreview><AdmissionForm profile={profile} /></PaperPreview>}
+            {mode === 'receipt' && <ReceiptPreview profile={profile} />}
+            {mode === 'shift' && <ShiftForm profile={profile} member={member} openCombined={openCombined} {...props} />}
+            {['set', 'change', 'remove', 'password'].includes(mode) && <SecurityForm {...props} />}
+            {error && <p role="alert" className="pf-form-error">{error}</p>}
+        </StudentDialog>
     );
 }
 
 function Actions({ busy, close, label, disabled, danger }) {
     return (
         <div className="pf-form-actions">
-            <button type="button" className="ws-btn" disabled={busy} onClick={close}>Cancel</button>
-            <button type="submit" className={'ws-btn ' + (danger ? 'pf-danger' : 'ws-primary')} disabled={busy || disabled}>
-                {busy ? 'Saving…' : label}
+            <button type="button" className="sd-btn" disabled={busy} onClick={close}>Cancel</button>
+            <button type="submit" className={'sd-btn ' + (danger ? 'danger' : 'primary')} disabled={busy || disabled}>
+                {busy ? <Busy>Saving…</Busy> : label}
             </button>
         </div>
     );
@@ -221,35 +208,6 @@ function SecurityForm({ mode, busy, close, save, setError }) {
             ))}
             <Actions label={label} close={close} busy={busy} danger={remove} />
         </form>
-    );
-}
-
-function PaperPreview({ children }) {
-    const frame = useRef(null);
-    const [scale, setScale] = useState(1);
-    const [expanded, setExpanded] = useState(false);
-
-    useEffect(() => {
-        const paper = frame.current.querySelector('#admission-form-preview, #payment-receipt-preview');
-        if (!paper) return;
-        const observer = new ResizeObserver(([entry]) => {
-            if (paper.offsetWidth) setScale(Math.min(1, entry.contentRect.width / paper.offsetWidth));
-        });
-        observer.observe(frame.current);
-        return () => observer.disconnect();
-    }, []);
-
-    return (
-        <>
-            {scale < 1 && (
-                <button className="ws-link pf-zoom" type="button" onClick={() => setExpanded(!expanded)}>
-                    {expanded ? <><ZoomOut size={18} />Fit to screen</> : <><ZoomIn size={18} />View full size</>}
-                </button>
-            )}
-            <div className="pf-paper" ref={frame} style={{ '--paper-scale': expanded ? 1 : scale }}>
-                {children}
-            </div>
-        </>
     );
 }
 

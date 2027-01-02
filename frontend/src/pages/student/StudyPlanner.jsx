@@ -1,3 +1,4 @@
+import { Busy, StudentDialog, useStudentPrompt } from '../../components/portal/StudentDialog';
 import { Tabs, Panel, Empty, Badge, Query, Select, shortDate } from '../../components/portal/WorkspaceUI';
 import { Pencil, Trash2, Plus, ListChecks } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -6,7 +7,6 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
-import Modal from '../../components/ui/Modal';
 import PomodoroTimer from '../../components/PomodoroTimer';
 import StudyAnalytics from '../../components/StudyAnalytics';
 import AchievementBadge from '../../components/AchievementBadge';
@@ -25,6 +25,10 @@ const StudyPlanner = () => {
     const [exams, setExams] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    const { ask, notify } = useStudentPrompt();
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const close = () => { setShowModal(false); setError(''); };
     const [showModal, setShowModal] = useState(false);
     const [editMode, setEditMode] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
@@ -53,6 +57,9 @@ const StudyPlanner = () => {
 
     const handleTaskSubmit = async (e) => {
         e.preventDefault();
+        if (saving || !formData.title.trim()) return;
+        setSaving(true);
+        setError('');
         try {
             if (editMode && selectedTask) {
                 const res = await api.patch(`/study/tasks/${selectedTask._id}`, formData);
@@ -63,7 +70,8 @@ const StudyPlanner = () => {
             }
             setShowModal(false);
             resetForm();
-        } catch (error) { console.error('Task save error:', error); }
+        } catch (err) { setError(err.response?.data?.message || 'Could not save this task. Please try again.'); }
+        finally { setSaving(false); }
     };
 
     const toggleComplete = async (task) => {
@@ -76,14 +84,15 @@ const StudyPlanner = () => {
                 const statsRes = await api.get('/study/stats');
                 if (statsRes.data.success) setStats(statsRes.data.stats);
             }
-        } catch { fetchData(); }
+        } catch { notify('Could not update your planner.'); fetchData(); }
     };
 
     const deleteTask = async (taskId) => {
+        if (!await ask('Delete task?', 'This task will be removed from your planner.', 'Delete task')) return;
         try {
             setTasks(prev => prev.filter(t => t._id !== taskId));
             await api.delete(`/study/tasks/${taskId}`);
-        } catch { fetchData(); }
+        } catch { notify('Could not update your planner.'); fetchData(); }
     };
 
     const resetForm = () => {
@@ -202,71 +211,33 @@ const StudyPlanner = () => {
                 </div>
             </div>
 
-            <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editMode ? 'Edit task' : 'New task'}>
-                <form onSubmit={handleTaskSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-semibold mb-1.5" style={{ color: '#575b67' }}>Title</label>
-                        <input type="text" value={formData.title}
-                            onChange={e => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full rounded-xl px-4 py-2.5 outline-none transition-all"
-                            style={{ background: '#f8f8f9', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                            onFocus={e => { e.target.style.borderColor='#fb530e'; e.target.style.boxShadow='0 0 0 3px rgba(251,83,14,0.1)'; }}
-                            onBlur={e => { e.target.style.borderColor='#d9dae0'; e.target.style.boxShadow='none'; }}
-                            placeholder="What do you want to accomplish?" required />
+            {showModal && <StudentDialog title={editMode ? 'Edit task' : 'New task'} icon={ListChecks} busy={saving} onClose={close}
+                footer={<>
+                    <button className="sd-btn" onClick={close} disabled={saving}>Cancel</button>
+                    <button form="planner-task" className="sd-btn primary" disabled={saving || !formData.title.trim()}>
+                        {saving ? <Busy>Saving…</Busy> : editMode ? 'Update task' : 'Create task'}
+                    </button>
+                </>}>
+                <form id="planner-task" className="sd-stack" onSubmit={handleTaskSubmit}>
+                    <label className="sd-field">Title<input required value={formData.title} data-initial-focus
+                        placeholder="What do you want to accomplish?" onChange={e => setFormData({ ...formData, title: e.target.value })} /></label>
+                    <label className="sd-field">Description (optional)
+                        <textarea rows={3} placeholder="Add details…" value={formData.description || ''}
+                            onChange={e => setFormData({ ...formData, description: e.target.value })} />
+                    </label>
+                    <div className="sd-grid">
+                        <label className="sd-field">Priority<select value={formData.priority}
+                            onChange={e => setFormData({ ...formData, priority: e.target.value })}>
+                            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+                        </select></label>
+                        <label className="sd-field">Estimated minutes<input type="number" min="5" step="5"
+                            value={formData.estimatedTime ?? ''} onChange={e => setFormData({ ...formData, estimatedTime: e.target.value ? Number(e.target.value) : null })} /></label>
                     </div>
-                    <div>
-                        <label className="block text-sm font-semibold mb-1.5" style={{ color: '#575b67' }}>Description</label>
-                        <textarea value={formData.description}
-                            onChange={e => setFormData({ ...formData, description: e.target.value })}
-                            className="w-full rounded-xl px-4 py-2.5 outline-none h-24 resize-none transition-all"
-                            style={{ background: '#f8f8f9', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                            onFocus={e => { e.target.style.borderColor='#fb530e'; e.target.style.boxShadow='0 0 0 3px rgba(251,83,14,0.1)'; }}
-                            onBlur={e => { e.target.style.borderColor='#d9dae0'; e.target.style.boxShadow='none'; }}
-                            placeholder="Add details..." />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-semibold mb-1.5" style={{ color: '#575b67' }}>Priority</label>
-                            <select value={formData.priority}
-                                onChange={e => setFormData({ ...formData, priority: e.target.value })}
-                                className="w-full rounded-xl px-4 py-2.5 outline-none transition-all"
-                                style={{ background: '#f8f8f9', border: '1.5px solid #d9dae0', color: '#11131e' }}>
-                                <option value="low">Low Priority</option>
-                                <option value="medium">Medium Priority</option>
-                                <option value="high">High Priority</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold mb-1.5" style={{ color: '#575b67' }}>Est. Minutes</label>
-                            <input type="number" value={formData.estimatedTime}
-                                onChange={e => setFormData({ ...formData, estimatedTime: parseInt(e.target.value) })}
-                                className="w-full rounded-xl px-4 py-2.5 outline-none transition-all"
-                                style={{ background: '#f8f8f9', border: '1.5px solid #d9dae0', color: '#11131e' }}
-                                min="5" step="5" />
-                        </div>
-                    </div>
-                    <div>
-                        <label className="block text-sm font-semibold mb-1.5" style={{ color: '#575b67' }}>Due Date</label>
-                        <input type="date" value={formData.dueDate}
-                            onChange={e => setFormData({ ...formData, dueDate: e.target.value })}
-                            className="w-full rounded-xl px-4 py-2.5 outline-none transition-all"
-                            style={{ background: '#f8f8f9', border: '1.5px solid #d9dae0', color: '#11131e' }} />
-                    </div>
-                    <div className="flex gap-3 pt-2">
-                        <motion.button type="submit" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                            className="flex-1 py-2.5 rounded-xl text-white font-semibold transition-all"
-                            style={{ background: '#e74607' }}>
-                            {editMode ? 'Update task' : 'Create Task'}
-                        </motion.button>
-                        <motion.button type="button" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                            onClick={() => setShowModal(false)}
-                            className="flex-1 py-2.5 rounded-xl font-semibold transition-all"
-                            style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#575b67' }}>
-                            Cancel
-                        </motion.button>
-                    </div>
+                    <label className="sd-field">Due date<input type="date" value={formData.dueDate}
+                        onChange={e => setFormData({ ...formData, dueDate: e.target.value })} /></label>
+                    {error && <p role="alert" className="sd-error">{error}</p>}
                 </form>
-            </Modal>
+            </StudentDialog>}
         </div>
     );
 };

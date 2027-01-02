@@ -1,8 +1,10 @@
+import { LogOut } from 'lucide-react';
+import { StudentDialog } from '../portal/StudentDialog';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IoLogOutOutline, IoClose } from 'react-icons/io5';
 
-const LogoutConfirmationModal = ({ isOpen, onClose, onConfirm }) => {
+const LogoutConfirmationModal = ({ isOpen, onClose, onConfirm, student }) => {
     const [countdown, setCountdown] = useState(3);
 
     useEffect(() => {
@@ -26,12 +28,25 @@ const LogoutConfirmationModal = ({ isOpen, onClose, onConfirm }) => {
     }, [isOpen]);
 
     useEffect(() => {
+        if (student) return;
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isOpen) onClose();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
+    }, [isOpen, onClose, student]);
+
+    if (student) return isOpen && (
+        <StudentDialog title="Log out?" icon={LogOut} size="small" tone="danger" onClose={onClose}
+            footer={<>
+                <button className="sd-btn" data-initial-focus onClick={onClose}>Stay signed in</button>
+                <button className="sd-btn danger" disabled={countdown > 0} onClick={onConfirm}>
+                    {countdown ? 'Log out (' + countdown + ')' : 'Log out'}
+                </button>
+            </>}>
+            <p>You’ll need to log in again to access your student account.</p>
+        </StudentDialog>
+    );
 
     return (
         <AnimatePresence>

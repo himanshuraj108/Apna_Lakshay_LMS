@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import Button from '../ui/Button';
+import { ScanLine } from 'lucide-react';
+import { StudentDialog, Busy } from '../portal/StudentDialog';
 
 // --- Scan Feedback: MAX volume beep + vibrate ---
 let beepBuffer = null;
@@ -63,7 +64,6 @@ const vibrateFeedback = (type = 'success') => {
 const VerificationCard = ({ status, student, timestamp, message }) => {
     const isSuccess = status === 'success';
     const isError = status === 'error';
-    const isPending = status === 'pending';
 
     // Fire beep + vibration when card appears
     useEffect(() => {
@@ -179,147 +179,67 @@ const VerificationCard = ({ status, student, timestamp, message }) => {
 };
 
 const AttendanceScanner = ({ onScanSuccess, onClose, verificationState }) => {
-    const [hasPermission, setHasPermission] = useState(null);
-    const [startError, setStartError] = useState(null);
-    const [isScanning, setIsScanning] = useState(true);
-    const scannerRef = useRef(null);
-
-    // If verificationState is provided, pause scanning
-    useEffect(() => {
-        if (verificationState) {
-            pauseScanner();
-        } else {
-            resumeScanner();
-        }
-    }, [verificationState]);
-
-    const pauseScanner = () => {
-        if (scannerRef.current && scannerRef.current.isScanning) {
-            scannerRef.current.pause();
-            setIsScanning(false);
-        }
-    };
-
-    const resumeScanner = () => {
-        if (scannerRef.current && !scannerRef.current.isScanning) { // Actually html5-qrcode resume might not work as expected, usually better to ignore output
-            try {
-                scannerRef.current.resume();
-            } catch (e) { /* ignore if already scanning */ }
-            setIsScanning(true);
-        }
-    };
+    const [ready, setReady] = useState(false);
+    const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0);
+    const onScan = useRef(onScanSuccess);
+    useEffect(() => { onScan.current = onScanSuccess; }, [onScanSuccess]);
 
     useEffect(() => {
-        // ... (Permission logic remains same)
-        const checkPermission = async () => {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-                stream.getTracks().forEach(track => track.stop());
-                setHasPermission(true);
-            } catch (err) {
-                console.error("Camera permission denied:", err);
-                setHasPermission(false);
+        if (verificationState) return;
+        let cancelled = false;
+        let scanned = false;
+        let scanner;
+        const stop = async () => {
+            if (scanner?.isScanning) {
+                try { await scanner.stop(); } catch { /* already stopped */ }
             }
         };
-        checkPermission();
-    }, []);
-
-    useEffect(() => {
-        if (!hasPermission) return;
-
-        const html5QrCode = new Html5Qrcode("reader");
-        scannerRef.current = html5QrCode;
-
-        const config = {
-            fps: 10,
-            qrbox: { width: 250, height: 250 },
-            aspectRatio: 1.0
-        };
-
-        html5QrCode.start(
-            { facingMode: "environment" },
-            config,
-            (decodedText) => {
-                if (isScanning) {
-                    // Immediate beep on QR detection (before API)
+        const start = async () => {
+            // Avoid starting twice if the effect is immediately cleaned up in Strict Mode.
+            await Promise.resolve();
+            if (cancelled) return;
+            try {
+                scanner = new Html5Qrcode('reader');
+                await scanner.start({ facingMode: 'environment' }, {
+                    fps: 10, aspectRatio: 1,
+                    qrbox: (width, height) => {
+                        const side = Math.min(250, Math.floor(Math.min(width, height) * 0.8));
+                        return { width: side, height: side };
+                    },
+                }, token => {
+                    if (cancelled || scanned) return;
+                    scanned = true;
                     playBeep('success');
-                    navigator.vibrate && navigator.vibrate(60);
-                    onScanSuccess(decodedText);
-                }
-            },
-            () => { } // Ignore errors
-        ).catch(err => {
-            console.error("Failed to start scanner:", err);
-            setStartError(err.message);
-        });
-
-        return () => {
-            if (scannerRef.current && scannerRef.current.isScanning) {
-                scannerRef.current.stop().then(() => scannerRef.current.clear())
-                    .catch(err => console.error("Cleanup error", err));
+                    navigator.vibrate?.(60);
+                    onScan.current(token);
+                }, () => {});
+                if (cancelled) await stop();
+                else setReady(true);
+            } catch {
+                if (!cancelled) setError('Camera unavailable. Allow camera access in your browser and close any other app using the camera.');
             }
         };
-    }, [hasPermission]); // Removed onScanSuccess dependency to avoid re-init loops
+        setReady(false);
+        setError('');
+        start();
+        return () => {
+            cancelled = true;
+            stop();
+        };
+    }, [attempt, verificationState]);
 
-    return (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
-            {/* Render Verification Card Overlay if state exists */}
-            {verificationState && (
-                <VerificationCard
-                    status={verificationState.status}
-                    student={verificationState.student}
-                    message={verificationState.message}
-                />
-            )}
-
-            <div className={`bg-white rounded-2xl border border-[#d9dae0] shadow-xl overflow-hidden w-full max-w-md relative ${verificationState ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                {/* ... (Existing scanner UI) */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-3 right-3 z-50 bg-black/50 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold hover:bg-white/30 backdrop-blur-md"
-                >
-                    ✕
-                </button>
-                <div className="absolute top-0 left-0 right-0 p-4 text-center z-10 bg-gradient-to-b from-black/60 to-transparent">
-                    <h3 className="text-lg font-bold text-white tracking-wide">Scan Digital ID</h3>
-                    <p className="text-xs text-white/70">Align QR code within the frame</p>
-                </div>
-
-                <div className="relative min-h-[400px] bg-black flex items-center justify-center overflow-hidden">
-                    {hasPermission === null && <p className="text-white animate-pulse">Initializing camera...</p>}
-
-                    {hasPermission === false && (
-                        <div className="text-center p-6 text-white">
-                            <p className="mb-4 text-red-400">Camera access denied</p>
-                            <Button variant="primary" onClick={() => window.location.reload()}>Retry Permission</Button>
-                        </div>
-                    )}
-
-                    {startError && (
-                        <div className="text-center p-6 text-white">
-                            <p className="text-red-400 text-sm">{startError}</p>
-                        </div>
-                    )}
-
-                    <div id="reader" className="w-full h-full object-cover"></div>
-
-                    {/* Enhanced Guide Overlay */}
-                    {hasPermission && !startError && (
-                        <div className="absolute inset-0 border-[60px] border-black/60 pointer-events-none flex items-center justify-center">
-                            <div className="w-64 h-64 border-2 border-white/30 rounded-lg relative shadow-[0_0_20px_rgba(0,0,0,0.5)]">
-                                <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-500 rounded-tl-lg"></div>
-                                <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-emerald-500 rounded-tr-lg"></div>
-                                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-emerald-500 rounded-bl-lg"></div>
-                                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-emerald-500 rounded-br-lg"></div>
-                                {/* Scanning Laser Effect */}
-                                <div className="absolute top-0 left-0 right-0 h-0.5 bg-emerald-500/80 shadow-[0_0_10px_#10B981] animate-[scan_2s_ease-in-out_infinite]"></div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+    return <StudentDialog title="Scan attendance QR" description="Centre the library QR code in the frame."
+        icon={ScanLine} onClose={onClose} size="small"
+        footer={error && <button className="sd-btn primary" onClick={() => setAttempt(n => n + 1)}>Try again</button>}>
+        {verificationState ? <VerificationCard {...verificationState} /> : <>
+            <div className="sd-camera" hidden={!!error}>
+                <div id="reader" key={attempt} />
+                {!ready && <Busy>Starting camera…</Busy>}
             </div>
-        </div>
-    );
+            {error && <p className="sd-error" role="alert">{error}</p>}
+        </>}
+    </StudentDialog>;
 };
 
 export default AttendanceScanner;

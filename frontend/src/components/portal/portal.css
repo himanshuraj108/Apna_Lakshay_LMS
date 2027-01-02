@@ -26,7 +26,7 @@
 .al-brand-row, .al-brand-row a, .al-header, .al-side > :is(a,button), .al-date,
 .al-profile summary, .al-profile :is(a,button), .al-row, .al-actions, .al-actions a,
 .al-desks > div, .al-desks a, .al-kicker, .al-plan label, .al-plan a, .al-shortcuts a,
-.al-tools > :is(a,button), .al-notice, .al-hub-head label, .al-attendance > button {
+.al-tools > :is(a,button), .al-notice, .al-hub-head label {
     display: flex;
     align-items: center;
 }
@@ -44,7 +44,7 @@
     margin: 1.85em .68em .9em;
     color: var(--muted);
 }
-.al-side > :is(a,button), .al-profile :is(a,button), .al-attendance > button {
+.al-side > :is(a,button), .al-profile :is(a,button) {
     min-height: clamp(43px, 3.5vw, 63px);
     gap: .95em;
     padding-inline: .82em;
@@ -54,7 +54,7 @@
 }
 .al-side > [aria-current="page"] { background: #ffebdb; color: #cb3e00; font-weight: 800; }
 .al-side > :is(a,button):hover, .al-profile :is(a,button):hover,
-.al-tools > :is(a,button):hover, .al-attendance > button:hover { background: #fff3e8; color: var(--link); }
+.al-tools > :is(a,button):hover { background: #fff3e8; color: var(--link); }
 .al-side svg.lucide { width: 1.55em; height: 1.55em; stroke-width: 1.7; }
 .al-side small, .al-tools small { color: var(--link); margin-left: auto; }
 .al-spacer { flex: 1 0 1.5em; margin: 0 .5em .6em; border-bottom: 1px solid var(--line); }
@@ -115,7 +115,7 @@
 .al-content { max-width: 1640px; padding: var(--space) var(--gap) 1.3em; margin: auto; }
 .al-card { border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
 .al-row { justify-content: space-between; }
-.al-content h1, .al-content h2, .al-attendance h2, .al-categories .al-row {
+.al-content h1, .al-content h2, .al-categories .al-row {
     line-height: 1.18;
     font-weight: 900;
     font-size: 1.55em;
@@ -155,11 +155,7 @@
 .al-actions a svg.lucide { width: 1.14em; }
 .al-actions a:hover, .al-desks a:hover { color: var(--link); }
 .al-actions .al-button { font-size: 1.12em; }
-.al-attendance, .al-drawer { color: var(--ink); border: none; padding: 0; }
-.al-attendance { margin: auto; width: min(90vw, 410px); padding: 1.4em; border-radius: 18px; font-size: 16px; }
-.al-attendance .al-row { margin-bottom: 1em; }
-.al-attendance > button { width: 100%; border: 1px solid var(--line); margin-top: 10px; min-height: 52px; }
-.al-attendance::backdrop, .al-drawer::backdrop { background: #11182788; backdrop-filter: blur(3px); }
+.al-drawer { color: var(--ink); border: none; padding: 0; }
 body:has(.al-ui dialog[open]) { overflow: hidden; }
 .al-notice {
     gap: .7em;

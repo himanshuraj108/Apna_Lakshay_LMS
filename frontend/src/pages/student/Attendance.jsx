@@ -1,11 +1,11 @@
+import { LocationPromptModal } from '../../components/portal/AttendanceDialogs';
+import { Notice } from '../../components/portal/StudentDialog';
 import { Metrics, Panel, Select, Results, Empty, Badge, shortDate } from '../../components/portal/WorkspaceUI';
 import { CalendarDays, CalendarCheck, ChartNoAxesColumn, Clock3, Trophy, List } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
 import api from '../../utils/api';
-import { IoCheckmarkCircle, IoCloseCircle, IoAlertCircleOutline } from 'react-icons/io5';
-import { motion, AnimatePresence } from 'framer-motion';
 import AttendanceScanner from '../../components/student/AttendanceScanner';
 
 const Attendance = () => {
@@ -42,9 +42,9 @@ const Attendance = () => {
             } catch (err) { console.warn('Failed to fetch location settings'); }
 
             if (isLocationRequired) {
-                try { await getLocation(); setShowScanner(true); }
+                try { await getLocation(); setShowLocationPrompt(false); setShowScanner(true); }
                 catch (geoErr) { setShowLocationPrompt(true); }
-            } else { setShowScanner(true); }
+            } else { setShowLocationPrompt(false); setShowScanner(true); }
         } finally { setLoadingScanner(false); }
     };
 
@@ -103,34 +103,9 @@ const Attendance = () => {
 
             {showScanner && <AttendanceScanner onScanSuccess={handleQrScan} onClose={() => setShowScanner(false)} />}
 
-            {/* Location prompt modal */}
-            {showLocationPrompt && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                    <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                        className="rounded-2xl p-6 max-w-sm w-full relative bg-white border border-amber-200 shadow-xl"
-                        style={{}}>
-                        <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl"
-                            style={{ background: 'linear-gradient(90deg, #f59e0b, transparent)' }} />
-                        <button onClick={() => setShowLocationPrompt(false)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition-colors">
-                            <IoCloseCircle size={22} />
-                        </button>
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
-                            style={{ background: 'rgba(245,158,11,0.12)' }}>
-                            <IoAlertCircleOutline size={24} className="text-amber-400" />
-                        </div>
-                        <h3 className="text-gray-900 font-bold text-lg mb-2">Location Access Needed</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed mb-5">
-                            Admin has enabled location restrictions. Please allow location access in your browser settings to mark attendance via QR scan.
-                        </p>
-                        <button onClick={() => setShowLocationPrompt(false)}
-                            className="w-full py-3 rounded-xl font-bold text-sm transition-opacity hover:opacity-90"
-                            style={{ background: 'linear-gradient(135deg, #f59e0b, #fb530e)', color: '#fff' }}>
-                            I Understand
-                        </button>
-                    </motion.div>
-                </div>
-            )}
+            {showLocationPrompt && <LocationPromptModal onClose={() => setShowLocationPrompt(false)}
+                onEnable={handleOpenScanner} enabling={loadingScanner} />}
+            {scanMessage && <Notice error={scanMessage.type === 'error'} onClose={() => setScanMessage(null)}>{scanMessage.text}</Notice>}
 
             <div className="al-page">
 
@@ -141,23 +116,6 @@ const Attendance = () => {
                         {showAnalytics ? 'Show Logs' : 'Analytics'}
                     </button>
                 </PageHeading>
-
-                {/* ── Scan toast ───────────────────────────────────── */}
-                <AnimatePresence>
-                    {scanMessage && (
-                        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-                            className="mb-5 p-4 rounded-2xl flex items-center gap-3"
-                            style={{
-                                background: scanMessage.type === 'error' ? 'rgba(239,68,68,0.08)' : 'rgba(34,197,94,0.08)',
-                                border: scanMessage.type === 'error' ? '1px solid rgba(239,68,68,0.2)' : '1px solid rgba(34,197,94,0.2)',
-                            }}>
-                            {scanMessage.type === 'error'
-                                ? <IoCloseCircle size={20} className="text-red-400 shrink-0" />
-                                : <IoCheckmarkCircle size={20} className="text-green-400 shrink-0" />}
-                            <p className="font-semibold text-sm text-gray-900">{scanMessage.text}</p>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
 
                 <Metrics items={[
                     ['Attendance', pct + '%', ChartNoAxesColumn],

@@ -1,3 +1,4 @@
+import { StudentPrompts } from './components/portal/StudentDialog';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, lazy, Suspense, useRef, Component } from 'react';
 import { useAuth } from './context/AuthContext';
@@ -303,6 +304,7 @@ function App() {
         <PinLockScreen checkingFallback={startup}>
             <RouteErrorBoundary>
             <Suspense key={staffRoute ? 'staff' : studentRoute ? 'student' : location.pathname} fallback={startup || <PageLoader />}>
+                <StudentPrompts>
                 <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<Navigate to="/login" replace />} />
@@ -381,6 +383,7 @@ function App() {
                     {/* Fallback */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
+                </StudentPrompts>
                 <PwaInstallBanner />
             </Suspense>
             </RouteErrorBoundary>

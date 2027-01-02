@@ -1,15 +1,15 @@
+import { useStudentPrompt } from '../../components/portal/StudentDialog';
 import { Tabs, Empty, Badge } from '../../components/portal/WorkspaceUI';
 import { MessageSquare, Plus, Users, UserRound, Settings2 } from 'lucide-react';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     IoArrowBack, IoSend, IoAttach, IoClose, IoCloudDownload, IoEllipsisVertical, IoTrash, IoEyeOff, IoSkull,
     IoLockClosed, IoBan,
 } from 'react-icons/io5';
 import Button from '../../components/ui/Button';
-import Toast from '../../components/ui/Toast';
 import api from '../../utils/api';
 import { useSocket } from '../../hooks/useSocket';
 import { useAuth } from '../../context/AuthContext';
@@ -20,7 +20,7 @@ import DiscussionGuidelinesModal from '../../components/DiscussionGuidelinesModa
 import { BASE_URL } from '../../utils/api';
 
 const DiscussionRoom = () => {
-    const navigate = useNavigate();
+    const { ask, notify } = useStudentPrompt();
     const { user } = useAuth();
     const { socket, isConnected } = useSocket(!!user);
     const [showGuidelines, setShowGuidelines] = useState(() => !localStorage.getItem('discussion_guidelines_accepted'));
@@ -43,11 +43,7 @@ const DiscussionRoom = () => {
     const [currentInvitation, setCurrentInvitation] = useState(null);
     const [showMentionDropdown, setShowMentionDropdown] = useState(false);
     const [mentionSearch, setMentionSearch] = useState('');
-    const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-
-    const showToast = (message, type = 'success') => {
-        setToast({ show: true, message, type });
-    };
+    const showToast = (message, type) => notify(message, type === 'error');
     const [sentInvitations, setSentInvitations] = useState([]);
 
     useEffect(() => {
@@ -60,7 +56,7 @@ const DiscussionRoom = () => {
         try {
             const response = await api.get(`/chat/groups/${roomId}/invitations`);
             if (response.data.success) {
-                setSentInvitations(response.data.invitedUserIds);
+                setSentInvitations(response.data.invitedUserIds || []);
             }
         } catch (error) {
             console.error('Fetch invitations error:', error);
@@ -263,13 +259,13 @@ const DiscussionRoom = () => {
         // Validate file type
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'application/pdf'];
         if (!allowedTypes.includes(file.type)) {
-            alert('Only images (JPEG, PNG, GIF) and PDF files are allowed!');
+            notify('Only images (JPEG, PNG, GIF) and PDF files are allowed!');
             return;
         }
 
         // Validate file size (10MB)
         if (file.size > 10 * 1024 * 1024) {
-            alert('File size must be less than 10MB!');
+            notify('File size must be less than 10MB!');
             return;
         }
 
@@ -297,7 +293,7 @@ const DiscussionRoom = () => {
             }
         } catch (error) {
             console.error('Upload error:', error);
-            alert('Failed to upload file');
+            notify('Failed to upload file');
             return null;
         } finally {
             setUploadingFile(false);
@@ -541,7 +537,8 @@ const DiscussionRoom = () => {
             }
         } catch (error) {
             console.error('Rename group error:', error);
-            alert(error.response?.data?.message || 'Failed to rename group');
+            notify(error.response?.data?.message || 'Failed to rename group');
+            return false;
         }
     };
 
@@ -574,7 +571,7 @@ const DiscussionRoom = () => {
 
     const handleLeaveGroup = async () => {
         if (!currentRoom) return;
-        if (!window.confirm('Are you sure you want to leave this group?')) return;
+        if (!await ask('Leave group?', 'You will need an invitation to join again.', 'Leave group')) return;
 
         try {
             const response = await api.post(`/chat/groups/${currentRoom._id}/leave`);
@@ -601,6 +598,7 @@ const DiscussionRoom = () => {
         } catch (error) {
             console.error('Invite member error:', error);
             showToast(error.response?.data?.message || 'Failed to invite member', 'error');
+            return false;
         }
     };
 
@@ -663,7 +661,7 @@ const DiscussionRoom = () => {
 
     const handleDeleteEveryone = async () => {
         if (!currentRoom) return;
-        if (!window.confirm('Are you sure? This will delete the chat history for both users permanently.')) return;
+        if (!await ask('Delete chat for everyone?', 'This permanently deletes the chat history for both people.', 'Delete chat')) return;
 
         try {
             const response = await api.delete(`/chat/rooms/${currentRoom._id}`);
@@ -1200,16 +1198,14 @@ const DiscussionRoom = () => {
             </div>
 
             {/* Group Creation Modal */}
-            <GroupCreationModal
-                isOpen={showGroupModal}
+            {showGroupModal && <GroupCreationModal
                 onClose={() => setShowGroupModal(false)}
                 onCreateGroup={handleCreateGroup}
                 students={students}
                 mode={groupModalMode}
-            />
+            />}
             {/* Group Settings Modal */}
-            <GroupSettingsModal
-                isOpen={showGroupSettings}
+            {showGroupSettings && currentRoom && <GroupSettingsModal
                 onClose={() => setShowGroupSettings(false)}
                 group={currentRoom}
                 currentUserId={user?.id}
@@ -1222,10 +1218,10 @@ const DiscussionRoom = () => {
                 allStudents={students}
                 currentUser={user}
                 sentInvitations={sentInvitations}
-            />
+            />}
 
             {/* Group Invitation Popup */}
-            {showInvitationPopup && currentInvitation && (
+            {!showGuidelines && showInvitationPopup && currentInvitation && (
                 <GroupInvitationPopup
                     invitation={currentInvitation}
                     onAccept={handleAcceptInvitation}
@@ -1237,14 +1233,6 @@ const DiscussionRoom = () => {
                 />
             )}
 
-            {/* Toast */}
-            {toast.show && (
-                <Toast
-                    message={toast.message}
-                    type={toast.type}
-                    onClose={() => setToast({ show: false, message: '', type: 'success' })}
-                />
-            )}
         </div>
     );
 };

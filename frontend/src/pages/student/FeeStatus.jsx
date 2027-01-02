@@ -1,12 +1,12 @@
+import PaperPreview from '../../components/portal/PaperPreview';
+import { StudentDialog, Notice, Busy } from '../../components/portal/StudentDialog';
 import { Metrics, Panel, Results, Select, Badge, Empty, shortDate } from '../../components/portal/WorkspaceUI';
 import { Wallet, CheckCircle, Receipt, Download } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../utils/api';
-import { IoAlertCircleOutline, IoReceiptOutline, IoCheckmarkCircle, IoClose } from 'react-icons/io5';
 import PaymentReceipt from '../../components/admin/PaymentReceipt';
 
 /* ─── Background ────────────────────────────────────────────────────── */
@@ -25,6 +25,7 @@ const FeeStatus = () => {
     const autoPayAttempted = useRef(false);
 
     // new receipt modal state
+    const [startingPayment, setStartingPayment] = useState(null);
     const [showReceiptModal, setShowReceiptModal] = useState(false);
     const [selectedFee, setSelectedFee] = useState(null);
 
@@ -54,6 +55,8 @@ const FeeStatus = () => {
     };
 
     const handlePayment = async (fee) => {
+        if (startingPayment) return;
+        setStartingPayment(fee._id);
         try {
             const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
             if (!razorpayKey) {
@@ -105,7 +108,7 @@ const FeeStatus = () => {
             
         } catch (error) {
             showToast(error.response?.data?.message || 'Server failed to create order', 'error');
-        }
+        } finally { setStartingPayment(null); }
     };
 
     // Auto-Pay Logic via Query Params
@@ -133,25 +136,7 @@ const FeeStatus = () => {
     return (
         <div>
 
-            {/* ── Toast ─────────────────────────────────────────────── */}
-            <AnimatePresence>
-                {toast && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -60, x: '-50%' }}
-                        animate={{ opacity: 1, y: 0, x: '-50%' }}
-                        exit={{ opacity: 0, y: -60, x: '-50%' }}
-                        className="fixed top-5 left-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold shadow-2xl"
-                        style={{
-                            background: toast.type === 'error' ? '#fee2e2' : '#dcfce7',
-                            border: toast.type === 'error' ? '1px solid #fca5a5' : '1px solid #86efac',
-                            color: toast.type === 'error' ? '#dc2626' : '#16a34a',
-                        }}
-                    >
-                        {toast.type === 'error' ? <IoAlertCircleOutline size={17} /> : <IoCheckmarkCircle size={17} />}
-                        {toast.msg}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {toast && <Notice error={toast.type === 'error'} onClose={() => setToast(null)}>{toast.msg}</Notice>}
 
             <div className="al-page al-reading">
 
@@ -189,8 +174,10 @@ const FeeStatus = () => {
                                         <td className="ws-full"><div className="ws-actions justify-end">
                                             {['paid', 'partial'].includes(fee.status) && <button className="ws-btn" onClick={() => handleDownloadReceipt(fee)}>
                                                 <Download /> Receipt</button>}
-                                            {fee.status !== 'paid' && onlinePaymentEnabled && <button className="ws-btn ws-primary" onClick={() => handlePayment(fee)}>
-                                                Pay ₹{fee.status === 'partial' ? fee.outstanding : fee.amount}</button>}
+                                            {fee.status !== 'paid' && onlinePaymentEnabled && <button className="ws-btn ws-primary"
+                                                disabled={!!startingPayment} onClick={() => handlePayment(fee)}>
+                                                {startingPayment === fee._id ? <Busy>Opening payment…</Busy> :
+                                                    'Pay ₹' + (fee.status === 'partial' ? fee.outstanding : fee.amount)}</button>}
                                             {fee.status === 'pending' && !onlinePaymentEnabled && <span className="ws-caption">Pay at office</span>}
                                         </div></td>
                                     </tr>
@@ -206,48 +193,12 @@ const FeeStatus = () => {
                 </>}
             </div>
 
-            {/* ── Receipt Modal ── */}
-            <AnimatePresence>
-                {showReceiptModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
-                        onClick={() => setShowReceiptModal(false)}
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.92, y: 30 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                            transition={{ type: 'spring', stiffness: 240, damping: 22 }}
-                            onClick={e => e.stopPropagation()}
-                            className="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-2xl my-6 shadow-2xl"
-                        >
-                            <div className="flex items-center justify-between mb-5">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="p-2 bg-gradient-to-br from-rose-600 to-red-600 rounded-xl">
-                                        <IoReceiptOutline size={16} className="text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-base font-bold text-gray-900">Payment Receipt</h3>
-                                        <p className="text-xs text-gray-400">Apna Lakshya Library</p>
-                                    </div>
-                                </div>
-                                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                                    onClick={() => setShowReceiptModal(false)}
-                                    className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400"
-                                >
-                                    <IoClose size={18} />
-                                </motion.button>
-                            </div>
-                            <div className="overflow-x-auto flex justify-center">
-                                {selectedFee && profile && (
-                                    <PaymentReceipt student={profile} fee={selectedFee} slNo={fees.length - fees.indexOf(selectedFee)} />
-                                )}
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {showReceiptModal && <StudentDialog title="Payment receipt" icon={Receipt}
+                description="Apna Lakshay Library" onClose={() => setShowReceiptModal(false)}>
+                {selectedFee && profile && <PaperPreview>
+                    <PaymentReceipt student={profile} fee={selectedFee} slNo={fees.length - fees.indexOf(selectedFee)} />
+                </PaperPreview>}
+            </StudentDialog>}
         </div>
     );
 };

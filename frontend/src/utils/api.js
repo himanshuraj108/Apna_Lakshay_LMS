@@ -41,7 +41,10 @@ api.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        // Only redirect to login if 401 comes from a non-public endpoint
+        // An incorrect app PIN is a retryable form error. An expired session still redirects.
+        if (error.config?.url === '/student/pin/verify' && error.response?.data?.message === 'Incorrect PIN') {
+            return Promise.reject(error);
+        }
         if (error.response?.status === 401 && !error.config.url.includes('public')) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');

@@ -1,5 +1,5 @@
 /* Student workspaces use the portal shell. Keep content density independent of viewport scaling. */
-.al-page-body, .ws-dashboard {
+.al-page-body, .ws-dashboard, .sd-dialog {
     --ws-ink: #162031;
     --ws-secondary: #59667a;
     --ws-border: #dfe3e9;
@@ -9,6 +9,8 @@
     --ws-gap: clamp(16px, 1.45vw, 24px);
     --ws-inset: clamp(16px, 1.6vw, 28px);
     --radius: 12px;
+}
+.al-page-body, .ws-dashboard {
     background: #f6f7f9;
     color: var(--ws-ink);
     letter-spacing: -.012em;
@@ -456,9 +458,6 @@
 .ws-desk.bad { color: #99383e; background: #fff1f2; border-color: #ebb7ba; }
 .ws-desk.mine { color: white; background: #234f98; border-color: #123975; }
 button.ws-desk:hover { border-color: currentColor; }
-.ws-seat-dialog { width: min(420px, 92vw); margin: auto; padding: 0; border: none; border-radius: 14px; color: var(--ws-ink); background: white; }
-.ws-seat-dialog::backdrop { background: #101a2d75; }
-.ws-seat-dialog .ws-line { display: flex; justify-content: space-between; }
 @media (max-width: 540px) {
     .ws-footer a:first-of-type { margin-left: 0; }
     .ws-plan { padding: 8px; gap: 6px; }

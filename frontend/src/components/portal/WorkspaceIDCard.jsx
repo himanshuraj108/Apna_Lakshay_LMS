@@ -1,3 +1,4 @@
+import { StudentIDLoading } from './StudentLoading';
 import { useEffect, useState } from 'react';
 import IDCard from '../dashboard/IDCard';
 import api from '../../utils/api';
@@ -21,15 +22,8 @@ export default function WorkspaceIDCard({ user, onClose }) {
     }, [user, attempt]);
 
     if (student) return <IDCard student={student} onClose={onClose} />;
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-            <div className="rounded-xl bg-white p-6 text-center text-slate-900">
-                <p role="status">{failed ? 'Could not load your student ID.' : 'Loading student ID…'}</p>
-                <div className="mt-4 flex justify-center gap-4">
-                    {failed && <button onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Try again</button>}
-                    <button onClick={onClose}>Close</button>
-                </div>
-            </div>
-        </div>
-    );
+    return <StudentIDLoading onClose={onClose} retry={failed ? () => {
+        setFailed(false);
+        setAttempt(n => n + 1);
+    } : null} />;
 }

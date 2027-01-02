@@ -1,12 +1,18 @@
+import { CalendarDays, Check } from 'lucide-react';
+import { StudentLoading } from './portal/StudentLoading';
+import { Busy, StudentDialog, useStudentPrompt } from './portal/StudentDialog';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { IoAdd, IoTrash, IoTimeOutline, IoBookOutline } from 'react-icons/io5';
-import Button from './ui/Button';
-import Modal from './ui/Modal';
 import api from '../utils/api';
 
 const ExamCountdown = () => {
+    const [loading, setLoading] = useState(true);
     const [exams, setExams] = useState([]);
+    const { ask, notify } = useStudentPrompt();
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const close = () => { setShowModal(false); setError(''); };
     const [showModal, setShowModal] = useState(false);
     const [formData, setFormData] = useState({ title: '', date: '', subject: 'General', color: '#3B82F6' });
 
@@ -21,12 +27,15 @@ const ExamCountdown = () => {
                 setExams(res.data.exams);
             }
         } catch (error) {
-            console.error('Fetch Exams Error:', error);
-        }
+            notify('Could not load your exam countdowns.');
+        } finally { setLoading(false); }
     };
 
     const handleCreateExam = async (e) => {
         e.preventDefault();
+        if (saving || !formData.title.trim()) return;
+        setSaving(true);
+        setError('');
         try {
             const res = await api.post('/study/exams', formData);
             if (res.data.success) {
@@ -35,16 +44,17 @@ const ExamCountdown = () => {
                 setFormData({ title: '', date: '', subject: 'General', color: '#3B82F6' });
             }
         } catch (error) {
-            console.error('Create Exam Error:', error);
-        }
+            setError(error.response?.data?.message || 'Could not save this exam. Please try again.');
+        } finally { setSaving(false); }
     };
 
     const handleDeleteExam = async (id) => {
+        if (!await ask('Delete countdown?', 'Remove this exam from your study planner?', 'Delete countdown')) return;
         try {
             await api.delete(`/study/exams/${id}`);
             setExams(exams.filter(e => e._id !== id));
         } catch (error) {
-            console.error('Delete Exam Error:', error);
+            notify('Could not delete this exam.');
         }
     };
 
@@ -73,7 +83,7 @@ const ExamCountdown = () => {
             </div>
 
             <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x">
-                {exams.length > 0 ? (
+                {loading ? <StudentLoading inline variant="compact" message="Loading exams…" /> : exams.length > 0 ? (
                     exams.map(exam => {
                         const daysLeft = getDaysRemaining(exam.date);
                         return (
@@ -90,8 +100,8 @@ const ExamCountdown = () => {
                                 />
 
                                 <button
-                                    onClick={() => handleDeleteExam(exam._id)}
-                                    className="absolute top-2 right-2 text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    aria-label={'Delete countdown for ' + exam.title} onClick={() => handleDeleteExam(exam._id)}
+                                    className="absolute top-2 right-2 text-gray-500 hover:text-red-400 p-2"
                                 >
                                     <IoTrash size={16} />
                                 </button>
@@ -129,58 +139,33 @@ const ExamCountdown = () => {
                 )}
             </div>
 
-            <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Add Exam" theme="light" accentColor="from-orange-400 to-orange-600">
-                <form onSubmit={handleCreateExam} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-gray-700">Exam Title</label>
-                        <input
-                            type="text"
-                            value={formData.title}
-                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2 text-gray-900 outline-none focus:border-blue-500"
-                            placeholder="e.g. Maths Final"
-                            required
-                        />
+            {showModal && <StudentDialog title="Add exam" icon={CalendarDays} onClose={close} busy={saving}
+                footer={<>
+                    <button className="sd-btn" disabled={saving} onClick={close}>Cancel</button>
+                    <button className="sd-btn primary" form="new-exam" disabled={saving || !formData.title.trim()}>
+                        {saving ? <Busy>Saving…</Busy> : 'Add countdown'}
+                    </button>
+                </>}>
+                <form id="new-exam" className="sd-stack" onSubmit={handleCreateExam}>
+                    <label className="sd-field">Exam title<input value={formData.title} placeholder="e.g. Maths final"
+                        onChange={e => setFormData({ ...formData, title: e.target.value })} data-initial-focus required /></label>
+                    <div className="sd-grid">
+                        <label className="sd-field">Date<input type="date" required value={formData.date}
+                            onChange={e => setFormData({ ...formData, date: e.target.value })} /></label>
+                        <label className="sd-field">Subject<input value={formData.subject}
+                            onChange={e => setFormData({ ...formData, subject: e.target.value })} /></label>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-700">Date</label>
-                            <input
-                                type="date"
-                                value={formData.date}
-                                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2 text-gray-900 outline-none focus:border-blue-500"
-                                required
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-700">Subject</label>
-                            <input
-                                type="text"
-                                value={formData.subject}
-                                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                                className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2 text-gray-900 outline-none focus:border-blue-500"
-                                placeholder="e.g. Physics"
-                            />
-                        </div>
+                    <div role="group" aria-label="Colour tag" className="sd-wrap">
+                        {Object.entries({ Blue: '#3B82F6', Red: '#EF4444', Green: '#10B981', Amber: '#F59E0B', Purple: '#8B5CF6' })
+                            .map(([name, color]) => <button key={color} type="button" aria-label={name}
+                                className="w-10 h-10 rounded-full text-white grid place-items-center" style={{ backgroundColor: color }}
+                                aria-pressed={formData.color === color} onClick={() => setFormData({ ...formData, color })}>
+                                {formData.color === color && <Check />}
+                            </button>)}
                     </div>
-                    <div>
-                        <label className="block text-sm font-medium mb-1 text-gray-700">Color Tag</label>
-                        <div className="flex gap-2">
-                            {['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6'].map(color => (
-                                <button
-                                    key={color}
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, color })}
-                                    className={`w-8 h-8 rounded-full border-2 transition-all ${formData.color === color ? 'border-gray-900 scale-110' : 'border-transparent'}`}
-                                    style={{ backgroundColor: color }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                    <Button type="submit" className="w-full mt-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white border-0 hover:from-orange-600 hover:to-orange-700 shadow-lg shadow-orange-500/30">Add Countdown</Button>
+                    {error && <p className="sd-error" role="alert">{error}</p>}
                 </form>
-            </Modal>
+            </StudentDialog>}
         </div>
     );
 };

@@ -1,3 +1,4 @@
+import { StudentDialog, Busy } from '../../components/portal/StudentDialog';
 import { Panel, Query, Select, Badge, Empty } from '../../components/portal/WorkspaceUI';
 import { PlayCircle, Search, Video } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
@@ -5,7 +6,7 @@ import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
-import { IoCloseOutline, IoRefreshOutline, IoChevronDownOutline, IoPlayCircle } from 'react-icons/io5';
+import { IoChevronDownOutline } from 'react-icons/io5';
 
 /* ─── All exams ───────────────────────────────────────────────────────────── */
 const ALL_EXAMS = [
@@ -198,7 +199,7 @@ function VideoScreen({ lang, exam, onBack }) {
                                     cursor: loadingMore ? 'not-allowed' : 'pointer', fontFamily: "'DM Sans',sans-serif",
                                 }}>
                                     {loadingMore
-                                        ? <><IoRefreshOutline size={16} style={{ animation: 'spin 1s linear infinite' }} /> Loading...</>
+                                        ? <Busy>Loading…</Busy>
                                         : <><IoChevronDownOutline size={16} /> Load More</>}
                                 </button>
                                 <style>{`@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }`}</style>
@@ -208,48 +209,13 @@ function VideoScreen({ lang, exam, onBack }) {
                 )}
             </div>
 
-            {/* Player modal */}
-            {playerVid && (
-                <div onClick={() => setPlayerVid(null)} style={{
-                    position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.82)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
-                }}>
-                    <div onClick={e => e.stopPropagation()} style={{
-                        width: '100%', maxWidth: 860, background: '#11131e',
-                        borderRadius: 18, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.6)',
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <IoPlayCircle size={20} color="#FF0000" />
-                                <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontFamily: "'DM Sans',sans-serif" }}>
-                                    Study Lecture
-                                </span>
-                            </div>
-                            <button onClick={() => setPlayerVid(null)} style={{
-                                background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 8,
-                                padding: '6px 8px', cursor: 'pointer', color: '#fff', display: 'flex', alignItems: 'center',
-                            }}>
-                                <IoCloseOutline size={18} />
-                            </button>
-                        </div>
-                        <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
-                            <iframe
-                                src={`https://www.youtube.com/embed/${playerVid}?autoplay=1&rel=0`}
-                                title="Study Lecture"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none' }}
-                            />
-                        </div>
-                        <div style={{ padding: '10px 16px', textAlign: 'right' }}>
-                            <a href={`https://www.youtube.com/watch?v=${playerVid}`} target="_blank" rel="noopener noreferrer"
-                                style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', fontFamily: "'DM Sans',sans-serif" }}>
-                                Open in YouTube
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {playerVid && <StudentDialog title="Video lesson" onClose={() => setPlayerVid(null)} size="large" icon={PlayCircle}
+                footer={<a className="sd-btn" href={`https://www.youtube.com/watch?v=${playerVid}`}
+                    target="_blank" rel="noopener noreferrer">Open in YouTube</a>}>
+                <iframe src={`https://www.youtube.com/embed/${playerVid}?autoplay=1&rel=0`} title="Study lecture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen className="aspect-video w-full bg-black rounded-xl" />
+            </StudentDialog>}
         </div>
     );
 }
