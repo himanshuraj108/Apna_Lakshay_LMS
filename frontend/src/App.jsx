@@ -5,7 +5,7 @@ import StudentWorkspace from './components/portal/StudentWorkspace';
 import { LibraryLoading } from './components/public/LibraryPage';
 import { StudentStartup } from './components/portal/StudentLoading';
 import ProtectedRoute from './components/ProtectedRoute';
-import SubAdminPinGuard from './components/admin/SubAdminPinGuard';
+import { StaffLoading } from './pages/subadmin/StaffLoading';
 import { useSocket } from './hooks/useSocket';
 import PwaInstallBanner from './components/ui/PwaInstallBanner';
 import PinLockScreen from './components/ui/PinLockScreen';
@@ -292,7 +292,9 @@ function App() {
 
     const studentRoute = /^\/student(?:\/|$)/.test(location.pathname);
     const libraryRoute = ['/', '/login', '/public-seats', '/location', '/contact', '/privacy', '/terms'].includes(location.pathname);
-    const startup = studentRoute ? <StudentStartup /> : libraryRoute ? <LibraryLoading path={location.pathname} /> : null;
+    const staffRoute = location.pathname === '/sub-admin' || (user?.role === 'subadmin' && location.pathname.startsWith('/admin/'));
+    const staffView = page => user?.role === 'subadmin' ? <SubAdminDashboard /> : page;
+    const startup = staffRoute ? <StaffLoading /> : studentRoute ? <StudentStartup /> : libraryRoute ? <LibraryLoading path={location.pathname} /> : null;
     if (loading) {
         return startup;
     }
@@ -300,7 +302,7 @@ function App() {
     return (
         <PinLockScreen checkingFallback={startup}>
             <RouteErrorBoundary>
-            <Suspense key={studentRoute ? 'student' : location.pathname} fallback={startup || <PageLoader />}>
+            <Suspense key={staffRoute ? 'staff' : studentRoute ? 'student' : location.pathname} fallback={startup || <PageLoader />}>
                 <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<Navigate to="/login" replace />} />
@@ -321,7 +323,7 @@ function App() {
                     <Route path="/admin" element={<ProtectedRoute superAdminOnly><AdminDashboard /></ProtectedRoute>} />
                     <Route path="/admin/floors" element={<ProtectedRoute superAdminOnly><FloorManagement /></ProtectedRoute>} />
                     <Route path="/admin/analytics" element={<ProtectedRoute superAdminOnly><AnalyticsDashboard /></ProtectedRoute>} />
-                    <Route path="/admin/kiosk" element={<ProtectedRoute superAdminOnly allowSubAdmin><QrKiosk /></ProtectedRoute>} />
+                    <Route path="/admin/kiosk" element={<ProtectedRoute superAdminOnly allowSubAdmin>{staffView(<QrKiosk />)}</ProtectedRoute>} />
                     <Route path="/admin/shifts" element={<ProtectedRoute superAdminOnly><ShiftManagement /></ProtectedRoute>} />
                     <Route path="/admin/history" element={<ProtectedRoute superAdminOnly><ActionHistory /></ProtectedRoute>} />
                     <Route path="/admin/password-activity" element={<ProtectedRoute superAdminOnly><PasswordActivity /></ProtectedRoute>} />
@@ -337,16 +339,16 @@ function App() {
 
 
                     {/* Admin Routes — Sub-Admin accessible (based on permissions granted by super admin) */}
-                    <Route path="/admin/students" element={<ProtectedRoute adminOnly><StudentManagement /></ProtectedRoute>} />
-                    <Route path="/admin/attendance" element={<ProtectedRoute adminOnly><AttendanceManagement /></ProtectedRoute>} />
-                    <Route path="/admin/fees" element={<ProtectedRoute adminOnly><FeeManagement /></ProtectedRoute>} />
-                    <Route path="/admin/notifications" element={<ProtectedRoute adminOnly><NotificationManagement /></ProtectedRoute>} />
-                    <Route path="/admin/requests" element={<ProtectedRoute adminOnly><RequestManagement /></ProtectedRoute>} />
-                    <Route path="/admin/vacant-seats" element={<ProtectedRoute adminOnly><VacantSeats /></ProtectedRoute>} />
-                    <Route path="/admin/walkin" element={<ProtectedRoute adminOnly><WalkinManagement /></ProtectedRoute>} />
+                    <Route path="/admin/students" element={<ProtectedRoute adminOnly>{staffView(<StudentManagement />)}</ProtectedRoute>} />
+                    <Route path="/admin/attendance" element={<ProtectedRoute adminOnly>{staffView(<AttendanceManagement />)}</ProtectedRoute>} />
+                    <Route path="/admin/fees" element={<ProtectedRoute adminOnly>{staffView(<FeeManagement />)}</ProtectedRoute>} />
+                    <Route path="/admin/notifications" element={<ProtectedRoute adminOnly>{staffView(<NotificationManagement />)}</ProtectedRoute>} />
+                    <Route path="/admin/requests" element={<ProtectedRoute adminOnly>{staffView(<RequestManagement />)}</ProtectedRoute>} />
+                    <Route path="/admin/vacant-seats" element={<ProtectedRoute adminOnly>{staffView(<VacantSeats />)}</ProtectedRoute>} />
+                    <Route path="/admin/walkin" element={<ProtectedRoute adminOnly>{staffView(<WalkinManagement />)}</ProtectedRoute>} />
 
                     {/* Sub-Admin Dashboard */}
-                    <Route path="/sub-admin" element={<ProtectedRoute><SubAdminDashboard /></ProtectedRoute>} />
+                    <Route path="/sub-admin" element={<ProtectedRoute adminOnly>{user?.role === 'subadmin' ? <SubAdminDashboard /> : <Navigate to="/admin" replace />}</ProtectedRoute>} />
 
 
                     {/* Student Routes */}
