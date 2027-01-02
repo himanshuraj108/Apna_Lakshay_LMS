@@ -1,5 +1,5 @@
-import { createContext, Suspense, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { createContext, lazy, Suspense, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
@@ -10,9 +10,11 @@ import './workspace.css';
 
 export const NotificationContext = createContext(null);
 
+const WorkspaceIDCard = lazy(() => import('./WorkspaceIDCard'));
+
 const links = {
     planner: '/student/planner', 'ask-ai': '/student/doubt', discussion: '/student/chat',
-    'my-report': '/student/report', 'id-card': '/student/profile#id-card',
+    'my-report': '/student/report',
 };
 
 export function PageHeading({ children }) {
@@ -35,16 +37,18 @@ export function PageHeading({ children }) {
 
 export default function StudentWorkspace({ children }) {
     const { user, logout } = useAuth();
-    const { pathname } = useLocation();
+    const { pathname, search, hash } = useLocation();
+    const navigate = useNavigate();
+    const [showIDCard, setShowIDCard] = useState(false);
     const path = studentPath(pathname);
-    const [config, setConfig] = useState([]);
+    const [config, setConfig] = useState(null);
     const [notifications, setNotifications] = useState(null);
     const inbox = path === 'notifications';
     useEffect(() => {
         let active = true;
         api.get('/student/card-config').then(({ data }) => {
             if (active) setConfig(data.quickActions || []);
-        }).catch(() => {});
+        }).catch(() => { if (active) setConfig([]); });
         return () => { active = false; };
     }, [user.id, user._id]);
     useEffect(() => {
@@ -60,15 +64,32 @@ export default function StudentWorkspace({ children }) {
     const unread = notifications?.filter(item => !item.isRead).length;
     const actions = {};
     for (const [id, link] of Object.entries(links)) {
-        const card = config.find(item => item.id === id);
+        const card = config?.find(item => item.id === id);
         if (card?.visible !== false) actions[id] = { link, _isNew: card?.isNew };
     }
+    const idCard = config?.find(item => item.id === 'id-card');
+    if (user.isActive && idCard?.visible !== false) {
+        actions['id-card'] = { action: () => setShowIDCard(true), _isNew: idCard?.isNew };
+    }
+    // Old bookmarks used the profile anchor for the ID action.
+    const bookmarked = path === 'profile' && hash === '#id-card';
+    const closeIDCard = () => {
+        setShowIDCard(false);
+        if (bookmarked) navigate({ pathname, search }, { replace: true });
+    };
     return (
-        <PortalShell title={studentPages[path]?.[0]} view={sectionFor(path)} user={user}
-            unread={unread} actions={actions} onLogout={() => logout()}>
-            <NotificationContext.Provider value={{ notifications, setNotifications }}>
-                <Suspense key={pathname} fallback={<StudentLoading />}>{children}</Suspense>
-            </NotificationContext.Provider>
-        </PortalShell>
+        <>
+            <PortalShell title={studentPages[path]?.[0]} view={sectionFor(path)} user={user}
+                unread={unread} actions={actions} onLogout={() => logout()}>
+                <NotificationContext.Provider value={{ notifications, setNotifications }}>
+                    <Suspense key={pathname} fallback={<StudentLoading />}>{children}</Suspense>
+                </NotificationContext.Provider>
+            </PortalShell>
+            {config && actions['id-card'] && (showIDCard || bookmarked) && (
+                <Suspense fallback={<span role="status" className="sr-only">Loading student ID…</span>}>
+                    <WorkspaceIDCard key={user.id || user._id} user={user} onClose={closeIDCard} />
+                </Suspense>
+            )}
+        </>
     );
 }
