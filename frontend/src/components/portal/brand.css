@@ -25,7 +25,7 @@
     letter-spacing: -.055em;
     line-height: 1;
 }
-.al-brand svg { width: 1.9em; color: var(--accent); }
+.al-brand img { width: 1.72em; height: 1.72em; flex: none; object-fit: contain; }
 .al-button {
     display: inline-flex;
     align-items: center;

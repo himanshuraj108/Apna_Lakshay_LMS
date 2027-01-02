@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Armchair, ArrowRight, CircleHelp, Eye, EyeOff, LockKeyhole, Mail, MapPin } from 'lucide-react';
+import { Armchair, ArrowRight, ArrowUpRight, CircleHelp, Eye, EyeOff, LockKeyhole, Mail, MapPin } from 'lucide-react';
 import {
     IoArrowForward, IoInformationCircleOutline, IoClose, IoPerson,
     IoBusinessOutline, IoTimeOutline, IoLocationSharp,
@@ -692,8 +692,8 @@ export default function Login() {
             </aside>
             <div className="al-signin">
                 <nav aria-label="Library information">
-                    <Link to="/public-seats"><Armchair />Available seats</Link>
-                    <Link to="/contact"><MapPin />Location</Link>
+                    <Link to="/public-seats"><Armchair />Available seats<ArrowUpRight /></Link>
+                    <Link to="/location"><MapPin />Library map<ArrowUpRight /></Link>
                 </nav>
                 <main>
                     <h1>Welcome back</h1>

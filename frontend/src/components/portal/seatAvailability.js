@@ -11,6 +11,10 @@ function overlaps(a, b) {
 
 export function shiftStatus(seat, shift) {
     const bookings = (seat.assignments || []).filter(a => a.status === 'active');
+    // Older public floor plans may expose occupancy without a shift breakdown.
+    if (seat.isOccupied && seat.status !== 'partial' && !bookings.length && !seat.activeShifts?.length && !seat.isFullyBlocked) {
+        return 'Unavailable';
+    }
     const full = shift.id === 'full' || shift.legacyName === 'full_day' || /full/i.test(shift.name);
     const match = id => id != null && (id === shift.id || id === shift.legacyName);
     if (seat.activeShifts?.some(match) ||

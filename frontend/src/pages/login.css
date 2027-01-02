@@ -6,7 +6,7 @@
     grid-template-columns: 1fr 1fr;
     padding: clamp(12px, 1.15vw, 22px);
     gap: 1vw;
-    font-size: clamp(15px, 1.33vw, 23px);
+    font-size: clamp(15px, 1.2vw, 20px);
 }
 .al-poster {
     position: relative;
@@ -48,21 +48,25 @@
 .al-signin nav {
     justify-self: end;
     align-self: start;
-    gap: 1.35em;
-    margin-top: .55em;
-    font-weight: 600;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: clamp(14px, 1vw, 17px);
+    font-weight: 710;
 }
-.al-signin nav a + a { padding-left: 1.35em; border-left: 1px solid #b1b3bb; }
-.al-signin main { width: min(90%, 710px); margin: auto; }
-.al-signin h1 { font-weight: 900; font-size: 3.25em; letter-spacing: -.045em; line-height: 1.12; }
-.al-signin main > p { color: var(--muted); font-size: 1.3em; font-weight: 600; margin-top: .18em; }
+.al-signin nav a { padding: 11px 15px; border-radius: 10px; border: 1px solid #d9dfe7; color: #223149; }
+.al-signin nav a:hover { border-color: #f3ad8f; background: #fff7f0; text-decoration: none; }
+.al-signin nav a svg.lucide:first-child { color: var(--link); }
+.al-signin nav a svg.lucide:last-child { width: 1.04em; height: 1.04em; color: #6d7684; }
+.al-signin main { width: min(88%, 565px); margin: auto; }
+.al-signin h1 { font-weight: 900; font-size: 3.1em; letter-spacing: -.045em; line-height: 1.12; }
+.al-signin main > p { color: var(--muted); font-size: 1.18em; font-weight: 500; margin-top: .18em; }
 .al-signin form { display: grid; gap: 1.75em; margin-top: 1.7em; }
-.al-signin label { font-size: 1.18em; font-weight: 800; }
+.al-signin label { font-size: 1.03em; font-weight: 700; }
 .al-password-label { display: flex; align-items: center; justify-content: space-between; }
 .al-password-label a { font-weight: 700; color: var(--link); }
 .al-field {
     margin-top: .6em;
-    border: 1.5px solid #adb1be;
+    border: 1px solid #c3cad5;
     border-radius: .55em;
     display: flex;
     align-items: center;
@@ -81,8 +85,8 @@
 }
 .al-field input::placeholder { color: #686c76; }
 .al-field button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -.55em; }
-.al-signin .al-button { width: 100%; min-height: 2.85em; font-size: 1.35em; border-radius: .53em; }
-.al-login-help { margin-top: 1.78em; font-weight: 700; flex-wrap: wrap; column-gap: 1.6em; }
+.al-signin .al-button { width: 100%; min-height: 3em; font-size: 1.15em; border-radius: .53em; }
+.al-login-help { margin-top: 1.78em; font-weight: 650; flex-wrap: wrap; column-gap: 1.6em; }
 .al-signin footer { align-self: end; margin-bottom: 2em; font-size: .92em; color: var(--muted); gap: 1.1em; font-weight: 500; }
 .al-signin a:hover, .al-login-help > button:hover { color: var(--link); text-decoration: underline; }
 .al-error { color: #932a17; background: #fff0e9; padding: .7em 1em; border-radius: .6em; }
@@ -97,7 +101,9 @@
     .al-poster::before { inset: 0 0 0 23%; background-position: 50% 53%; mask-image: linear-gradient(90deg, transparent 3%, black 47%); }
     .al-poster p { font-size: 1.52em; max-width: 4.2em; margin-top: .65em; }
     .al-signin { flex: 1; grid-template-rows: auto 1fr auto; padding: 0 3%; gap: 1.5em; }
-    .al-signin nav { justify-self: center; margin: 0; font-size: 14px; min-height: 40px; }
+    .al-signin nav { width: min(100%, 510px); margin: 0 auto; font-size: 14px; }
+    .al-signin nav a { flex: 1; padding: 12px 5px; gap: 6px; }
+    .al-signin nav a svg.lucide:last-child { display: none; }
     .al-signin main { width: min(100%, 510px); }
     .al-signin h1 { font-size: 2.4em; }
     .al-signin main > p { font-size: 1.08em; }
@@ -108,4 +114,13 @@
     .al-signin .al-button { font-size: 1.18em; min-height: 52px; }
     .al-login-help { margin: 1em 0; }
     .al-signin footer { font-size: clamp(11px, 3.1vw, 14px); gap: .7em; margin-bottom: .8em; flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+    .al-signin nav { gap: 7px; font-size: 13px; }
+    .al-signin nav a { gap: 4px; }
+    .al-signin form { font-size: 14px; }
+    .al-signin h1 { font-size: 2.05em; }
+    .al-signin footer { gap: 5px; }
+    .al-field { padding-inline: 10px; }
 }
