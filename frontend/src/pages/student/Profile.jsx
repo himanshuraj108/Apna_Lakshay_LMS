@@ -1,26 +1,21 @@
-import { Panel, Badge, Tabs } from '../../components/portal/WorkspaceUI';
-import { LogOut, Receipt, FileText } from 'lucide-react';
-import { PageHeading } from '../../components/portal/StudentWorkspace';
-import { StudentLoading } from '../../components/portal/StudentLoading';
-import { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import Button from '../../components/ui/Button';
-import Modal from '../../components/ui/Modal';
-import { useAuth } from '../../context/AuthContext';
-import api, { BASE_URL, getDeterministicAvatar } from '../../utils/api';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
-    IoPerson, IoMail, IoCall, IoLocation, IoCalendar, IoTime, IoClose, IoHelpCircle, IoQrCode, IoSend,
-    IoLockClosed, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoBed as IoBedOutline, IoShieldCheckmark,
-    IoChevronForward, IoDocumentTextOutline, IoReceiptOutline, IoMaleFemale, IoSparkles, IoFlash, IoTrendingUp,
-    IoGift, IoKeypad, IoWarning, IoBulb,
-} from 'react-icons/io5';
-import { QRCodeSVG } from 'qrcode.react';
+    Armchair, ArrowUpRight, ChartNoAxesColumn, CheckCircle2, ChevronRight, CircleAlert, Clock3, FileText,
+    Fingerprint, KeyRound, LockKeyhole, LogOut, Mail, MapPin, Phone, Receipt, RefreshCw, Send,
+    ShieldCheck, Target, UserRound, Users, X,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../utils/api';
+import { Empty, Panel, Tabs } from '../../components/portal/WorkspaceUI';
+import { StudentLoading } from '../../components/portal/StudentLoading';
 import SeatChangeModal from '../../components/student/SeatChangeModal';
 import CombinedSeatShiftModal from '../../components/student/CombinedSeatShiftModal';
-import useShifts from '../../hooks/useShifts';
-import AdmissionForm from '../../components/admin/AdmissionForm';
-import PaymentReceipt from '../../components/admin/PaymentReceipt';
+import ProfileCard from './profile/ProfileCard';
+import ProfileDialogs from './profile/ProfileDialogs';
+import StudyActivity from './profile/StudyActivity';
+import { memberInfo } from './profile/profileData';
+import './profile/profile.css';
 
 const EXAM_TARGETS = [
     { value: 'ssc_cgl', label: 'SSC CGL' },
@@ -48,1252 +43,240 @@ const EXAM_TARGETS = [
     { value: 'generic', label: 'General Aptitude & Knowledge' }
 ];
 
-// Dynamic gender-specific study avatars are loaded inside the component
+const sections = [
+    ['details', 'Personal details', UserRound],
+    ['activity', 'Activity', ChartNoAxesColumn],
+    ['requests', 'Requests', Send],
+    ['security', 'Security', ShieldCheck],
+];
 
-const Profile = () => {
+function ActionRow({ icon: Icon, title, detail, action }) {
+    return (
+        <button type="button" className="pf-action" onClick={action}>
+            <span className="pf-icon"><Icon /></span>
+            <span><strong>{title}</strong>{detail && <small>{detail}</small>}</span>
+            <ChevronRight />
+        </button>
+    );
+}
+
+function PersonalDetails({ profile, focus, saveExam, saving }) {
+    const input = useRef(null);
+    useEffect(() => {
+        if (!focus) return;
+        input.current.focus({ preventScroll: true });
+        input.current.scrollIntoView({ block: 'center' });
+    }, [focus]);
+
+    const fields = [
+        [UserRound, 'Full name', profile.name],
+        [Users, 'Gender', profile.gender && profile.gender[0].toUpperCase() + profile.gender.slice(1)],
+        [Mail, 'Email address', profile.email],
+        [Phone, 'Mobile number', profile.mobile || profile.phone],
+        [MapPin, 'Address', profile.address],
+    ];
+    return (
+        <div className="pf-details">
+            <dl>
+                {fields.map(([Icon, label, value]) => (
+                    <div key={label}>
+                        <dt><Icon size={17} />{label}</dt>
+                        <dd>{value || <span>Not provided</span>}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div className="pf-target">
+                <div>
+                    <label htmlFor="exam-target"><Target size={18} />Exam target</label>
+                    <p>Personalises your daily challenges.</p>
+                </div>
+                <select id="exam-target" ref={input} value={profile.examTarget || 'generic'}
+                    onChange={event => saveExam(event.target.value)} disabled={saving}>
+                    {profile.examTarget && !EXAM_TARGETS.some(opt => opt.value === profile.examTarget) &&
+                        <option value={profile.examTarget}>{profile.examTarget}</option>}
+                    {EXAM_TARGETS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                </select>
+            </div>
+        </div>
+    );
+}
+
+function Requests({ active, open }) {
+    if (!active) return (
+        <Empty title="Requests unavailable">
+            Contact the library to reactivate your membership.
+            <Link to="/contact" className="ws-link">Contact admin <ArrowUpRight size={16} /></Link>
+        </Empty>
+    );
+    return (
+        <div className="pf-options">
+            <ActionRow icon={Clock3} title="Change shift" detail="See available times for your current seat." action={() => open('shift')} />
+            <ActionRow icon={Armchair} title="Change seat" detail="Choose a different desk from the seat map." action={() => open('seat')} />
+            <ActionRow icon={RefreshCw} title="Change seat and shift" detail="Request a new desk and study time together." action={() => open('combined')} />
+            <p>Library staff review each request. You’ll receive a notification when they respond.</p>
+        </div>
+    );
+}
+
+function AccountSecurity({ enabled, open, logout, refresh }) {
+    return (
+        <div className="pf-options">
+            {enabled === null ? <StudentLoading inline variant="compact" message="Checking PIN status…" /> :
+                enabled === undefined ? <ActionRow icon={RefreshCw} title="Retry PIN status" detail="PIN settings couldn’t load." action={refresh} /> :
+                    <>
+                        <ActionRow icon={Fingerprint} title={enabled ? 'Change app PIN' : 'Set app PIN'}
+                            detail={enabled ? 'Quick login is enabled.' : 'Use a 4–6 digit PIN for quick login.'}
+                            action={() => open(enabled ? 'change' : 'set')} />
+                        {enabled && <ActionRow icon={LockKeyhole} title="Remove app PIN"
+                            detail="Turn off quick PIN login." action={() => open('remove')} />}
+                    </>}
+            <ActionRow icon={KeyRound} title="Change password" detail="Update the password you use to sign in." action={() => open('password')} />
+            <ActionRow icon={LogOut} title="Sign out" detail="End this session on your device." action={logout} />
+        </div>
+    );
+}
+
+function LibraryInfo({ member, open }) {
+    return (
+        <aside className="pf-aside">
+            <Panel title="Library access" className="pf-access"
+                actions={<Link to="/student/seat" className="ws-link">My seat <ArrowUpRight size={16} /></Link>}>
+                <div>
+                    <div><Armchair /><span>Seat</span><strong>{member.seat || 'Unassigned'}</strong></div>
+                    <div><Clock3 /><span>Shift</span><strong>{member.shift || member.hours || 'Unassigned'}</strong></div>
+                </div>
+                {member.shift && member.hours && <p>Study hours <strong>{member.hours}</strong></p>}
+            </Panel>
+            <Panel title="Documents" className="pf-docs">
+                <ActionRow icon={FileText} title="Admission form" action={() => open('admission')} />
+                <ActionRow icon={Receipt} title="Payment receipt" action={() => open('receipt')} />
+            </Panel>
+        </aside>
+    );
+}
+
+export default function Profile() {
     const { user, updateUser, logout } = useAuth();
-    const location = useLocation();
-    const [failedAvatar, setFailedAvatar] = useState(null);
-    const selectRef = useRef(null);
-    const [pulseHighlight, setPulseHighlight] = useState(false);
-    const [showQrZoom, setShowQrZoom] = useState(false);
-    const [isCardFlipped, setIsCardFlipped] = useState(false);
-    // ... existing hooks ...
-    const { shifts, getShiftTimeRange } = useShifts();
+    const { search } = useLocation();
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [showAdmissionModal, setShowAdmissionModal] = useState(false);
-    const [showReceiptModal, setShowReceiptModal] = useState(false);
-    const [latestFee, setLatestFee] = useState(null);
-    const [showRequestModal, setShowRequestModal] = useState(false);
-    const [requestType, setRequestType] = useState('shift');
-    const [requestData, setRequestData] = useState({});
-    const [success, setSuccess] = useState('');
-    const [error, setError] = useState('');
-    const [showSeatChangeModal, setShowSeatChangeModal] = useState(false);
-    const [showCombinedChangeModal, setShowCombinedChangeModal] = useState(false);
-    const [availableShifts, setAvailableShifts] = useState([]);
-    const [occupiedShifts, setOccupiedShifts] = useState([]);
-    const [loadingShifts, setLoadingShifts] = useState(false);
-    const [streakStats, setStreakStats] = useState(null);
-    const [loadingStreak, setLoadingStreak] = useState(true);
-    const [tab, setTab] = useState('details');
-
-    // ── App PIN state ──
-    const [pinEnabled, setPinEnabled] = useState(false);
-    const [showPinModal, setShowPinModal] = useState(false);
-    const [pinMode, setPinMode] = useState('set'); // 'set' | 'remove'
-    const [pinForm, setPinForm] = useState({ pin: '', confirmPin: '', currentPassword: '' });
-    const [pinLoading, setPinLoading] = useState(false);
-    const [pinError, setPinError] = useState('');
-    const [pinSuccess, setPinSuccess] = useState('');
-
-
-    const getStudyAvatars = () => {
-        const gender = (profile?.gender || 'male').toLowerCase();
-        if (gender === 'female') {
-            return Array.from({ length: 10 }, (_, i) => `/uploads/avatars/avatar_female${i + 1}.svg`);
-        } else if (gender === 'other') {
-            return Array.from({ length: 10 }, (_, i) => 
-                i % 2 === 0 
-                    ? `/uploads/avatars/avatar_female${i + 1}.svg`
-                    : `/uploads/avatars/avatar_male${i + 1}.svg`
-            );
-        } else {
-            return Array.from({ length: 10 }, (_, i) => `/uploads/avatars/avatar_male${i + 1}.svg`);
-        }
-    };
+    const [savingExam, setSavingExam] = useState(false);
+    const [pinEnabled, setPinEnabled] = useState(null);
+    const [section, setSection] = useState('details');
+    const [dialog, setDialog] = useState('');
+    const [notice, setNotice] = useState(null);
+    const focusExam = new URLSearchParams(search).get('focus') === 'examTarget';
 
     useEffect(() => {
         fetchProfile();
-        fetchFirstFee();
-        fetchStreakStats();
         fetchPinStatus();
     }, []);
-
     useEffect(() => {
-        const queryParams = new URLSearchParams(location.search);
-        if (queryParams.get('focus') === 'examTarget') {
-            setTab('details');
-            if (profile) {
-                const timer = setTimeout(() => {
-                    if (selectRef.current) {
-                        selectRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        selectRef.current.focus();
-                        setPulseHighlight(true);
-                        // Turn off pulse highlight after 6 seconds
-                        setTimeout(() => setPulseHighlight(false), 6000);
-                    }
-                }, 500);
-                return () => clearTimeout(timer);
-            }
-        }
-    }, [location.search, profile]);
+        if (focusExam) setSection('details');
+    }, [focusExam]);
+    useEffect(() => {
+        if (!notice) return;
+        const timer = setTimeout(() => setNotice(null), 4500);
+        return () => clearTimeout(timer);
+    }, [notice]);
 
-    const fetchProfile = async () => {
+    async function fetchProfile() {
         try {
-            const response = await api.get('/auth/me');
-            setProfile(response.data.user);
-            updateUser(response.data.user);
-        } catch (error) {
-            console.error('Error fetching profile:', error);
+            const { data } = await api.get('/auth/me');
+            setProfile(data.user);
+            updateUser(data.user);
+        } catch {
+            setNotice({ error: true, message: 'Could not refresh your profile.' });
         } finally {
             setLoading(false);
         }
-    };
-
-    const fetchFirstFee = async () => {
-        try {
-            const res = await api.get('/student/fees');
-            const fees = res.data.fees || [];
-            // pick the oldest paid fee (first fee)
-            const paid = fees.filter(f => f.status === 'paid').sort((a, b) => new Date(a.paidDate) - new Date(b.paidDate));
-            setLatestFee(paid[0] || fees[0] || null);
-        } catch(e) { /* silent */ }
-    };
-
-    const fetchStreakStats = async () => {
-        try {
-            const res = await api.get('/student/engagement/streak-stats');
-            if (res.data.success) setStreakStats(res.data.stats);
-        } catch(e) { /* silent */ } finally {
-            setLoadingStreak(false);
-        }
-    };
-
-    const fetchPinStatus = async () => {
-        try {
-            const res = await api.get('/student/pin/status');
-            if (res.data.success) setPinEnabled(res.data.appPinEnabled);
-        } catch { /* silent */ }
-    };
-
-    const handleImageUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        // Validation - max 4MB, images only
-        if (file.size > 4 * 1024 * 1024) {
-            setError('File size must be less than 4MB');
-            setTimeout(() => setError(''), 3000);
-            return;
-        }
-        if (!file.type.startsWith('image/')) {
-            setError('Only image files are allowed');
-            setTimeout(() => setError(''), 3000);
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('profileImage', file);
-
-        try {
-            await api.post('/student/profile/image', formData);
-            setSuccess('Profile image uploaded successfully!');
-            fetchProfile();
-            setTimeout(() => setSuccess(''), 3000);
-        } catch (error) {
-            setError(error.response?.data?.message || 'Failed to upload image');
-            setTimeout(() => setError(''), 3000);
-        }
-    };
-
-    const handleImageDelete = async () => {
-        try {
-            await api.delete('/student/profile/image');
-            setSuccess('Profile image removed successfully!');
-            fetchProfile(); // This now calls updateUser internally
-            setTimeout(() => setSuccess(''), 3000);
-        } catch (error) {
-            setError('Failed to delete image');
-            setTimeout(() => setError(''), 3000);
-        }
-    };
-
-    const handleLogout = () => {
-        logout();
-    };
-
-    const handleExamTargetChange = async (e) => {
-        const newTarget = e.target.value;
-        try {
-            const response = await api.put('/student/profile', { examTarget: newTarget });
-            setProfile(prev => ({ ...prev, ...response.data.user }));
-            updateUser(response.data.user);
-            setSuccess('Exam target updated successfully!');
-            setTimeout(() => setSuccess(''), 3000);
-        } catch (error) {
-            setError(error.response?.data?.message || 'Failed to update exam target');
-            setTimeout(() => setError(''), 3000);
-        }
-    };
-
-    const handleAvatarChange = async (avatarPath) => {
-        try {
-            const response = await api.put('/student/profile', { avatar: avatarPath });
-            setProfile(prev => ({ ...prev, ...response.data.user }));
-            updateUser(response.data.user);
-            setSuccess('Avatar updated successfully!');
-            setTimeout(() => setSuccess(''), 3000);
-        } catch (error) {
-            setError(error.response?.data?.message || 'Failed to update avatar');
-            setTimeout(() => setError(''), 3000);
-        }
-    };
-
-    const fetchAvailableShifts = async () => {
-        if (!profile?.seat) return;
-
-        setLoadingShifts(true);
-        try {
-            const response = await api.get('/student/available-shifts');
-            setAvailableShifts(response.data.availableShifts || []);
-            setOccupiedShifts(response.data.occupiedShifts || []);
-        } catch (error) {
-            console.error('Error fetching available shifts:', error);
-            setError('Failed to load shift availability');
-            setTimeout(() => setError(''), 3000);
-        } finally {
-            setLoadingShifts(false);
-        }
-    };
-
-    const [submittingRequest, setSubmittingRequest] = useState(false);
-
-    const submitRequest = async () => {
-        setSubmittingRequest(true);
-        try {
-            if (requestType === 'password') {
-                if (requestData.newPassword !== requestData.confirmPassword) {
-                    setError('Passwords do not match');
-                    setTimeout(() => setError(''), 3000);
-                    setSubmittingRequest(false);
-                    return;
-                }
-                await api.put('/student/password', {
-                    currentPassword: requestData.currentPassword,
-                    newPassword: requestData.newPassword
-                });
-                setSuccess('Password changed successfully!');
-            } else {
-                await api.post('/student/request', {
-                    type: requestType,
-                    requestedData: requestData
-                });
-                setSuccess('Change request submitted successfully!');
-            }
-
-            setShowRequestModal(false);
-            setRequestData({});
-            setTimeout(() => setSuccess(''), 3000);
-        } catch (error) {
-            setError(error.response?.data?.message || 'Operation failed');
-            setTimeout(() => setError(''), 3000);
-        } finally {
-            setSubmittingRequest(false);
-        }
-    };
-
-    if (loading) {
-        return <StudentLoading />;
     }
 
+    async function fetchPinStatus() {
+        setPinEnabled(null);
+        try {
+            const { data } = await api.get('/student/pin/status');
+            setPinEnabled(data.success ? Boolean(data.appPinEnabled) : undefined);
+        } catch {
+            setPinEnabled(undefined);
+        }
+    }
 
-    // ─── derived ──────────────────────────────────────────────────────
-    const isTemporary = Boolean(profile?.isTemporary || profile?.isTemporarySeat || (profile?.tempAssignments && profile.tempAssignments.length > 0));
-    const isWaiting = profile?.studentType === 'waitingList';
-    const isWalkin = profile?.studentType === 'walkin' || Boolean(profile?.flexShift?.startTime);
-    const hasSeat = Boolean(profile?.seat || profile?.seatNumber);
-    const memberStatus = !profile?.isActive
-        ? 'inactive'
-        : isTemporary
-        ? 'temporary'
-        : isWaiting
-        ? 'waiting'
-        : isWalkin
-        ? 'walkin'
-        : hasSeat
-        ? 'active'
-        : 'active';
+    function patchProfile(changes) {
+        setProfile(current => ({ ...current, ...changes }));
+        updateUser(changes);
+    }
 
-    const statusConfig = {
-        active:    { label: 'Active Member',      color: 'from-green-400 to-emerald-500', border: 'border-green-200',  bg: 'bg-green-50',  text: 'text-green-600', dot: 'bg-green-400' },
-        temporary: { label: 'Active (Temporary)', color: 'from-amber-400 to-orange-500',  border: 'border-amber-200',  bg: 'bg-amber-50',  text: 'text-amber-700', dot: 'bg-amber-500' },
-        walkin:    { label: 'Flex Scholar',       color: 'from-orange-400 to-amber-500',  border: 'border-orange-200', bg: 'bg-orange-50', text: 'text-orange-600', dot: 'bg-orange-400' },
-        waiting:   { label: 'Waiting List',       color: 'from-violet-400 to-purple-500', border: 'border-purple-200', bg: 'bg-purple-50', text: 'text-purple-600', dot: 'bg-purple-400' },
-        inactive:  { label: 'Inactive',           color: 'from-red-400 to-rose-500',      border: 'border-red-200',    bg: 'bg-red-50',    text: 'text-red-500',   dot: 'bg-red-400' },
-    }[memberStatus] || { label: 'Active Member', color: 'from-green-400 to-emerald-500', border: 'border-green-200', bg: 'bg-green-50', text: 'text-green-600', dot: 'bg-green-400' };
+    async function saveExam(examTarget) {
+        setSavingExam(true);
+        try {
+            const { data } = await api.put('/student/profile', { examTarget });
+            patchProfile({ examTarget: data.user?.examTarget ?? examTarget });
+            setNotice({ message: 'Exam target updated.' });
+        } catch (error) {
+            setNotice({ error: true, message: error.response?.data?.message || 'Could not update your exam target.' });
+        } finally {
+            setSavingExam(false);
+        }
+    }
 
-    const initials = (profile?.name || 'S').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    const imgSrc = (() => {
-        const img = (!profile?.profileImage || profile.profileImage === '/uploads/avatars/avatar1.svg')
-            ? getDeterministicAvatar(profile?._id || profile?.id, profile?.gender)
-            : profile.profileImage;
-        return img.startsWith('http') ? img : `${BASE_URL}${img}`;
-    })();
-    const isDefaultAvatar = !profile?.profileImage || profile.profileImage.startsWith('/uploads/avatars/');
+    function finish(result) {
+        if ('pin' in result) setPinEnabled(result.pin);
+        if ('profileImage' in result) {
+            patchProfile({ profileImage: result.profileImage });
+            fetchProfile();
+        }
+        setDialog('');
+        setNotice({ message: result.message });
+    }
 
-    const InfoRow = ({ label, value }) => (
-        <div className="ws-data"><span className="ws-muted">{label}</span><strong>{value || '—'}</strong></div>
+    if (loading) return <StudentLoading />;
+    if (!profile) return (
+        <div className="al-page">
+            <Panel><Empty title="Could not load your profile">
+                <button className="ws-btn" onClick={() => { setNotice(null); setLoading(true); fetchProfile(); }}>Try again</button>
+            </Empty></Panel>
+        </div>
     );
+
+    const member = memberInfo(profile);
+    const qrValue = JSON.stringify({ token: user?.qrToken, id: user?.id || user?._id });
+    const close = () => setDialog('');
+    const requestSuccess = () => {
+        finish({ message: 'Change request sent for review.' });
+        fetchProfile();
+    };
 
     return (
-        <>
-        <div>
-
-            {/* ── Content ── */}
-            <div className="al-page al-reading">
-
-                <PageHeading><button className="ws-btn" onClick={handleLogout}><LogOut />Sign out</button></PageHeading>
-                <div className="ws-stack">
-
-                    {/* ── Toast alerts ── */}
-                    {success && (
-                        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex items-center gap-3 px-4 py-3.5 bg-green-50 border border-green-200 text-green-600 rounded-xl text-sm font-medium">
-                            <IoCheckmarkCircleOutline size={18} /> {success}
-                        </motion.div>
-                    )}
-                    {error && (
-                        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex items-center gap-3 px-4 py-3.5 bg-red-50 border border-red-200 text-red-500 rounded-xl text-sm font-medium">
-                            <IoCloseCircleOutline size={18} /> {error}
-                        </motion.div>
-                    )}
-
-                    <Panel className="ws-identity">
-                        <div className="ws-avatar">
-                            {imgSrc && failedAvatar !== imgSrc ? <img alt="" src={imgSrc} onError={() => setFailedAvatar(imgSrc)} /> :
-                                <span>{initials}</span>}
-                        </div>
-                        <div>
-                            <div className="ws-actions"><h2>{profile?.name}</h2>
-                                <Badge tone={memberStatus === 'active' ? 'good' : 'warn'}>{statusConfig.label}</Badge>
-                            </div>
-                            <p className="ws-muted">{profile?.email}</p>
-                            <div className="ws-actions">
-                                <input type="file" id="image-upload" accept="image/*" onChange={handleImageUpload} hidden />
-                                <button className="ws-link" onClick={() => document.getElementById('image-upload').click()}>Upload photo</button>
-                                {profile?.profileImage && !isDefaultAvatar && <button className="ws-link" onClick={handleImageDelete}>Remove photo</button>}
-                            </div>
-                        </div>
-                        <div className="ws-actions">
-                            <button className="ws-btn" onClick={() => setShowAdmissionModal(true)}><FileText />Admission form</button>
-                            <button className="ws-btn" onClick={() => { fetchFirstFee(); setShowReceiptModal(true); }}><Receipt />Receipt</button>
-                        </div>
-                    </Panel>
-                    <Tabs label="Profile settings" value={tab} onChange={setTab}
-                        items={[['details', 'Personal details'], ['activity', 'Activity'], ['requests', 'Requests'], ['security', 'Security']]} />
-                    <div hidden={tab !== 'details'}>
-                {isDefaultAvatar && (
-                    <details className="ws-panel ws-pad mb-4"><summary className="cursor-pointer font-bold">Choose a study avatar</summary>
-                        <div className="grid grid-cols-5 sm:grid-cols-10 gap-3">
-                            {getStudyAvatars().map((avatarPath, index) => {
-                                const isSelected = profile?.profileImage === avatarPath;
-                                const avatarUrl = `${BASE_URL}${avatarPath}`;
-                                return (
-                                    <motion.button
-                                        key={avatarPath}
-                                        whileHover={{ scale: 1.1 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={() => handleAvatarChange(avatarPath)}
-                                        className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all p-1 flex items-center justify-center ${
-                                            isSelected
-                                                ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-500/20 shadow-md shadow-orange-500/10'
-                                                : 'border-gray-200 bg-gray-50 hover:border-orange-300 hover:bg-orange-50/20'
-                                        }`}
-                                        title={`Study Avatar ${index + 1}`}
-                                    >
-                                        <img
-                                            src={avatarUrl}
-                                            alt={`Avatar ${index + 1}`}
-                                            className="w-full h-full object-contain rounded-lg"
-                                            crossOrigin="anonymous"
-                                        />
-                                        {isSelected && (
-                                            <div className="absolute bottom-1 right-1 bg-orange-500 text-white rounded-full p-0.5 shadow-sm flex items-center justify-center w-4 h-4 z-10">
-                                                <IoCheckmarkCircleOutline size={12} className="text-white" />
-                                            </div>
-                                        )}
-                                    </motion.button>
-                                );
-                            })}
-                        </div>
-                    </details>
-                )}
-
-                <div className="ws-layout ws-details">
-
-                    <Panel className="ws-id"><h2 className="ws-title">Profile card</h2>
-                    <motion.div id="profile-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                        className="flex flex-col items-center"
-                        style={{ perspective: '1000px' }}
-                    >
-                        <style>{`
-                            .id-card-wrap { width: 280px; height: 175px; position: relative; cursor: pointer; }
-                            .id-card-wrap:hover .id-card-inner { box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
-                            .id-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.4,0.2,0.2,1), box-shadow 0.3s; border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.28); }
-                            .id-card-inner.flipped { transform: rotateY(180deg); }
-                            .id-card-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-                            .id-card-back { transform: rotateY(180deg); }
-                            .id-card-shine { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 50%, rgba(255,255,255,0.06) 100%); pointer-events: none; border-radius: 14px; }
-                            .id-card-pattern { position: absolute; inset: 0; opacity: 0.06; background-image: repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%); background-size: 8px 8px; pointer-events: none; }
-                        `}</style>
-
-                        <div className="id-card-wrap" onClick={() => setIsCardFlipped(f => !f)}>
-                            <div className={`id-card-inner${isCardFlipped ? ' flipped' : ''}`}>
-
-                                {/* ── FRONT ── */}
-                                <div className="id-card-face" style={{ background: 'linear-gradient(135deg, #11131e 0%, #232b39 50%, #38455c 100%)' }}>
-                                    <div className="id-card-pattern" />
-                                    <div className="id-card-shine" />
-                                    {/* Orange accent top stripe */}
-                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#fb530e,#FBBF24,#fb530e)' }} />
-
-                                    {/* Header */}
-                                    <div style={{ position:'absolute', top:'10px', left:'12px', right:'12px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-                                        <div>
-                                            <p style={{ fontSize:'8px', fontWeight:900, color:'#fb530e', letterSpacing:'0.15em', textTransform:'uppercase', margin:0 }}>APNA LAKSHYA</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', letterSpacing:'0.1em', textTransform:'uppercase', margin:0 }}>Library Member Card</p>
-                                        </div>
-                                        <div style={{ width:'22px', height:'22px', borderRadius:'6px', background:'linear-gradient(135deg,#fb530e,#FB923C)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                                            <IoShieldCheckmark size={12} style={{ color:'#fff' }} />
-                                        </div>
-                                    </div>
-
-                                    {/* Main content row */}
-                                    <div style={{ position:'absolute', top:'34px', left:'12px', right:'12px', bottom:'28px', display:'flex', alignItems:'center', gap:'10px' }}>
-                                        {/* Left: avatar + info */}
-                                        <div style={{ flex:1, minWidth:0 }}>
-                                            <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'linear-gradient(135deg,#fb530e,#FBBF24)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'6px', border:'2px solid rgba(255,255,255,0.2)', overflow:'hidden' }}>
-                                                {imgSrc && failedAvatar !== imgSrc ? (
-                                                    <img src={imgSrc} onError={() => setFailedAvatar(imgSrc)} alt={profile?.name} className="w-full h-full object-cover" crossOrigin="anonymous" />
-                                                ) : (
-                                                    <IoPerson size={18} style={{ color:'#fff' }} />
-                                                )}
-                                            </div>
-                                            <p style={{ fontSize:'9px', fontWeight:900, color:'#ffffff', letterSpacing:'0.04em', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.name}</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:'0 0 3px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{profile?.email}</p>
-                                            <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.35)', margin:0, fontFamily:'monospace', letterSpacing:'0.08em' }}>
-                                                AL-{(profile?._id || profile?.id || '').slice(-6).toUpperCase()}
-                                            </p>
-                                            {/* Status badge */}
-                                            <div style={{ display:'inline-flex', alignItems:'center', gap:'4px', background: !profile?.isActive ? 'rgba(248,113,113,0.12)' : isTemporary ? 'rgba(245,158,11,0.15)' : 'rgba(74,222,128,0.12)', border:`1px solid ${!profile?.isActive ? 'rgba(248,113,113,0.35)' : isTemporary ? 'rgba(245,158,11,0.45)' : 'rgba(74,222,128,0.35)'}`, borderRadius:'99px', padding:'2px 7px', marginTop:'5px' }}>
-                                                <span style={{ width:'5px', height:'5px', borderRadius:'50%', background: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', display:'inline-block', boxShadow: profile?.isActive ? `0 0 5px ${isTemporary ? '#f59e0b' : '#4ade80'}` : 'none' }} />
-                                                <span style={{ fontSize:'6px', fontWeight:800, color: !profile?.isActive ? '#f87171' : isTemporary ? '#f59e0b' : '#4ade80', textTransform:'uppercase', letterSpacing:'0.06em' }}>
-                                                    {!profile?.isActive ? 'Inactive' : isTemporary ? 'Active (Temp)' : 'Active'}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {/* Right: QR code */}
-                                        {profile?.isActive && (profile?.seat || isTemporary) ? (
-                                            <div
-                                                onClick={e => { e.stopPropagation(); setShowQrZoom(true); }}
-                                                title="Tap to zoom QR"
-                                                style={{ background:'#ffffff', borderRadius:'8px', padding:'5px', boxShadow:'0 4px 12px rgba(0,0,0,0.4)', flexShrink:0, cursor:'zoom-in', position:'relative' }}
-                                            >
-                                                <QRCodeSVG
-                                                    value={JSON.stringify({ token: user?.qrToken, id: user?.id || user?._id })}
-                                                    size={62} level="H" includeMargin={false}
-                                                />
-                                                <div style={{ position:'absolute', bottom:'-3px', right:'-3px', background:'#fb530e', borderRadius:'50%', width:'14px', height:'14px', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 1px 4px rgba(0,0,0,0.4)' }}>
-                                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" strokeLinecap="round"/><path d="M11 8v6M8 11h6" strokeLinecap="round"/></svg>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div style={{ width:'72px', height:'72px', borderRadius:'8px', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.12)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                                                <IoLockClosed size={20} style={{ color:'rgba(255,255,255,0.25)' }} />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Bottom row */}
-                                    <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.4)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>
-                                            {(profile?.seat || isTemporary) 
-                                                ? `Seat: ${profile.seatNumber || profile.seat?.number || profile.tempAssignments?.[0]?.seat?.number || 'Temp'} ${isTemporary ? '(TEMPORARY)' : ''}`
-                                                : 'No Seat Assigned'
-                                            }
-                                        </span>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.65)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>TAP TO FLIP →</span>
-                                    </div>
-                                </div>
-
-                                {/* ── BACK (Instructions) ── */}
-                                <div className="id-card-back id-card-face" style={{ background: 'linear-gradient(135deg, #11131e 0%, #232b39 50%, #38455c 100%)' }}>
-                                    <div className="id-card-pattern" />
-                                    <div className="id-card-shine" />
-                                    <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#fb530e,#FBBF24,#fb530e)' }} />
-
-                                    {/* Mag stripe */}
-                                    <div style={{ position:'absolute', top:'16px', left:0, right:0, height:'22px', background:'linear-gradient(to bottom,#111,#000)', boxShadow:'inset 0 2px 4px rgba(0,0,0,0.8)' }} />
-
-                                    {/* Tap back hint */}
-                                    <div style={{ position:'absolute', top:'6px', right:'10px', fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>← TAP TO FLIP BACK</div>
-
-                                    {/* Rules content */}
-                                    <div style={{ position:'absolute', top:'44px', left:'12px', right:'12px', bottom:'24px', overflow:'hidden' }}>
-                                        <div style={{ display:'flex', alignItems:'center', gap:'5px', marginBottom:'7px' }}>
-                                            <IoQrCode size={9} style={{ color:'#fb530e', flexShrink:0 }} />
-                                            <span style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', letterSpacing:'0.12em', textTransform:'uppercase' }}>LMS Rules &amp; Rewards</span>
-                                        </div>
-                                        {[
-                                            { icon: <IoFlash size={10} style={{ color: '#fb530e' }} />, title:'Daily Streak', desc:'Check-in daily to keep your streak alive.' },
-                                            { icon: <IoSparkles size={10} style={{ color: '#FBBF24' }} />, title:'Earn XP', desc:'+50 XP check-in · +70 XP Daily Quiz.' },
-                                            { icon: <IoTrendingUp size={10} style={{ color: '#34D399' }} />, title:'Level Up', desc:'Every 1,000 XP = new rank level!' },
-                                            { icon: <IoGift size={10} style={{ color: '#F472B6' }} />, title:'Rewards', desc:'Milestones unlock mock test credits.' },
-                                        ].map((item, i) => (
-                                            <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:'5px', marginBottom:'5px' }}>
-                                                <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:'1px' }}>{item.icon}</span>
-                                                <div>
-                                                    <p style={{ fontSize:'7px', fontWeight:900, color:'#ffffff', margin:'0 0 1px', letterSpacing:'0.03em' }}>{item.title}</p>
-                                                    <p style={{ fontSize:'6px', color:'rgba(255,255,255,0.45)', margin:0, lineHeight:1.4 }}>{item.desc}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    {/* Bottom bar */}
-                                    <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'24px', borderTop:'1px solid rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 12px', background:'rgba(0,0,0,0.2)' }}>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,255,255,0.3)', fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase' }}>APNA LAKSHYA LMS</span>
-                                        <span style={{ fontSize:'6px', color:'rgba(255,140,0,0.6)', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>COMPETE &amp; EXCEL</span>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <p className="text-xs mt-3 text-gray-400">Tap card to flip · Tap QR to zoom</p>
-                    </motion.div>
-                    </Panel>
-                    <Panel title="Personal details" className="ws-account">
-                        <InfoRow icon={IoPerson}    label="Full Name"    value={profile?.name}                    color="text-purple-500" />
-                        <InfoRow icon={IoMail}      label="Email Address" value={profile?.email}                  color="text-blue-500" />
-                        <InfoRow icon={IoCall}      label="Phone Number"  value={profile?.mobile || 'Not provided'} color="text-green-500" />
-                        <InfoRow icon={IoLocation}  label="Address"       value={profile?.address || 'Not provided'} color="text-orange-500" />
-                        <div className="ws-data">
-                            <label htmlFor="exam-target" className="ws-muted">Exam target</label>
-                            <div className="min-w-0">
-                                <select id="exam-target"
-                                        ref={selectRef}
-                                        value={profile?.examTarget || 'generic'}
-                                        onChange={handleExamTargetChange}
-                                        className={`text-sm font-semibold mt-1 bg-white border rounded-lg px-2 py-1 text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all cursor-pointer ${
-                                            pulseHighlight 
-                                                ? 'border-orange-500 ring-4 ring-orange-500/50 scale-[1.02] shadow-lg shadow-orange-500/20' 
-                                                : 'border-gray-300'
-                                        }`}
-                                    >
-                                        {EXAM_TARGETS.map(opt => (
-                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                        ))}
-                                    </select>
-                                    <AnimatePresence>
-                                        {pulseHighlight && (
-                                            <motion.div
-                                                initial={{ opacity: 0, x: -10, scale: 0.95 }}
-                                                animate={{ opacity: 1, x: 0, scale: 1 }}
-                                                exit={{ opacity: 0, x: -10, scale: 0.95 }}
-                                                transition={{ duration: 0.3 }}
-                                                className="mt-1 sm:mt-0 inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold rounded-lg shadow-md shadow-orange-500/30"
-                                            >
-                                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                                                First step: Please select your target exam to customize your daily challenges!
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                    </div>
-                                </div>
-                        <InfoRow 
-                            icon={IoMaleFemale} 
-                            label="Gender" 
-                            value={profile?.gender ? profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1) : 'Not specified'} 
-                            color="text-pink-500" 
-                        />
-                        <InfoRow 
-                            icon={IoBedOutline} 
-                            label="Seat Number"  
-                            value={
-                                (profile?.roomId ? `${profile.roomId} - ${profile.seatNumber || profile.seat?.number}` : (profile?.seatNumber || profile?.seat?.number))
-                                    ? `${profile?.roomId ? `${profile.roomId} - ${profile.seatNumber || profile.seat?.number}` : (profile?.seatNumber || profile?.seat?.number)} ${isTemporary ? '(Temporary)' : ''}`
-                                    : (isTemporary && profile?.tempAssignments?.[0]?.seat?.number ? `Desk ${profile.tempAssignments[0].seat.number} (Temporary)` : 'Not Assigned')
-                            } 
-                            color={isTemporary ? "text-amber-600" : "text-cyan-500"} 
-                        />
-                        <InfoRow icon={IoCalendar}  label="Member Since"
-                            value={(profile?.admissionDate || profile?.createdAt)
-                                ? new Date(profile.admissionDate || profile.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })
-                                : 'Not available'
-                            } color="text-pink-500"
-                        />
-                    </Panel>
-                    </div>
-                    </div>
-                    <div hidden={tab !== 'activity'}>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="rounded-2xl overflow-hidden mb-5"
-                    style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
-                >
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
-                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(251,83,14,0.1)' }}>
-                            <IoTime size={13} className="text-orange-500" />
-                        </div>
-                        <p className="font-bold text-sm" style={{ color: '#111827' }}>Activity &amp; Achievements</p>
-                    </div>
-
-                    <div className="p-5">
-                        {loadingStreak ? (
-                            <StudentLoading inline variant="compact" />
-                        ) : (
-                            <>
-                                {/* Stat Cards */}
-                                <div className="grid grid-cols-3 gap-3 mb-5">
-                                    {[
-                                        { label: 'Current Streak', value: `${streakStats?.currentStreak ?? 0}`, unit: 'days', color: '#fb530e', bg: 'rgba(251,83,14,0.08)', border: 'rgba(251,83,14,0.2)' },
-                                        { label: 'Longest Streak', value: `${streakStats?.longestStreak ?? 0}`, unit: 'days', color: '#6366F1', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.2)' },
-                                        { label: 'Focus Time', value: `${Math.round((streakStats?.totalFocusTime ?? 0) / 60)}`, unit: 'hrs', color: '#10B981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)' },
-                                    ].map(({ label, value, unit, color, bg, border }) => (
-                                        <div key={label} className="rounded-xl p-3 text-center" style={{ background: bg, border: `1px solid ${border}` }}>
-                                            <p className="text-xl font-black" style={{ color }}>{value}<span className="text-xs font-semibold ml-0.5 opacity-70">{unit}</span></p>
-                                            <p className="text-[10px] font-semibold mt-0.5 text-gray-500 leading-tight">{label}</p>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* 30-Day Heatmap */}
-                                <div className="mb-5">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">30-Day Activity</p>
-                                    <div className="flex gap-1 flex-wrap">
-                                        {(() => {
-                                            const today = new Date();
-                                            const days = Array.from({ length: 30 }, (_, i) => {
-                                                const d = new Date(today);
-                                                d.setDate(today.getDate() - (29 - i));
-                                                return d.toISOString().slice(0, 10);
-                                            });
-                                            const logMap = {};
-                                            (streakStats?.activityLog || []).forEach(entry => {
-                                                const k = new Date(entry.date).toISOString().slice(0, 10);
-                                                logMap[k] = (logMap[k] || 0) + (entry.count || 1);
-                                            });
-                                            return days.map(dateStr => {
-                                                const count = logMap[dateStr] || 0;
-                                                const opacity = count === 0 ? 0 : count < 3 ? 0.4 : count < 6 ? 0.7 : 1;
-                                                return (
-                                                    <div
-                                                        key={dateStr}
-                                                        title={`${dateStr}: ${count} activities`}
-                                                        className="rounded"
-                                                        style={{
-                                                            width: 18, height: 18, flexShrink: 0,
-                                                            background: count === 0 ? '#E5E7EB' : `rgba(251,83,14,${opacity})`,
-                                                            border: count > 0 ? '1px solid rgba(251,83,14,0.3)' : '1px solid #D1D5DB',
-                                                        }}
-                                                    />
-                                                );
-                                            });
-                                        })()}
-                                    </div>
-                                    <div className="flex items-center gap-1.5 mt-2">
-                                        <span className="text-[10px] text-gray-400">Less</span>
-                                        {[0, 0.35, 0.6, 0.85, 1].map((o, i) => (
-                                            <div key={i} className="w-3 h-3 rounded-sm" style={{ background: i === 0 ? '#E5E7EB' : `rgba(251,83,14,${o})` }} />
-                                        ))}
-                                        <span className="text-[10px] text-gray-400">More</span>
-                                    </div>
-                                </div>
-
-                                {/* Achievements */}
-                                <div>
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Unlocked Achievements</p>
-                                    {(streakStats?.achievements || []).length === 0 ? (
-                                        <div className="flex items-center gap-3 py-3 px-4 rounded-xl bg-gray-50 border border-gray-200">
-                                            <IoShieldCheckmark size={18} className="text-gray-300 shrink-0" />
-                                            <div>
-                                                <p className="text-sm font-semibold text-gray-600">No achievements yet</p>
-                                                <p className="text-xs text-gray-400">Keep a 5-day streak to earn your first badge.</p>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-col gap-2">
-                                            {(streakStats?.achievements || []).map((ach, i) => {
-                                                const meta = {
-                                                    'streak_5':  { title: '5-Day Streak Explorer',  color: '#10B981', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.25)' },
-                                                    'streak_10': { title: '10-Day Streak Warrior',   color: '#F59E0B', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.25)' },
-                                                    'streak_15': { title: '15-Day Streak Master',    color: '#6366F1', bg: 'rgba(99,102,241,0.08)',   border: 'rgba(99,102,241,0.25)' },
-                                                    'streak_30': { title: '30-Day Streak Legend',    color: '#fb530e', bg: 'rgba(251,83,14,0.08)',   border: 'rgba(251,83,14,0.25)' },
-                                                }[ach.id] || { title: ach.id, color: '#6B7280', bg: 'rgba(107,114,128,0.08)', border: 'rgba(107,114,128,0.2)' };
-                                                return (
-                                                    <div key={i} className="flex items-center gap-3 py-2.5 px-4 rounded-xl" style={{ background: meta.bg, border: `1px solid ${meta.border}` }}>
-                                                        <IoShieldCheckmark size={18} style={{ color: meta.color, flexShrink: 0 }} />
-                                                        <div className="flex-1">
-                                                            <p className="text-sm font-bold" style={{ color: meta.color }}>{meta.title}</p>
-                                                            <p className="text-[11px] text-gray-500">Unlocked {ach.unlockedAt ? new Date(ach.unlockedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</p>
-                                                        </div>
-                                                        <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{ background: meta.color, color: '#fff' }}>EARNED</span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </motion.div>
-                </div>
-                <div hidden={tab !== 'requests'}>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="rounded-2xl overflow-hidden mb-4" style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
-                >
-                    {/* Panel header */}
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
-                        <div className="w-6 h-6 rounded-lg flex items-center justify-center bg-orange-50">
-                            <IoSend size={12} className="text-orange-500" />
-                        </div>
-                        <p className="text-gray-900 font-bold text-sm">Request Changes</p>
-                    </div>
-
-                    <div className="p-4">
-                    {profile?.isActive ? (
-                        <>
-                            <div className="flex flex-col gap-2.5">
-                                {/* Shift Change */}
-                                <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-                                    onClick={() => { setRequestType('shift'); fetchAvailableShifts(); setShowRequestModal(true); }}
-                                    className="relative flex items-center gap-4 rounded-xl overflow-hidden cursor-pointer bg-blue-50 border border-blue-100 px-4 py-3.5"
-                                >
-                                    {/* Accent left line */}
-                                    <div className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full bg-blue-500" />
-                                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-blue-100/50">
-                                        <IoTime size={17} className="text-blue-500" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-gray-900 font-bold text-sm">Request Shift Change</p>
-                                        <p className="text-[12px] mt-0.5 text-blue-500">Change your study session timing</p>
-                                    </div>
-                                    <IoChevronForward size={16} className="text-gray-400 shrink-0" />
-                                </motion.div>
-
-                                {/* Seat Change */}
-                                <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-                                    onClick={() => setShowSeatChangeModal(true)}
-                                    className="relative flex items-center gap-4 rounded-xl overflow-hidden cursor-pointer bg-purple-50 border border-purple-100 px-4 py-3.5"
-                                >
-                                    <div className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full bg-purple-500" />
-                                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-purple-100/50">
-                                        <IoBedOutline size={17} className="text-purple-500" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-gray-900 font-bold text-sm">Request Seat Change</p>
-                                        <p className="text-[12px] mt-0.5 text-purple-500">Move to a different seat</p>
-                                    </div>
-                                    <IoChevronForward size={16} className="text-gray-400 shrink-0" />
-                                </motion.div>
-                            </div>
-
-                            <div className="mt-3 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                                <IoHelpCircle size={13} className="text-gray-400 shrink-0" />
-                                <p className="text-gray-500 text-xs">Change requests need admin approval. You'll be notified once reviewed.</p>
-                            </div>
-                        </>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center py-8 text-center">
-                            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 bg-gray-50 border border-gray-200">
-                                <IoLockClosed size={20} className="text-gray-400" />
-                            </div>
-                            <p className="text-gray-700 font-semibold text-sm">Requests Unavailable</p>
-                            <p className="text-gray-500 text-xs mt-1.5 max-w-xs leading-relaxed">
-                                Your account is currently inactive. Please contact administration to reactivate your membership.
-                            </p>
-                        </div>
-                    )}
-                    </div>
-                </motion.div>
-                </div>
-                <div hidden={tab !== 'security'}>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                    className="rounded-2xl overflow-hidden"
-                    style={{ background: "#FFFFFF", border: "1.5px solid #d9dae0", boxShadow: "0 4px 20px rgba(35,43,57,0.07)" }}
-                >
-                    <div className="px-5 py-4 flex items-center gap-2.5" style={{ background: "#f8f8f9", borderBottom: "1.5px solid #d9dae0" }}>
-                        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)' }}>
-                            <IoShieldCheckmark size={13} className="text-red-500" />
-                        </div>
-                        <p className="font-bold text-sm" style={{ color: '#111827' }}>Security Settings</p>
-                    </div>
-                    <div className="p-4 flex flex-col gap-3">
-
-                        {/* ── App PIN row ── */}
-                        <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-                            onClick={() => {
-                                setPinMode(pinEnabled ? 'change' : 'set');
-                                setPinForm({ pin: '', confirmPin: '', currentPassword: '' });
-                                setPinError(''); setPinSuccess('');
-                                setShowPinModal(true);
-                            }}
-                            className="relative flex items-center gap-4 rounded-xl overflow-hidden cursor-pointer"
-                            style={{ background: 'rgba(99,102,241,0.04)', border: '1px solid rgba(99,102,241,0.14)', padding: '14px 16px' }}>
-                            <div className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full" style={{ background: '#6366f1' }} />
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(99,102,241,0.09)' }}>
-                                <IoKeypad size={16} style={{ color: '#6366f1' }} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                    <p className="font-bold text-sm" style={{ color: '#111827' }}>App PIN</p>
-                                    {pinEnabled
-                                        ? <span style={{ fontSize: 10, fontWeight: 700, background: '#d1fae5', color: '#065f46', borderRadius: 6, padding: '2px 7px' }}>ENABLED</span>
-                                        : <span style={{ fontSize: 10, fontWeight: 700, background: '#f3f4f6', color: '#6b7280', borderRadius: 6, padding: '2px 7px' }}>OPTIONAL</span>
-                                    }
-                                </div>
-                                <p className="text-[12px] mt-0.5" style={{ color: '#818cf8' }}>
-                                    {pinEnabled ? 'Change or remove your quick-login PIN' : 'Set a 4–6 digit PIN for quick login'}
-                                </p>
-                            </div>
-                            <IoChevronForward size={16} style={{ color: '#9CA3AF' }} className="shrink-0" />
-                        </motion.div>
-
-                        {/* Remove PIN row (only shown if PIN is enabled) */}
-                        {pinEnabled && (
-                            <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-                                onClick={() => {
-                                    setPinMode('remove');
-                                    setPinForm({ pin: '', confirmPin: '', currentPassword: '' });
-                                    setPinError(''); setPinSuccess('');
-                                    setShowPinModal(true);
-                                }}
-                                className="relative flex items-center gap-4 rounded-xl overflow-hidden cursor-pointer"
-                                style={{ background: 'rgba(239,68,68,0.03)', border: '1px solid rgba(239,68,68,0.1)', padding: '12px 16px' }}>
-                                <div className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full" style={{ background: '#ef4444' }} />
-                                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(239,68,68,0.07)' }}>
-                                    <IoClose size={16} style={{ color: '#ef4444' }} />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-bold text-sm" style={{ color: '#111827' }}>Remove PIN</p>
-                                    <p className="text-[12px] mt-0.5" style={{ color: '#f87171' }}>Disable quick PIN login</p>
-                                </div>
-                                <IoChevronForward size={16} style={{ color: '#9CA3AF' }} className="shrink-0" />
-                            </motion.div>
-                        )}
-
-                        {/* ── Change Password row ── */}
-                        <motion.div whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-                            onClick={() => { setRequestType('password'); setShowRequestModal(true); }}
-                            className="relative flex items-center gap-4 rounded-xl overflow-hidden cursor-pointer"
-                            style={{ background: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.12)', padding: '14px 16px' }}>
-                            <div className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full" style={{ background: '#ef4444' }} />
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(239,68,68,0.08)' }}>
-                                <IoLockClosed size={16} style={{ color: '#ef4444' }} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="font-bold text-sm" style={{ color: '#111827' }}>Change Password</p>
-                                <p className="text-[12px] mt-0.5" style={{ color: '#f87171' }}>Update your login credentials</p>
-                            </div>
-                            <IoChevronForward size={16} style={{ color: '#9CA3AF' }} className="shrink-0" />
-                        </motion.div>
-
-                    </div>
-                </motion.div>
-                    </div>
-                </div>
+        <div className="al-page pf-page">
+            <ProfileCard profile={profile} member={member} qrValue={qrValue} open={setDialog} />
+            <div className="pf-layout">
+                <Panel className="pf-settings">
+                    <Tabs label="Profile settings" value={section} onChange={setSection}
+                        items={sections.map(([id, title, Icon]) => [id, <><Icon aria-hidden="true" />{title}</>])} />
+                    {section === 'details' && <PersonalDetails profile={profile} focus={focusExam}
+                        saving={savingExam} saveExam={saveExam} />}
+                    {section === 'activity' && <StudyActivity />}
+                    {section === 'requests' && <Requests active={profile.isActive} open={setDialog} />}
+                    {section === 'security' && <AccountSecurity enabled={pinEnabled} refresh={fetchPinStatus}
+                        open={setDialog} logout={() => logout()} />}
+                </Panel>
+                <LibraryInfo member={member} open={setDialog} />
             </div>
-
-            {/* ── Request Modal ── */}
-            <Modal isOpen={showRequestModal} onClose={() => setShowRequestModal(false)}
-                title={requestType === 'password' ? 'Change Password' : `Request ${requestType === 'shift' ? 'Shift' : 'Seat'} Change`}
-            >
-                <div className="space-y-4">
-                    <p className="text-gray-500 text-sm mb-2">Describe your requested {requestType} change below:</p>
-
-                    {requestType === 'shift' && (
-                        <div>
-                            {profile?.currentShift && (
-                                <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                                    <p className="text-xs text-gray-500 mb-1">Current Shift</p>
-                                    <p className="text-gray-900 font-bold">
-                                        {shifts.find(s => s.id === profile.currentShift)?.name || profile.currentShift}
-                                        <span className="text-sm text-gray-500 ml-2">({getShiftTimeRange(shifts.find(s => s.id === profile.currentShift) || { id: profile.currentShift })})</span>
-                                    </p>
-                                </div>
-                            )}
-                            {occupiedShifts.length > 0 && (
-                                <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                                    <p className="text-xs text-amber-600 font-bold mb-2 flex items-center gap-1.5">
-                                        <IoWarning size={14} className="shrink-0" />
-                                        Unavailable Shifts (Occupied)
-                                    </p>
-                                    {occupiedShifts.map((o, i) => (
-                                        <div key={i} className="text-sm text-amber-800 mb-1">• {o.name} ({o.startTime} - {o.endTime}) - {o.occupiedBy}</div>
-                                    ))}
-                                </div>
-                            )}
-                            <label className="block text-sm font-medium mb-2">New Shift</label>
-                            {loadingShifts ? (
-                                <StudentLoading inline variant="compact" />
-                            ) : (
-                                <select value={requestData.shift || ''} onChange={(e) => setRequestData({ shift: e.target.value })}
-                                    className="input !text-gray-900 !bg-white !border-gray-300" disabled={loadingShifts || availableShifts.length === 0}
-                                >
-                                    <option value="">Select an available shift...</option>
-                                    {availableShifts.length > 0
-                                        ? availableShifts.map(s => <option key={s._id} value={s._id}>{s.name} ({s.startTime} - {s.endTime})</option>)
-                                        : <option value="" disabled>No available shifts</option>
-                                    }
-                                </select>
-                            )}
-                            <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                                <p className="text-xs text-orange-600 font-semibold mb-2 flex items-center gap-1.5">
-                                    <IoBulb size={14} className="shrink-0" />
-                                    Looking for different options?
-                                </p>
-                                <Button variant="primary" className="w-full !bg-gradient-to-r !from-orange-500 !to-amber-500 hover:!from-orange-400 hover:!to-amber-400 !border-none !text-white" onClick={() => { setShowRequestModal(false); setShowCombinedChangeModal(true); }}>
-                                    Shift not available? Want to change seat? CLICK HERE
-                                </Button>
-                            </div>
-                            {availableShifts.length === 0 && !loadingShifts && (
-                                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                                    <p className="text-sm text-red-600 flex items-center gap-1.5">
-                                        <IoCloseCircleOutline size={16} className="shrink-0" />
-                                        No shifts available on your current seat (#{profile?.seat?.number || profile?.seat})
-                                    </p>
-                                </div>
-                            )}
-                            {availableShifts.length > 0 && !loadingShifts && (
-                                <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                    <p className="text-xs text-green-600 font-bold mb-1 flex items-center gap-1.5">
-                                        <IoCheckmarkCircleOutline size={14} className="shrink-0" />
-                                        {availableShifts.length} Available Shift{availableShifts.length !== 1 ? 's' : ''}
-                                    </p>
-                                    <p className="text-sm text-gray-600">Select one to submit your request.</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {requestType === 'seat' && (
-                        <div>
-                            <label className="block text-sm font-medium mb-2">Reason for Change</label>
-                            <textarea value={requestData.reason || ''} onChange={(e) => setRequestData({ ...requestData, reason: e.target.value })}
-                                className="input !text-gray-900 !bg-white !border-gray-300 min-h-[100px]" placeholder="Please explain why you need a seat change..."
-                            />
-                        </div>
-                    )}
-
-                    {requestType === 'password' && (
-                        <div className="space-y-4">
-                            {[['currentPassword', 'Current Password', 'Enter current password'], ['newPassword', 'New Password', 'Enter new password'], ['confirmPassword', 'Confirm New Password', 'Confirm new password']].map(([field, label, ph]) => (
-                                <div key={field}>
-                                    <label className="block text-sm font-medium mb-2">{label}</label>
-                                    <input type="password" className="input !text-gray-900 !bg-white !border-gray-300" placeholder={ph} onChange={(e) => setRequestData({ ...requestData, [field]: e.target.value })} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    <div className="flex gap-3 pt-2">
-                        <Button variant="primary" onClick={submitRequest} className="flex-1 !bg-gradient-to-r !from-orange-500 !to-amber-500 hover:!from-orange-400 hover:!to-amber-400 !border-none !text-white" disabled={submittingRequest}>
-                            {submittingRequest ? (<><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />Submitting...</>) : 'Submit Request'}
-                        </Button>
-                        <Button variant="secondary" onClick={() => setShowRequestModal(false)} className="flex-1 !bg-gray-100 !text-gray-700 !border-gray-300 hover:!bg-gray-200">Cancel</Button>
-                    </div>
-                </div>
-            </Modal>
-
-            <SeatChangeModal isOpen={showSeatChangeModal} onClose={() => setShowSeatChangeModal(false)} currentSeat={profile?.seat}
-                onSuccess={() => { setSuccess('Seat change request submitted!'); setTimeout(() => setSuccess(''), 3000); fetchProfile(); }}
-            />
-            <CombinedSeatShiftModal isOpen={showCombinedChangeModal} onClose={() => setShowCombinedChangeModal(false)} currentSeat={profile?.seat}
-                onSuccess={() => { setShowCombinedChangeModal(false); fetchProfile(); setSuccess('Combined request submitted!'); setTimeout(() => setSuccess(''), 3000); }}
-            />
-
-            {/* ── Admission Form Modal ── */}
-            <AnimatePresence>
-                {showAdmissionModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
-                        onClick={() => setShowAdmissionModal(false)}
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.92, y: 30 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                            transition={{ type: 'spring', stiffness: 240, damping: 22 }}
-                            onClick={e => e.stopPropagation()}
-                            className="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-3xl my-6 shadow-xl"
-                        >
-                            {/* Modal header */}
-                            <div className="flex items-center justify-between mb-5">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="p-2 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl">
-                                        <IoDocumentTextOutline size={16} className="text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-base font-bold text-gray-900">Admission Form</h3>
-                                        <p className="text-xs text-gray-500">Apna Lakshya Library — Download your form</p>
-                                    </div>
-                                </div>
-                                <motion.button
-                                    whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                                    onClick={() => setShowAdmissionModal(false)}
-                                    className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400"
-                                >
-                                    <IoClose size={18} />
-                                </motion.button>
-                            </div>
-
-                            {/* Scrollable form area */}
-                            <div className="overflow-x-auto">
-                                <AdmissionForm profile={profile} />
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-            {/* ── Receipt Modal ── */}
-            <AnimatePresence>
-                {showReceiptModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
-                        onClick={() => setShowReceiptModal(false)}
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.92, y: 30 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                            transition={{ type: 'spring', stiffness: 240, damping: 22 }}
-                            onClick={e => e.stopPropagation()}
-                            className="bg-white border border-gray-200 rounded-2xl p-6 w-full max-w-2xl my-6 shadow-xl"
-                        >
-                            <div className="flex items-center justify-between mb-5">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="p-2 bg-gradient-to-br from-rose-600 to-red-600 rounded-xl">
-                                        <IoReceiptOutline size={16} className="text-white" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-base font-bold text-gray-900">Payment Receipt</h3>
-                                        <p className="text-xs text-gray-500">Apna Lakshya Library</p>
-                                    </div>
-                                </div>
-                                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                                    onClick={() => setShowReceiptModal(false)}
-                                    className="p-2 hover:bg-white/10 rounded-xl transition-colors text-gray-400"
-                                >
-                                    <IoClose size={18} />
-                                </motion.button>
-                            </div>
-                            <div className="overflow-x-auto flex justify-center">
-                                {latestFee ? (
-                                    <PaymentReceipt student={profile} fee={latestFee} slNo={1} />
-                                ) : (
-                                    <div className="py-10 text-center text-gray-500">
-                                        <IoReceiptOutline size={36} className="mx-auto mb-3 opacity-30" />
-                                        <p className="text-sm">No fee records found yet.</p>
-                                        <p className="text-xs mt-1 text-gray-600">Receipts appear here after your first payment is recorded.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ── QR ZOOM MODAL ── */}
-            {showQrZoom && (
-                <div
-                    onClick={() => setShowQrZoom(false)}
-                    style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(0,0,0,0.80)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',display:'flex',alignItems:'center',justifyContent:'center' }}
-                >
-                    <div
-                        onClick={e => e.stopPropagation()}
-                        style={{ background:'linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%)',borderRadius:'20px',padding:'24px 20px 20px',boxShadow:'0 24px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.08)',display:'flex',flexDirection:'column',alignItems:'center',maxWidth:'300px',width:'90%' }}
-                    >
-                        {/* Header row */}
-                        <div style={{ display:'flex',alignItems:'center',gap:'8px',marginBottom:'16px',width:'100%' }}>
-                            <div style={{ width:'30px',height:'30px',borderRadius:'9px',background:'linear-gradient(135deg,#fb530e,#FB923C)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
-                                <IoQrCode size={15} style={{ color:'#fff' }} />
-                            </div>
-                            <div style={{ flex:1 }}>
-                                <p style={{ fontSize:'12px',fontWeight:900,color:'#ffffff',letterSpacing:'0.08em',textTransform:'uppercase',margin:0 }}>Entry QR code</p>
-                                <p style={{ fontSize:'9px',color:'rgba(255,255,255,0.45)',fontWeight:600,margin:0 }}>Scan for Entry / Exit</p>
-                            </div>
-                            <button onClick={() => setShowQrZoom(false)} style={{ background:'rgba(255,255,255,0.08)',border:'none',borderRadius:'50%',width:'28px',height:'28px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'rgba(255,255,255,0.6)',flexShrink:0 }}>
-                                <IoClose size={15} />
-                            </button>
-                        </div>
-
-                        {/* QR code */}
-                        <div style={{ background:'#ffffff',borderRadius:'14px',padding:'14px',boxShadow:'0 8px 32px rgba(0,0,0,0.5)',marginBottom:'14px' }}>
-                            <QRCodeSVG
-                                value={JSON.stringify({ token: user?.qrToken, id: user?.id || user?._id })}
-                                size={210}
-                                level="H"
-                                includeMargin={false}
-                            />
-                        </div>
-
-                        {/* Name & ID */}
-                        <p style={{ fontSize:'13px',fontWeight:900,color:'#ffffff',letterSpacing:'0.1em',textTransform:'uppercase',margin:'0 0 3px' }}>{profile?.name}</p>
-                        <p style={{ fontSize:'10px',color:'rgba(255,255,255,0.4)',fontFamily:'monospace',letterSpacing:'0.12em',margin:'0 0 12px' }}>
-                            AL-{(profile?._id || profile?.id || user?._id || user?.id || '').slice(-6).toUpperCase()}
-                        </p>
-
-                        {/* Active badge */}
-                        <div style={{ display:'flex',alignItems:'center',gap:'6px',background:'rgba(74,222,128,0.12)',border:'1px solid rgba(74,222,128,0.3)',borderRadius:'99px',padding:'5px 14px' }}>
-                            <span style={{ width:'7px',height:'7px',borderRadius:'50%',background:'#4ade80',display:'inline-block',boxShadow:'0 0 6px #4ade80' }} />
-                            <span style={{ fontSize:'9px',fontWeight:800,color:'#4ade80',letterSpacing:'0.08em',textTransform:'uppercase' }}>Active Member</span>
-                        </div>
-
-                        <p style={{ fontSize:'8px',color:'rgba(255,255,255,0.22)',marginTop:'12px',textAlign:'center' }}>Tap outside to dismiss</p>
-                    </div>
+            {dialog === 'seat' ? (
+                <SeatChangeModal isOpen onClose={close} currentSeat={profile.seat} onSuccess={requestSuccess} />
+            ) : dialog === 'combined' ? (
+                <CombinedSeatShiftModal isOpen onClose={close} currentSeat={profile.seat} onSuccess={requestSuccess} />
+            ) : dialog && (
+                <ProfileDialogs mode={dialog} profile={profile} member={member} qrValue={qrValue}
+                    close={close} finish={finish} openCombined={() => setDialog('combined')} />
+            )}
+            {notice && (
+                <div className="pf-notice" role={notice.error ? 'alert' : 'status'}>
+                    {notice.error ? <CircleAlert /> : <CheckCircle2 />}{notice.message}
+                    <button aria-label="Dismiss" onClick={() => setNotice(null)}><X /></button>
                 </div>
             )}
-
-        </div >
-
-        {/* ──────── App PIN Modal ──────── */}
-        <AnimatePresence>
-            {showPinModal && (
-                <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    onClick={() => setShowPinModal(false)}
-                    style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-                >
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.93, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.93, y: 20 }}
-                        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-                        onClick={e => e.stopPropagation()}
-                        style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 400, padding: 0, overflow: 'hidden', boxShadow: '0 24px 64px rgba(99,102,241,0.18), 0 4px 16px rgba(0,0,0,0.1)', fontFamily: "'Inter','Segoe UI',sans-serif" }}
-                    >
-                        {/* Accent bar */}
-                        <div style={{ height: 4, background: pinMode === 'remove' ? 'linear-gradient(90deg,#ef4444,#fb530e)' : 'linear-gradient(90deg,#6366f1,#818cf8)' }} />
-
-                        {/* Header */}
-                        <div style={{ padding: '18px 22px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <div>
-                                <h3 style={{ fontSize: 16, fontWeight: 800, color: '#111827', margin: 0 }}>
-                                    {pinMode === 'remove' ? 'Remove App PIN' : pinMode === 'change' ? 'Change App PIN' : 'Set App PIN'}
-                                </h3>
-                                <p style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
-                                    {pinMode === 'remove'
-                                        ? 'Enter your password to disable PIN login'
-                                        : 'Enter a 4–6 digit PIN for quick app login'}
-                                </p>
-                            </div>
-                            <button onClick={() => setShowPinModal(false)} style={{ background: '#F3F4F6', border: 'none', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
-                                <IoClose size={16} style={{ color: '#6B7280' }} />
-                            </button>
-                        </div>
-
-                        {/* Body */}
-                        <div style={{ padding: '16px 22px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-                            {/* Current Password (always required as security gate) */}
-                            <div>
-                                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                                    Current Password <span style={{ color: '#ef4444' }}>*</span>
-                                </label>
-                                <div style={{ position: 'relative' }}>
-                                    <IoLockClosed size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-                                    <input
-                                        type="password"
-                                        placeholder="Your login password"
-                                        value={pinForm.currentPassword}
-                                        onChange={e => setPinForm(f => ({ ...f, currentPassword: e.target.value }))}
-                                        style={{ width: '100%', padding: '10px 12px 10px 34px', border: '1.5px solid #E5E7EB', borderRadius: 10, fontSize: 13, color: '#111827', outline: 'none', boxSizing: 'border-box' }}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* PIN input (hidden for remove mode) */}
-                            {pinMode !== 'remove' && (<>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                                        New PIN (4–6 digits) <span style={{ color: '#ef4444' }}>*</span>
-                                    </label>
-                                    <input
-                                        type="password"
-                                        inputMode="numeric"
-                                        placeholder="e.g. 1234"
-                                        maxLength={6}
-                                        value={pinForm.pin}
-                                        onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setPinForm(f => ({ ...f, pin: v })); }}
-                                        style={{ width: '100%', padding: '10px 14px', border: '1.5px solid #E5E7EB', borderRadius: 10, fontSize: 18, letterSpacing: '0.4em', color: '#111827', outline: 'none', boxSizing: 'border-box' }}
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                                        Confirm PIN <span style={{ color: '#ef4444' }}>*</span>
-                                    </label>
-                                    <input
-                                        type="password"
-                                        inputMode="numeric"
-                                        placeholder="Repeat PIN"
-                                        maxLength={6}
-                                        value={pinForm.confirmPin}
-                                        onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setPinForm(f => ({ ...f, confirmPin: v })); }}
-                                        style={{ width: '100%', padding: '10px 14px', border: '1.5px solid #E5E7EB', borderRadius: 10, fontSize: 18, letterSpacing: '0.4em', color: '#111827', outline: 'none', boxSizing: 'border-box' }}
-                                    />
-                                </div>
-                            </>)}
-
-                            {/* Feedback */}
-                            {pinError && <p style={{ fontSize: 12, color: '#ef4444', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '8px 12px', margin: 0 }}>{pinError}</p>}
-                            {pinSuccess && <p style={{ fontSize: 12, color: '#065f46', background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 8, padding: '8px 12px', margin: 0 }}>{pinSuccess}</p>}
-
-                            {/* Action buttons */}
-                            <div style={{ display: 'flex', gap: 10 }}>
-                                <button
-                                    onClick={() => setShowPinModal(false)}
-                                    style={{ flex: 1, padding: '11px', borderRadius: 10, border: '1.5px solid #E5E7EB', background: '#fff', color: '#374151', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
-                                >Cancel</button>
-                                <button
-                                    disabled={pinLoading}
-                                    onClick={async () => {
-                                        setPinError(''); setPinSuccess('');
-                                        if (!pinForm.currentPassword) { setPinError('Current password is required'); return; }
-                                        if (pinMode !== 'remove') {
-                                            if (!pinForm.pin || pinForm.pin.length < 4) { setPinError('PIN must be at least 4 digits'); return; }
-                                            if (pinForm.pin !== pinForm.confirmPin) { setPinError('PINs do not match'); return; }
-                                        }
-                                        setPinLoading(true);
-                                        try {
-                                            if (pinMode === 'remove') {
-                                                const res = await api.delete('/student/pin', { data: { currentPassword: pinForm.currentPassword } });
-                                                setPinEnabled(false);
-                                                setPinSuccess('PIN removed successfully!');
-                                            } else {
-                                                const res = await api.post('/student/pin/set', { pin: pinForm.pin, currentPassword: pinForm.currentPassword });
-                                                setPinEnabled(true);
-                                                setPinSuccess(pinMode === 'change' ? 'PIN changed successfully!' : 'PIN set! You can now use it to login.');
-                                            }
-                                            setPinForm({ pin: '', confirmPin: '', currentPassword: '' });
-                                            setTimeout(() => { setPinSuccess(''); setShowPinModal(false); }, 1800);
-                                        } catch (err) {
-                                            setPinError(err?.response?.data?.message || 'Something went wrong');
-                                        } finally {
-                                            setPinLoading(false);
-                                        }
-                                    }}
-                                    style={{
-                                        flex: 2, padding: '11px', borderRadius: 10, border: 'none',
-                                        background: pinLoading ? '#E5E7EB' : (pinMode === 'remove' ? '#EF4444' : '#6366f1'),
-                                        color: pinLoading ? '#9CA3AF' : '#fff',
-                                        fontSize: 13, fontWeight: 700, cursor: pinLoading ? 'not-allowed' : 'pointer', fontFamily: 'inherit'
-                                    }}
-                                >
-                                    {pinLoading ? 'Please wait…' : (pinMode === 'remove' ? 'Remove PIN' : pinMode === 'change' ? 'Change PIN' : 'Set PIN')}
-                                </button>
-                            </div>
-                        </div>
-                    </motion.div>
-                </motion.div>
-            )}
-        </AnimatePresence>
-        </>
+        </div>
     );
-};
-
-export default Profile;
+}
