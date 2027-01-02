@@ -4,19 +4,14 @@ import { Pencil, Trash2, Plus, ListChecks } from 'lucide-react';
 import { PageHeading } from '../../components/portal/StudentWorkspace';
 import { StudentLoading } from '../../components/portal/StudentLoading';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useAuth } from '../../context/AuthContext';
 import PomodoroTimer from '../../components/PomodoroTimer';
 import StudyAnalytics from '../../components/StudyAnalytics';
 import AchievementBadge from '../../components/AchievementBadge';
 import CalendarView from '../../components/CalendarView';
 import ExamCountdown from '../../components/ExamCountdown';
 import api from '../../utils/api';
-import { IoLockClosed } from 'react-icons/io5';
 
 const StudyPlanner = () => {
-    const { user } = useAuth();
     const [view, setView] = useState('tasks');
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState('');
@@ -116,31 +111,6 @@ const StudyPlanner = () => {
     const pendingTasks = tasks.length - completedTasks;
     const xpPct = ((stats?.totalXP || 0) % 1000) / 10;
     if (loading && !stats && !tasks.length) return <StudentLoading />;
-    if (user && !user.isActive) return (
-        <div className="min-h-screen flex items-center justify-center" style={{ background: '#f8f8f9', fontFamily: "'DM Sans','Inter',sans-serif" }}>
-            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                className="max-w-md w-full text-center p-8 rounded-2xl mx-4"
-                style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', boxShadow: '0 4px 20px rgba(35,43,57,0.07)' }}>
-                <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6"
-                    style={{ background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                    <IoLockClosed size={38} style={{ color: '#ef4444' }} />
-                </div>
-                <h1 className="text-2xl font-black mb-2" style={{ color: '#11131e' }}>Access Restricted</h1>
-                <p className="mb-6" style={{ color: '#575b67' }}>Your library membership is currently inactive. Please renew to access premium study tools.</p>
-                <div className="rounded-xl p-4 mb-6 text-sm" style={{ background: '#fff3e8', border: '1px solid #ffd1b9', color: '#92400E' }}>
-                    Contact the admin or visit the library office to reactivate your account.
-                </div>
-                <Link to="/student">
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                        className="w-full py-3 rounded-xl font-semibold transition-all"
-                        style={{ background: '#FFFFFF', border: '1.5px solid #d9dae0', color: '#232b39' }}>
-                        Back to Dashboard
-                    </motion.button>
-                </Link>
-            </motion.div>
-        </div>
-    );
-
     const visible = tasks.filter(task =>
         (filter === 'all' || !!task.completed === (filter === 'done')) &&
         [task.title, task.description].join(' ').toLowerCase().includes(query.trim().toLowerCase())

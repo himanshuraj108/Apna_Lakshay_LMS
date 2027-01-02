@@ -317,7 +317,7 @@ function App() {
                     <Route path="/terms" element={<TermsOfService />} />
                     <Route path="/location" element={<ContactAdmin map />} />
                     <Route path="/contact" element={<ContactAdmin />} />
-                    <Route path="/pending-allocation" element={<AccessDeniedPending />} />
+                    <Route path="/pending-allocation" element={<ProtectedRoute><AccessDeniedPending /></ProtectedRoute>} />
                     <Route path="/office/attendance" element={<SecurityAttendance />} />
                     <Route path="/office/vacant-seats" element={<PublicVacantSeats />} />
 

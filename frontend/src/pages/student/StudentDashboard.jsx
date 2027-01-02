@@ -23,7 +23,8 @@ import RequestHistoryModal from '../../components/student/RequestHistoryModal';
 import RequestFeedbackModal from '../../components/student/RequestFeedbackModal';
 import LmsGuideSection from '../../components/student/LmsGuideSection';
 import NewspaperModal from '../../components/student/NewspaperModal';
-import InactiveScreen from '../../components/student/InactiveScreen';
+import MembershipStatus from '../../components/student/MembershipStatus';
+import { studentStatus } from '../../components/portal/studentStatus';
 import Footer from '../../components/layout/Footer';
 import FormattedQuizText from '../../components/common/QuizTextFormatter';
 import PortalShell, { views } from '../../components/portal/PortalShell';
@@ -143,7 +144,8 @@ const StudentDashboard = () => {
     const [pinError, setPinError]                     = useState('');
     const [directMarkLoading, setDirectMarkLoading]   = useState(false);
     const { t, language } = useLanguage();
-    const isActive = user?.isActive;
+    const isActive = user?.isActive && dashboardData?.isActive !== false;
+    const [seenAllocation, setSeenAllocation] = useState(() => sessionStorage.getItem('seenAllocation') === (user.id || user._id));
     const { isWaiting, isWalkin, flexShift } = membership(user, dashboardData);
     const occupiedFlexSeat = dashboardData?.todayWalkin?.number
         ? dashboardData.todayWalkin
@@ -866,9 +868,13 @@ const StudentDashboard = () => {
     };
 
     if (loading) return <StudentStartup />;
-    /* -- Inactive guard -- blocks all dashboard access -- */
-    if (!isActive) {
-        return <InactiveScreen user={user} onLogout={handleLogout} />;
+    const status = studentStatus(user, dashboardData);
+    if (!isActive) return <MembershipStatus status={status === 'review' ? 'review' : 'inactive'} />;
+
+    // Show the initial allocation page once per sign-in. Study links stay accessible.
+    const pending = user.role === 'student' && dashboardData?.seat === null && status === 'pending';
+    if (pending && view === 'overview' && !seenAllocation) {
+        return <MembershipStatus status="pending" onContinue={() => setSeenAllocation(true)} />;
     }
 
     // ── Dynamic section visibility ──────────────────────────────────────────────
@@ -999,7 +1005,7 @@ const StudentDashboard = () => {
                             desks={desks} resources={visibleLearningCards} planner={actions.planner} challenge={challenge}
                             streak={streakStats?.currentStreak} onHolidays={isHolidayListVisibleOnDashboard
                                 ? () => setShowUpcomingHolidayListModal(true) : null}
-                            attendance={{
+                            pending={pending} attendance={{
                                 loading: loadingScanner, onCamera: handleOpenScanner, onManual: handleWithoutCamera,
                                 manualEnabled: manualMarkEnabled,
                                 windowText: attendanceTimeCheck.locked ? attendanceTimeCheck.windowText : '',

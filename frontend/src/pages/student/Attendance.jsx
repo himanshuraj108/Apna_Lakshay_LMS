@@ -1,3 +1,4 @@
+import MembershipStatus from '../../components/student/MembershipStatus';
 import { LocationPromptModal } from '../../components/portal/AttendanceDialogs';
 import { Notice } from '../../components/portal/StudentDialog';
 import { Metrics, Panel, Select, Results, Empty, Badge, shortDate } from '../../components/portal/WorkspaceUI';
@@ -11,6 +12,7 @@ import AttendanceScanner from '../../components/student/AttendanceScanner';
 const Attendance = () => {
     const [filter, setFilter] = useState('all');
     const [attendanceData, setAttendanceData] = useState(null);
+    const [access, setAccess] = useState(null);
     const [loading, setLoading] = useState(true);
     const [showAnalytics, setShowAnalytics] = useState(false);
     const [showScanner, setShowScanner] = useState(false);
@@ -52,8 +54,13 @@ const Attendance = () => {
         try {
             const response = await api.get('/student/attendance');
             setAttendanceData(response.data);
-        } catch (error) { console.error('Error fetching attendance:', error); }
-        finally { setLoading(false); }
+            setAccess(null);
+        } catch (error) {
+            const { status, data } = error.response || {};
+            if (status === 403 && data?.message?.includes('Pending seat allocation')) setAccess('pending');
+            else if (status === 403 && data?.message?.includes('membership is inactive')) setAccess('inactive');
+            else setAccess('error');
+        } finally { setLoading(false); }
     };
 
     const handleQrScan = async (token) => {
@@ -72,6 +79,13 @@ const Attendance = () => {
     };
 
     if (loading) return <StudentLoading />;
+    if (access) return <div className="al-page">
+        <PageHeading />
+        {access === 'error' ? <div role="alert" className="al-notice">
+            Could not load your attendance.
+            <button onClick={() => { setLoading(true); fetchAttendance(); }}>Try again</button>
+        </div> : <MembershipStatus status={access} embedded back />}
+    </div>;
 
     const { myAttendance = [], summary = {}, rankings = [], holidays = [] } = attendanceData || {};
 
